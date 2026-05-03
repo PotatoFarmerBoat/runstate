@@ -202,7 +202,9 @@ At the **end of every session**, before closing:
 2. Add any new decisions to the Decision Log (date, decision, rationale)
 3. Update Open Items (mark resolved with date, add new items)
 4. Update the relevant Module file if decisions were made in that domain
-5. Ask Zac: *"I've updated CLAUDE.md and [module]. Here's what changed — does this look right?"*
+5. Commit all changed files: `git add -A && git commit -m "docs: session end update — [brief description]"`
+6. Push to GitHub: `git push origin main`
+7. Ask Zac: *"I've updated CLAUDE.md and [module]. Here's what changed — does this look right?"*
 
 **Never update silently. Always show Zac what changed and get confirmation.**
 

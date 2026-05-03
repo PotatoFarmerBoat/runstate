@@ -33,8 +33,8 @@
 | V-01 | Rename VM 108 from `admin` to `dev` in Proxmox | ✅ Done | |
 | V-02 | Change hostname inside VM to `dev` | ✅ Done | `hostnamectl` + cloud-init template updated |
 | V-03 | Update home lab CLAUDE.md and Config Guard CLAUDE.md | ✅ Done | Both docs reflect new name |
-| V-04 | Install Node.js 20 LTS on VM 108 | ⬜ Not started | Required before any application code |
-| V-05 | Install npm and verify monorepo tooling works | ⬜ Not started | Depends on V-04 |
+| V-04 | Install Node.js 20 LTS on VM 108 | ✅ Done | v20.20.2 — already installed |
+| V-05 | Install npm and verify monorepo tooling works | ✅ Done | npm 10.8.2 — packages/ monorepo structure confirmed |
 
 ---
 
@@ -55,7 +55,7 @@
 
 | # | Task | Status | Notes |
 |---|---|---|---|
-| P-01 | Update CLAUDE.md session end protocol to commit + push to GitHub | ⬜ Not started | Currently only updates docs — needs git commit step added |
+| P-01 | Update CLAUDE.md session end protocol to commit + push to GitHub | ✅ Done | Steps 5–6 added: git add -A && git commit, then git push origin main |
 | P-02 | Confirm Claude Code working directory points to VM 108 clone | ⬜ Not started | VSCode SSH workspace should open `~/unifi-config-guard` not OneDrive folder |
 
 ---
