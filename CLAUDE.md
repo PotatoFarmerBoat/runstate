@@ -195,17 +195,34 @@ Conor McNair holds a practicing certificate in employment law. She will:
 
 ---
 
+## Slash Commands
+
+These commands automate the session workflow. Use them instead of manual instructions.
+
+| Command | When to use |
+|---|---|
+| `/session-start` | At the beginning of every session — reads context, states status, flags gates |
+| `/session-end` | At the end of every session — updates docs, commits, pushes |
+| `/plan-feature [name]` | Before building anything new — creates `.planning/[name]-PLAN.md` |
+| `/execute-feature [name]` | After a plan exists — builds with TDD and atomic commits |
+| `/verify-feature [name]` | After execution — checks acceptance criteria and coverage |
+
+See `.claude/commands/` for the full command definitions. See `.planning/ROADMAP.md` for feature build order. See `.planning/STATE.md` for current blockers and in-flight decisions.
+
+---
+
 ## How Claude Code Maintains This File
 
-At the **end of every session**, before closing:
+At the **end of every session**, before closing (or run `/session-end`):
 
 1. Tick completed items in Current Sprint
 2. Add any new decisions to the Decision Log (date, decision, rationale)
 3. Update Open Items (mark resolved with date, add new items)
 4. Update the relevant Module file if decisions were made in that domain
-5. Commit all changed files: `git add -A && git commit -m "docs: session end update — [brief description]"`
-6. Push to GitHub: `git push origin main`
-7. Ask Zac: *"I've updated CLAUDE.md and [module]. Here's what changed — does this look right?"*
+5. Update `.planning/STATE.md` with any new decisions or resolved blockers
+6. Commit all changed files: `git add -A && git commit -m "docs: session end update — [brief description]"`
+7. Push to GitHub: `git push origin main`
+8. Ask Zac: *"I've updated CLAUDE.md and [module]. Here's what changed — does this look right?"*
 
 **Never update silently. Always show Zac what changed and get confirmation.**
 
