@@ -4,6 +4,10 @@
 ~$*.pptx
 *.tmp
 
+# Finance models (OneDrive-synced, not git-tracked)
+Finance/*.xlsx
+Finance/*.xls
+
 # OS files
 .DS_Store
 Thumbs.db

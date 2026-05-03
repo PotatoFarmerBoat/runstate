@@ -6,7 +6,62 @@
 
 ---
 
-## [2026-05-03] — Household governance framework integrated
+## [2026-05-03] — Session 2: Dev environment setup, financial assumptions, financial model attempted
+
+### Documentation changes
+
+#### CLAUDE.md
+- Added venture ontology preamble at the very top (defines what the document is and why it exists)
+- Added **R1** to Module Map — `Reference/UCG-Financial-Assumptions-Register-v1.0.docx`
+- Added **OI-12** (Critical) — Ben Klason conversation, Leader Director of Enterprise; validates AUS MSP count and opens GTM channel
+- Added `**Before financial modelling or board pack work** → read R1` to Module Map guidance
+
+#### Operations/OPS.md
+- Replaced stub finance section with full financial model data from assumptions register:
+  - Startup capital table (~$2,000–5,000 AUD to first paying customer)
+  - Per-controller COGS breakdown ($0.67–2.35/controller/month, weighted avg ~$1.00–1.50)
+  - Azure infrastructure costs at 500 controllers (~$175–275/month)
+  - Gross margin by tier (80% Starter → 90%+ Enterprise)
+  - Revenue milestones (targets only — no acquisition model behind them yet)
+  - Key modelling gaps table (AUS MSP count, acquisition rate, churn)
+- Tooling stack updated — added HostiFi/UniHosted, Claude Pro costs, status updates
+
+#### Planning/GTM.md
+- Added market sizing section at top:
+  - AUS SAM ~$536k (ESTIMATED — weakest assumption, needs Ben Klason validation)
+  - Global UniFi SAM $15–30M (ESTIMATED)
+  - Meraki Phase 3: AUS $2.2–7.2M, Global $18–57M (ESTIMATED)
+  - Combined platform Phase 4: $80–200M+ (DIRECTIONAL)
+  - Macro Ubiquiti signals: $2.97B TTM revenue, $56B market cap, 9.1% NCCM CAGR (all CONFIRMED)
+  - AUS MSP count validation approaches in priority order
+
+#### Reference/UCG-Financial-Assumptions-Register-v1.0.docx
+- Moved from project root to `Reference/` folder
+
+### Infrastructure setup
+- GitHub private repo created: `github.com/PotatoFarmerBoat/unifi-config-guard`
+- Git initialised in OneDrive folder, all strategy docs committed to `main`
+- VM 108 cloned as active working copy (`~/unifi-config-guard`)
+- SSH key registered: `unifi-config-guard-vm108` (ed25519)
+- VM 108 renamed from `admin` to `dev` in Proxmox and via `hostnamectl`
+- Both CLAUDE.md files updated to reflect new VM name
+
+### New files created
+- `SETUP_TASKS.md` — pre-code setup task tracker (S-01–S-06 all done, M-02–M-06 pending laptop setup)
+- `.gitignore` — Word temp files, OS files, .env, node_modules, dist, coverage
+- `.gitattributes` — LF line endings, .docx as binary
+- `Finance/` folder created for financial model
+
+### Attempted — incomplete
+- **Excel financial model** (`Finance/UCG-Financial-Model-v1.xlsx`): Not yet built. PowerShell COM automation loses session state between tool calls — `$wb`, `$excel`, and helper functions reset to null on every new call. Fix: write complete ~400-line script as a single `.ps1` file. Alternative approach for next session: use `exceljs` Node.js library on VM 108 (more reliable, no session state problem). See CLAUDE.md F-01.
+
+### Key open items added this session
+- **OI-12** (Critical) — Ben Klason, Leader. AUS UniFi MSP count is the single most important unvalidated assumption.
+- **F-01** (High) — Excel financial model build, deferred to next session.
+
+---
+
+## [2026-05-03] — Session 1: Household governance framework integrated
 
 ### Documentation changes only — no code written this session
 
