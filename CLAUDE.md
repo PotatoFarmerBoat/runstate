@@ -87,14 +87,12 @@ Read the relevant module before working in that area. Claude Code is responsible
 | P2 | GTM & Sales | `Planning/GTM.md` | Wireframe | MSP sales motion, pricing, channels, design partner program |
 | O1 | Operations & Finance | `Operations/OPS.md` | Wireframe | Finance model, legal, tooling stack, admin |
 | L1 | Licensing & Legal | `Legal/LICENSING.md` | **Active** | Open source library licences, Ubiquiti API ToS, trademark, pre-launch legal actions |
-| R1 | Financial Assumptions | `Reference/UCG-Financial-Assumptions-Register-v1.0.docx` | **Active** | All financial assumptions with confidence ratings, market sizing, startup capital, gap register |
 
 **Before writing code** → read T1 (SOFTWARE.md)  
 **Before touching the connector or API** → read T2 (API.md)  
 **Before compliance features** → read T3 (COMPLIANCE.md)  
 **Before GTM/pricing work** → read P2 (GTM.md)  
-**Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)  
-**Before financial modelling or board pack work** → read R1 (Financial Assumptions Register)
+**Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)
 
 ---
 
