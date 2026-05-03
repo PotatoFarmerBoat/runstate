@@ -1,3 +1,9 @@
+This document is the Venture Ontology for UniFi Config Guard.
+
+A venture ontology is the formal specification of a venture's conceptual structure: its vocabulary, architectural commitments, decision frameworks, open questions, and the relationships between them. It is not a business plan, a product roadmap, or an operating manual. It is the prior artifact — the shared epistemic foundation that any agent (human or AI) must hold before reasoning about or acting on the business. Every session begins here. Every significant decision is recorded here. Every term used in this venture has its authoritative definition here. The venture ontology is the thing that makes continuity of reasoning possible across sessions, across agents, and across time.
+
+---
+
 ## UniFi Config Guard — Master Project Context
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
