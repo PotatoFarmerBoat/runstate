@@ -2,6 +2,42 @@
 
 > Status: Wireframe — populate as design partner conversations happen
 > Last updated: May 2026
+> Source for market sizing: UCG-Financial-Assumptions-Register-v1.0 (Reference/). Confidence ratings per that document.
+
+## Market Sizing — Australian and Global
+
+### Summary
+
+| Market scenario | Addressable MSPs | SAM (AUD ARR) | Confidence | Key caveat |
+|---|---|---|---|---|
+| UniFi — Australia | ~300–500 MSPs | ~$536k | ESTIMATED | MSP count is weakest assumption — needs Leader validation |
+| UniFi — Global | 5k–15k MSPs | $15–30M | ESTIMATED | 100k–300k business deployments globally |
+| Meraki — Australia (Phase 3) | ~500–1,500 MSPs | $2.2–7.2M | ESTIMATED | More mature, more competitive channel than UniFi |
+| Meraki — Global (Phase 3) | ~40k–80k MSPs | $18–57M | ESTIMATED | 5M confirmed networks (Cisco, Sept 2024) |
+| Combined platform (Phase 4) | ~65k MSPs total | $80–200M+ | DIRECTIONAL | Requires Phase 3 validation first |
+
+### The Critical Unvalidated Assumption
+
+The Australian UniFi MSP count drives the entire Phase 1 revenue model. "Several hundred active UniFi MSPs" is an inference from the Leader channel structure — not a confirmed figure. It determines whether AUS SAM is $500k or $5M+.
+
+**Validation approaches (priority order):**
+1. **Ben Klason, Director of Enterprise, Leader** — holds the registered partner count. One call closes this gap. Also step 3 in GTM sequence. (OI-12)
+2. UWC expo attendance as proxy — Perth ~1,000 attendees, ~30–40% estimated MSP = 300–400
+3. LinkedIn: 'UniFi' + 'managed services' + 'Australia' — 20 minutes, floor figure only
+4. First 5 design partner conversations — each will name other MSPs they know
+5. Enlyft Australia filter, company type 'managed services'
+
+### Macro Market Signal — Ubiquiti
+
+| Metric | Value | Confidence |
+|---|---|---|
+| Ubiquiti FY2025 total revenue | $2.574B | CONFIRMED |
+| Ubiquiti TTM revenue (Dec 2025) | $2.972B (38% YoY growth) | CONFIRMED |
+| Ubiquiti market cap (Apr 2026) | $56.02B | CONFIRMED |
+| Global NCCM market size (2024) | $2.73B → $6.02B by 2033 (9.1% CAGR) | CONFIRMED |
+| NCCM incumbent gap | All incumbents (SolarWinds, ManageEngine, Auvik) are SSH/CLI-based — none read UniFi or Meraki controller API layer | CONFIRMED |
+
+---
 
 ## Pricing Model
 

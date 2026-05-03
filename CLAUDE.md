@@ -86,11 +86,15 @@ Read the relevant module before working in that area. Claude Code is responsible
 | P1 | Product Roadmap | `Planning/PRODUCT.md` | Wireframe | Feature roadmap, phase gates, backlog, release criteria |
 | P2 | GTM & Sales | `Planning/GTM.md` | Wireframe | MSP sales motion, pricing, channels, design partner program |
 | O1 | Operations & Finance | `Operations/OPS.md` | Wireframe | Finance model, legal, tooling stack, admin |
+| L1 | Licensing & Legal | `Legal/LICENSING.md` | **Active** | Open source library licences, Ubiquiti API ToS, trademark, pre-launch legal actions |
+| R1 | Financial Assumptions | `Reference/UCG-Financial-Assumptions-Register-v1.0.docx` | **Active** | All financial assumptions with confidence ratings, market sizing, startup capital, gap register |
 
 **Before writing code** → read T1 (SOFTWARE.md)  
 **Before touching the connector or API** → read T2 (API.md)  
 **Before compliance features** → read T3 (COMPLIANCE.md)  
-**Before GTM/pricing work** → read P2 (GTM.md)
+**Before GTM/pricing work** → read P2 (GTM.md)  
+**Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)  
+**Before financial modelling or board pack work** → read R1 (Financial Assumptions Register)
 
 ---
 
@@ -99,11 +103,11 @@ Read the relevant module before working in that area. Claude Code is responsible
 > **Update this section at the start of every session.**
 
 **Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** SET UP REPO STRUCTURE + AUTHENTICATE AGAINST UDM AT 192.168.0.1
+**Active task:** CONFIG POLLING LOOP — fetch all Phase 1 endpoints from UDM
 
 **Completed:**
-- [ ] Repo scaffolded at `/home/zac/unifi-config-guard/`
-- [ ] UniFi cookie authentication working against UDM 192.168.0.1
+- [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
+- [x] UniFi cookie authentication working against UDM 192.168.0.1 — 2026-05-03
 - [ ] Config polling loop (Azure Timer Function)
 - [ ] Raw JSON diff engine
 - [ ] Semantic diff layer (human-readable descriptions)
@@ -128,6 +132,10 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Per-controller pricing at launch | Simpler billing than per-device; MSP-intuitive |
 | May 2026 | Australian market first | Founder network; Leader channel; Essential Eight angle |
 | May 2026 | Clerk for auth | Managed SSO/MFA; building auth is a trap for solo founders |
+| May 2026 | aiounifi (MIT) is the recommended connector library | Fully permissive; no obligations beyond copyright notice retention; actively maintained (v90, March 2026); used by Home Assistant — provides community regression testing |
+| May 2026 | Ubiquiti API ToS is the highest-priority licensing risk | ToS limits use to "personal use" for "your own Products"; no commercial SaaS programme exists; revocable licence; must be resolved pre-launch |
+| May 2026 | Product name "UniFi Config Guard" must change | Incorporates UniFi trademark contrary to Ubiquiti guidelines; acceptable use is compatibility descriptor only ("for UniFi networks") — aligns with OI-02 |
+| May 2026 | Licensing review consolidated into OI-01 lawyer conversation | Employment IP clause + Ubiquiti API ToS to be addressed in the same legal engagement to avoid duplicating legal spend |
 
 ---
 
@@ -135,7 +143,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 | ID | Item | Priority | Owner | Status |
 |---|---|---|---|---|
-| OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. |
+| OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. **When engaging external lawyer, consolidate with LIC-01 (Ubiquiti API ToS review) in the same engagement.** |
 | OI-02 | Product name & domain registration | 🟠 High | Zac | Open — provisional "UniFi Config Guard" |
 | OI-03 | 5 MSP design partner conversations | 🟠 High | Zac | Open |
 | OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Open |
@@ -144,8 +152,13 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-07 | Part-time developer from network | 🟡 Medium | Zac | Open |
 | OI-08 | Failing SSD (zfs-ssd pool suspended, VM 104 offline) | 🔴 Critical | Zac | Active — SSD in transit |
 | OI-09 | Gate 0 — Board pack drafted and presented to Conor McNair re: Pty Ltd incorporation | 🟠 High | Zac | Open — triggered before first paying customer, not before MSP outreach |
-| OI-10 | Opportunity cost model — build simple reference calculator for board packs | 🟡 Medium | Claude Code | Open — needed before Gate 1 board pack |
 | OI-11 | Conor McNair IP clause review — completed informally | ✅ Resolved | Zac | Resolved May 2026 — no IP conflicts with current scope |
+| LIC-01 | Lawyer review: Ubiquiti API ToS — consolidate with OI-01 employment IP review in same legal engagement | 🔴 Critical | Zac | Open — pre-launch blocker |
+| LIC-02 | Ubiquiti API ToS commercial authorisation — contact via Leader Systems (preferred) or legal@ui.com. Frame as: MSP tool using MSP-owned credentials to manage MSP-managed client infrastructure | 🔴 Critical | Zac | Open — must resolve pre-launch |
+| LIC-03 | Product name — trademark-safe replacement required; Australian trade marks register search before registration | 🟠 High | Zac | Open — linked to OI-02 |
+| LIC-04 | MPL-2.0 compliance procedure — only needed if go-unifi is selected; establish file-modification tracking process | 🟡 Medium | Claude Code | Conditional on LIC-05 |
+| LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | 🟠 High | Zac + Claude Code | Open — pre-build blocker |
+| OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
 
 ---
 
