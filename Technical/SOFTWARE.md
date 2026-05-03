@@ -1,0 +1,180 @@
+# Technical/SOFTWARE.md — Software Development Framework
+
+> Read this before writing any code.
+> Status: Wireframe — Claude Code will flesh out details as build progresses.
+> Last updated: May 2026
+
+---
+
+## Why This Document Exists
+
+Zac has no software development background. This document is the substitute for an experienced engineering lead. It defines how the codebase is built, tested, and deployed — and how Claude Code should behave as the primary builder. When in doubt, follow this document rather than doing what seems fastest.
+
+---
+
+## Repository Structure
+
+```
+unifi-config-guard/
+├── packages/
+│   ├── connector/          ← UniFi API: auth, polling, config fetch
+│   ├── diff-engine/        ← JSON diff + semantic layer (human-readable)
+│   ├── alerts/             ← Slack, email, Teams, PagerDuty dispatch
+│   ├── storage/            ← Azure Blob snapshots + PostgreSQL
+│   └── api/                ← REST API for the dashboard frontend
+├── apps/
+│   └── dashboard/          ← Next.js frontend (Azure Static Web Apps)
+├── infra/                  ← Azure Bicep infrastructure-as-code
+├── .github/workflows/      ← CI/CD pipelines
+├── .env.example            ← Template — never commit .env
+└── package.json            ← Monorepo root (npm workspaces)
+```
+
+**WIREFRAME — Claude Code creates each package with its internal structure as that package is built.**
+
+---
+
+## Technology Stack
+
+| Concern | Choice | Reason |
+|---|---|---|
+| Language | TypeScript (strict) | Claude Code strength; Azure Functions native |
+| Runtime | Node.js 20 LTS | Stable; Azure Functions support |
+| Monorepo | npm workspaces | Simple; no extra tooling needed |
+| Testing | Vitest | Fast; TypeScript-native; minimal config |
+| API mocking | msw (Mock Service Worker) | Mock UniFi API in tests without hitting real device |
+| Linting | ESLint + Prettier | Enforce consistent style automatically |
+| HTTP client | native fetch (Node 20+) | No extra dependencies |
+| Logging | pino | Structured JSON logs; Azure Application Insights compatible |
+| Validation | zod | Runtime type safety at API boundaries |
+| Frontend | Next.js 14+ | App Router; Azure Static Web Apps compatible |
+
+---
+
+## Development Workflow
+
+**Zac has no Git experience. Claude Code must explain every Git operation before running it.**
+
+### Starting a session
+```bash
+ssh zac@192.168.10.108
+cd ~/unifi-config-guard
+git status
+git log --oneline -5
+git checkout main && git pull origin main
+```
+
+### Working on a feature
+```bash
+git checkout -b feature/unifi-cookie-auth
+# ... make changes ...
+git status && git diff
+git add [files]
+git commit -m "feat: add cookie authentication for UDM"
+git push origin feature/unifi-cookie-auth
+```
+
+### Commit message format — always use this
+```
+type: short description
+
+Types: feat | fix | test | docs | refactor | chore
+```
+
+---
+
+## Testing Rules
+
+**Every function must have a test. Tests are written at the same time as the code, not after.**
+
+```bash
+npm test                                    # all tests
+npm test --workspace=packages/connector     # one package
+npm run test:coverage                       # with coverage report
+```
+
+**Coverage targets:**
+- connector: 80% minimum
+- diff-engine: 85% minimum (core logic)
+- storage: 70% minimum
+
+**Never hit the real UDM in automated tests.** Use msw to mock HTTP calls.
+
+### Test structure
+```typescript
+describe('UniFi cookie authentication', () => {
+  it('returns a session cookie when credentials are valid', async () => {
+    // arrange → act → assert
+  });
+  it('throws AuthError when credentials are wrong', async () => { ... });
+});
+```
+
+---
+
+## Environment Variables
+
+```bash
+# .env (local only — never commit)
+UNIFI_HOST=https://192.168.0.1
+UNIFI_USERNAME=localadmin
+UNIFI_PASSWORD=xxx
+UNIFI_SITE=default
+
+AZURE_STORAGE_CONNECTION_STRING=
+AZURE_POSTGRES_CONNECTION_STRING=
+AZURE_KEY_VAULT_URL=
+SLACK_WEBHOOK_URL=
+
+NODE_ENV=development
+LOG_LEVEL=debug
+```
+
+---
+
+## Code Quality Non-Negotiables
+
+- TypeScript strict mode always on
+- No `any` types
+- All functions have explicit return types
+- No `console.log` in production — use structured logger
+- No silent error swallowing
+- No credentials in code
+
+---
+
+## Package Build Order
+
+Build in this sequence. Each package must have working tests before moving to the next.
+
+1. **connector** — authenticate + fetch config (Phase 1 priority)
+2. **diff-engine** — compare snapshots, produce diffs (Phase 1 priority)
+3. **storage** — write to Blob, metadata to PostgreSQL (Phase 1)
+4. **alerts** — Slack/email when diff detected (Phase 1)
+5. **api** — REST endpoints for dashboard (Phase 1 end)
+6. **dashboard** — Next.js frontend (Phase 1 end)
+
+---
+
+## Azure Deployment Pipeline (WIREFRAME — complete after OI-04)
+
+```
+Local (VM 108) → git push → GitHub Actions → tests → dev → Zac approves → production
+```
+
+---
+
+## Session Protocol
+
+### Start
+1. `git status` — see what's in progress
+2. Read CLAUDE.md — what's the sprint task?
+3. Read relevant Technical/ doc
+4. Tell Zac what you plan to do
+
+### End
+1. `npm test` — full suite
+2. Commit everything with proper messages
+3. Update CLAUDE.md sprint progress
+4. Write CHANGELOG.md entry
+5. Tell Zac what was built and what's next

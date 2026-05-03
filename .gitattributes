@@ -1,0 +1,4 @@
+# Normalise line endings to LF on commit (Linux/Mac compatible)
+* text=auto eol=lf
+*.md text eol=lf
+*.docx binary

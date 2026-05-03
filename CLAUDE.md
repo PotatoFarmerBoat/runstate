@@ -1,0 +1,201 @@
+## UniFi Config Guard — Master Project Context
+
+> **READ THIS FILE FIRST. Every session. No exceptions.**
+> Then read the module file(s) relevant to today's work before touching anything.
+> Last updated: May 2026 | Update this file at the end of every session.
+
+---
+
+## Who You Are Talking To
+
+**Founder:** Zachary Simandl  
+**Background:** Enterprise Account Manager, Veeam Software (7 years). Victorian healthcare / education / government market. Presidents Club 2019, 2021, 2022. Strong GTM and commercial instinct. **Zero software development experience.**  
+**Constraints:** Side project alongside full-time Veeam role. Time is the scarcest resource. Non-compete reviewed — clear. Do not use Veeam IP, customer data, or internal tools.
+
+**What this means for how you work:**
+- Explain what you are about to do before doing it, in plain English
+- Prefer simple and working over clever and fragile
+- Every session should produce something demonstrably functional
+- When you need to make a technical decision, present 2–3 options with tradeoffs — don't just pick one silently
+- If Zac is over-engineering something, say so directly
+
+---
+
+## What This Product Is
+
+**UniFi Config Guard** — a SaaS platform for MSPs that:
+1. Detects configuration changes across managed UniFi network controllers
+2. Alerts in real time (Slack, email, Teams, PagerDuty)
+3. Versions full config history with human-readable semantic diffs
+4. Enables rapid restore to any previous config state
+5. Produces compliance evidence packs (Essential Eight, APRA CPS 234, SOCI, ISO 27001)
+
+**Target customer:** Australian MSPs managing 5–100 UniFi controllers for SMB / healthcare / education / government clients.  
+**Phase 1 platform:** UniFi only.  
+**Phase 3:** Add Meraki. Phase 4: Multi-vendor platform.
+
+---
+
+## Development Environment
+
+| Device | IP | Role |
+|---|---|---|
+| UDM (test controller) | 192.168.0.1 | Primary API target — gateway + UniFi OS |
+| mox1 (Proxmox VE 9.1.2) | 192.168.10.2 | Hypervisor (Ryzen 7 5700G, 64GB RAM) |
+| **VM 108** — dev | **192.168.10.108** | **PRIMARY DEV NODE** — Ubuntu 24.04, Docker. Git working copy lives here. |
+| VM 109 — cleanclick-dev | 192.168.20.109 | Prior project reference — do not touch |
+| Gaming PC | 192.168.20.239 | Claude Code host (VSCode SSH → VM 108) |
+| Backup NAS | 192.168.10.101 | Synology DS420j |
+
+**Code lives at:** `/home/zac/unifi-config-guard/` on VM 108  
+**Never write to** `/mnt/` paths — read-only mounts  
+**Always confirm** before any destructive operation
+
+---
+
+## Architecture (Fixed — Do Not Revisit Without Updating This File)
+
+| Layer | Technology | Why |
+|---|---|---|
+| Compute | Azure Functions (TypeScript/Node.js) | Serverless, scales to zero, AUS East |
+| Config storage | Azure Blob Storage (immutable policy) | Essential Eight ML3 compliance |
+| Database | Azure PostgreSQL Flexible Server | Managed, ~$65/mo B2s |
+| Message queue | Azure Service Bus | Decouples polling from alerting |
+| Auth | Clerk | Managed SSO/MFA — don't build auth |
+| Frontend | Next.js → Azure Static Web Apps | Claude Code-friendly |
+| Region | Australia East (primary) | Data residency for regulated clients |
+| Language | TypeScript throughout | Type safety + Claude Code strength |
+
+---
+
+## Module Map
+
+Read the relevant module before working in that area. Claude Code is responsible for keeping these up to date.
+
+| # | Module | File | Status | What It Covers |
+|---|---|---|---|---|
+| T1 | Software Framework | `Technical/SOFTWARE.md` | **Active** | Repo structure, dev workflow, testing, CI/CD, code standards |
+| T2 | API & Connector | `Technical/API.md` | **Active** | UniFi API endpoints, connector architecture, polling, diff engine |
+| T3 | Compliance | `Technical/COMPLIANCE.md` | **Active** | Essential Eight mapping, APRA/SOCI/ISO frameworks, evidence packs |
+| P1 | Product Roadmap | `Planning/PRODUCT.md` | Wireframe | Feature roadmap, phase gates, backlog, release criteria |
+| P2 | GTM & Sales | `Planning/GTM.md` | Wireframe | MSP sales motion, pricing, channels, design partner program |
+| O1 | Operations & Finance | `Operations/OPS.md` | Wireframe | Finance model, legal, tooling stack, admin |
+
+**Before writing code** → read T1 (SOFTWARE.md)  
+**Before touching the connector or API** → read T2 (API.md)  
+**Before compliance features** → read T3 (COMPLIANCE.md)  
+**Before GTM/pricing work** → read P2 (GTM.md)
+
+---
+
+## Current Sprint
+
+> **Update this section at the start of every session.**
+
+**Phase:** Phase 1 — Diff & Alert MVP  
+**Active task:** SET UP REPO STRUCTURE + AUTHENTICATE AGAINST UDM AT 192.168.0.1
+
+**Completed:**
+- [ ] Repo scaffolded at `/home/zac/unifi-config-guard/`
+- [ ] UniFi cookie authentication working against UDM 192.168.0.1
+- [ ] Config polling loop (Azure Timer Function)
+- [ ] Raw JSON diff engine
+- [ ] Semantic diff layer (human-readable descriptions)
+- [ ] Snapshot storage to Azure Blob
+- [ ] Slack alert dispatch
+- [ ] Azure deployment (dev environment)
+- [ ] Basic MSP dashboard (Next.js)
+
+**Next:**
+- [ ] First design partner onboarding flow
+
+---
+
+## Key Decisions Log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| May 2026 | UniFi before Meraki | Founder GTM advantage; complete white space; BackupMeraki incumbency on Meraki |
+| May 2026 | Diff/alert before backup/restore | Faster to validate; lower build complexity for MVP |
+| May 2026 | Azure serverless architecture | No VM management; scales to zero; AUS East data residency |
+| May 2026 | TypeScript/Node.js throughout | Claude Code strength; Azure Functions native; ecosystem |
+| May 2026 | Per-controller pricing at launch | Simpler billing than per-device; MSP-intuitive |
+| May 2026 | Australian market first | Founder network; Leader channel; Essential Eight angle |
+| May 2026 | Clerk for auth | Managed SSO/MFA; building auth is a trap for solo founders |
+
+---
+
+## Open Items
+
+| ID | Item | Priority | Owner | Status |
+|---|---|---|---|---|
+| OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. |
+| OI-02 | Product name & domain registration | 🟠 High | Zac | Open — provisional "UniFi Config Guard" |
+| OI-03 | 5 MSP design partner conversations | 🟠 High | Zac | Open |
+| OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Open |
+| OI-05 | UDM Pro (~$300–500 AUD secondhand) | 🟡 Medium | Zac | Open — UDM sufficient for Phase 1 |
+| OI-06 | Pricing validation with MSP design partners | 🟠 High | Zac | Open |
+| OI-07 | Part-time developer from network | 🟡 Medium | Zac | Open |
+| OI-08 | Failing SSD (zfs-ssd pool suspended, VM 104 offline) | 🔴 Critical | Zac | Active — SSD in transit |
+| OI-09 | Gate 0 — Board pack drafted and presented to Conor McNair re: Pty Ltd incorporation | 🟠 High | Zac | Open — triggered before first paying customer, not before MSP outreach |
+| OI-10 | Opportunity cost model — build simple reference calculator for board packs | 🟡 Medium | Claude Code | Open — needed before Gate 1 board pack |
+| OI-11 | Conor McNair IP clause review — completed informally | ✅ Resolved | Zac | Resolved May 2026 — no IP conflicts with current scope |
+
+---
+
+## Household Governance
+
+> This project operates under the Household Entrepreneurial Governance framework (v1.0).
+> The board member is Conor McNair. Her role is defined in that document.
+
+### Gate Events
+
+A gate is triggered when any of the following occur:
+- Capital commitment above $500 AUD from personal funds
+- Legal or structural decision affecting the household
+- Phase transition (e.g. design partner → paying customer)
+- First revenue event
+- Pivot or kill decision
+
+When a gate is approaching, Claude Code must flag it at the start of the session:
+"⚠️ GATE APPROACHING: [gate name]. A board pack is required before proceeding.
+See Household Entrepreneurial Governance v1.0 for the board pack template."
+
+### Opportunity Cost Reference
+
+All capital figures in board packs must include an opportunity cost translation.
+Reference benchmark: globally diversified factor-weighted low-cost index fund.
+Secondary benchmark: leveraged residential property, Australian market.
+
+### Board Member Professional Contribution
+
+Conor McNair holds a practicing certificate in employment law. She will:
+- Review how external legal questions are briefed to lawyers
+- Assess whether legal advice output answers the question asked
+- She does not provide independent legal advice or draft contracts
+- Engage her on OI-01 before briefing any external lawyer
+
+---
+
+## How Claude Code Maintains This File
+
+At the **end of every session**, before closing:
+
+1. Tick completed items in Current Sprint
+2. Add any new decisions to the Decision Log (date, decision, rationale)
+3. Update Open Items (mark resolved with date, add new items)
+4. Update the relevant Module file if decisions were made in that domain
+5. Ask Zac: *"I've updated CLAUDE.md and [module]. Here's what changed — does this look right?"*
+
+**Never update silently. Always show Zac what changed and get confirmation.**
+
+### Gate Behaviour
+
+| Situation | Claude Code action |
+|---|---|
+| A gate trigger is approaching (e.g. Azure spend about to exceed $500) | Flag at session start: "⚠️ GATE APPROACHING: Gate 2 — First revenue. A board pack is required before proceeding. See Governance Gates in OPS.md." |
+| Zachary asks to proceed past a gate without a board pack | Decline and explain. Do not build features, write outreach, or make commitments that cross the gate threshold until the pack is approved. |
+| OI-01 is resolved — GTM and sales help is unblocked | Proceed normally. Remind Zachary that the next gate trigger is Pty Ltd incorporation before first paying customer. |
+| A gate board pack is being drafted | Claude Code may assist with content, structure, and opportunity cost calculations. It must not produce the pack autonomously — Zachary owns the pack. |
+| A gate has been approved | Record the approval in CLAUDE.md Open Items with date. Update the Governance Gates table in OPS.md. Proceed normally. |
+| A gate has been vetoed | Record the veto in CLAUDE.md with date and scope. Do not proceed past the gate. Treat the veto as a hard blocker equivalent to a critical open item. |

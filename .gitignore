@@ -1,0 +1,13 @@
+# Word/Office temp files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local environment
+.env
+.env.local
