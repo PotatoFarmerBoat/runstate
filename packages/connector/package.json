@@ -1,0 +1,23 @@
+{
+  "name": "@unifi-config-guard/connector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "node --import tsx/esm --env-file=../../.env src/__tests__/auth.integration.ts"
+  },
+  "dependencies": {
+    "undici": "^6.0.0",
+    "pino": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@vitest/coverage-v8": "^1.5.0",
+    "msw": "^2.3.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.5.0"
+  }
+}

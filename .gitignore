@@ -11,3 +11,12 @@ Thumbs.db
 # Local environment
 .env
 .env.local
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Vitest
+.vite/
+coverage/
