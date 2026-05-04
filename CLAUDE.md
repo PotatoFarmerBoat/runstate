@@ -149,7 +149,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. **When engaging external lawyer, consolidate with LIC-01 (Ubiquiti API ToS review) in the same engagement.** |
 | OI-02 | Product name & domain registration | 🟠 High | Zac | Open — provisional "UniFi Config Guard" |
 | OI-03 | 5 MSP design partner conversations | 🟠 High | Zac | Open |
-| OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Open |
+| OI-04 | Azure tenant setup (Australia East region) | ✅ Resolved | Claude Code | Resolved 2026-05-04 — Subscription: `unifi-config-guard` (ID: cb0274bf-7967-4b63-934d-e51f0e15ded0, Tenant: simandl.com.au). Resource group: `ucg-dev`, Australia East. Azure CLI authenticated on VM 108. |
+| OI-13 | Azure subscription hardening | 🟠 High | Claude Code | Backlog — do before any real data or MSP credentials touch the environment. Covers: budget alert (~$50 AUD/mo dev cap), no-owner-for-daily-work (create a contributor service principal), MFA enforced on subscription, resource locks on storage/DB, Azure Policy to restrict to Australia East only, activity log alerts for privilege escalation. |
 | OI-05 | UDM Pro (~$300–500 AUD secondhand) | 🟡 Medium | Zac | Open — UDM sufficient for Phase 1 |
 | OI-06 | Pricing validation with MSP design partners | 🟠 High | Zac | Open |
 | OI-07 | Part-time developer from network | 🟡 Medium | Zac | Open |
