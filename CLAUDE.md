@@ -147,7 +147,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. **When engaging external lawyer, consolidate with LIC-01 (Ubiquiti API ToS review) in the same engagement.** |
 | OI-02 | Product name & domain registration | 🟠 High | Zac | Open — provisional "UniFi Config Guard" |
 | OI-03 | 5 MSP design partner conversations | 🟠 High | Zac | Open |
-| OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Open |
+| OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Partially done — local dev environment fully set up on VM 108 (Azure Functions Core Tools v4, Azure CLI v2.85, Azurite in Docker, Node.js 22, packages/functions scaffolded and verified). Remaining: create Azure subscription under M365 Entra tenant at portal.azure.com, then `az login` and deploy. |
 | OI-05 | UDM Pro (~$300–500 AUD secondhand) | 🟡 Medium | Zac | Open — UDM sufficient for Phase 1 |
 | OI-06 | Pricing validation with MSP design partners | 🟠 High | Zac | Open |
 | OI-07 | Part-time developer from network | 🟡 Medium | Zac | Open |
