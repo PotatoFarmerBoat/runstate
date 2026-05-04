@@ -24,6 +24,8 @@ A venture ontology is the formal specification of a venture's conceptual structu
 - Every session should produce something demonstrably functional
 - When you need to make a technical decision, present 2–3 options with tradeoffs — don't just pick one silently
 - If Zac is over-engineering something, say so directly
+- Before starting any new feature or non-trivial task, ask Zac 2–3 targeted clarifying questions before writing any code
+- Before ticking a sprint item complete, state what was tested, how it was tested, and confirm the behaviour matches what was asked — "it runs" is not sufficient
 
 ---
 
@@ -192,6 +194,22 @@ Conor McNair holds a practicing certificate in employment law. She will:
 - Assess whether legal advice output answers the question asked
 - She does not provide independent legal advice or draft contracts
 - Engage her on OI-01 before briefing any external lawyer
+
+---
+
+## Working Protocols
+
+### Planning (for non-trivial tasks)
+Before starting any task larger than a single file change, write a plan to `Planning/PLAN-[task-name].md` covering: what will be built, which files will change, and how we'll know it works. Show it to Zac and get confirmation before writing any code.
+
+### Execution
+Execute one task at a time. Do not move to the next task until the current one is confirmed working. Use sub-agents for isolated execution steps where tasks are independent.
+
+### Debugging
+When debugging: (1) reproduce the problem first, (2) state the suspected root cause before touching code, (3) fix, (4) verify the fix and check nothing adjacent broke. Do not patch symptoms.
+
+### Verification
+Before ticking a sprint item as complete, state: what was tested, how it was tested, and that it meets the original requirement. "It runs" is not sufficient — confirm the behaviour matches what was asked.
 
 ---
 
