@@ -8,7 +8,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
-> Last updated: May 2026 | Update this file at the end of every session.
+> Last updated: 2026-05-04 | Update this file at the end of every session.
 
 ---
 
@@ -108,7 +108,9 @@ Read the relevant module before working in that area. Claude Code is responsible
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
 - [x] UniFi cookie authentication working against UDM 192.168.0.1 — 2026-05-03
-- [ ] Config polling loop (Azure Timer Function)
+- [x] Azure Functions dev environment on VM 108 (Core Tools v4, Azure CLI, Azurite, Node.js 22) — 2026-05-04
+- [x] `packages/functions` scaffolded — `configPoller` Timer Function stub verified running locally — 2026-05-04
+- [ ] Config polling loop (Azure Timer Function) — stub exists, polling logic not yet implemented
 - [ ] Raw JSON diff engine
 - [ ] Semantic diff layer (human-readable descriptions)
 - [ ] Snapshot storage to Azure Blob
@@ -147,7 +149,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. **When engaging external lawyer, consolidate with LIC-01 (Ubiquiti API ToS review) in the same engagement.** |
 | OI-02 | Product name & domain registration | 🟠 High | Zac | Open — provisional "UniFi Config Guard" |
 | OI-03 | 5 MSP design partner conversations | 🟠 High | Zac | Open |
-| OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Partially done — local dev environment fully set up on VM 108 (Azure Functions Core Tools v4, Azure CLI v2.85, Azurite in Docker, Node.js 22, packages/functions scaffolded and verified). Remaining: create Azure subscription under M365 Entra tenant at portal.azure.com, then `az login` and deploy. |
+| OI-04 | Azure tenant setup (Australia East region) | 🟠 High | Claude Code | Open |
 | OI-05 | UDM Pro (~$300–500 AUD secondhand) | 🟡 Medium | Zac | Open — UDM sufficient for Phase 1 |
 | OI-06 | Pricing validation with MSP design partners | 🟠 High | Zac | Open |
 | OI-07 | Part-time developer from network | 🟡 Medium | Zac | Open |
