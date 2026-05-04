@@ -136,6 +136,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Ubiquiti API ToS is the highest-priority licensing risk | ToS limits use to "personal use" for "your own Products"; no commercial SaaS programme exists; revocable licence; must be resolved pre-launch |
 | May 2026 | Product name "UniFi Config Guard" must change | Incorporates UniFi trademark contrary to Ubiquiti guidelines; acceptable use is compatibility descriptor only ("for UniFi networks") — aligns with OI-02 |
 | May 2026 | Licensing review consolidated into OI-01 lawyer conversation | Employment IP clause + Ubiquiti API ToS to be addressed in the same legal engagement to avoid duplicating legal spend |
+| 2026-05-04 | Pure TypeScript connector — no third-party connector library | Architecture is TypeScript throughout (fixed). aiounifi (Python) and go-unifi (Go) both require a language sidecar, violating Simplicity First. Raw HTTP client against UniFi REST API — auth already proven in TypeScript. Eliminates all connector-layer licence complexity. |
 
 ---
 
@@ -156,8 +157,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 | LIC-01 | Lawyer review: Ubiquiti API ToS — consolidate with OI-01 employment IP review in same legal engagement | 🔴 Critical | Zac | Open — pre-launch blocker |
 | LIC-02 | Ubiquiti API ToS commercial authorisation — contact via Leader Systems (preferred) or legal@ui.com. Frame as: MSP tool using MSP-owned credentials to manage MSP-managed client infrastructure | 🔴 Critical | Zac | Open — must resolve pre-launch |
 | LIC-03 | Product name — trademark-safe replacement required; Australian trade marks register search before registration | 🟠 High | Zac | Open — linked to OI-02 |
-| LIC-04 | MPL-2.0 compliance procedure — only needed if go-unifi is selected; establish file-modification tracking process | 🟡 Medium | Claude Code | Conditional on LIC-05 |
-| LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | 🟠 High | Zac + Claude Code | Open — pre-build blocker |
+| LIC-04 | MPL-2.0 compliance procedure — only needed if go-unifi is selected; establish file-modification tracking process | ✅ Resolved | Claude Code | Resolved May 2026 — go-unifi not selected; MPL-2.0 obligation does not apply. |
+| LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
 | F-01 | Excel financial model — `Finance/UCG-Financial-Model-v1.xlsx` | 🟠 High | Claude Code | Open — build deferred. PowerShell COM automation loses session state between tool calls. Two approaches for next session: (1) write complete script as single `.ps1` file; (2) use `exceljs` Node.js library on VM 108 (recommended — more reliable). Model spec: 5 sheets (Assumptions, Slow, Base, Fast, Summary), 36 months, named cells, live formulas, orange cells for unvalidated assumptions. |
 

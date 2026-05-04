@@ -13,7 +13,7 @@
 |---|---|---|
 | Ubiquiti API ToS — commercial use not authorised | 🔴 Critical | Open — pre-launch blocker (LIC-02) |
 | Product name trademark conflict | 🟠 High | Open — rename required (LIC-03) |
-| Library selection (Go vs Python) | 🟠 High | Open — pre-build blocker (LIC-05) |
+| Library selection | ✅ Resolved | Pure TypeScript connector, no third-party library — resolved 2026-05-04 (LIC-05) |
 | aiounifi (MIT) — open source licence | ✅ Clear | No obligations beyond copyright notice retention |
 | go-unifi (MPL-2.0) — open source licence | 🟡 Conditional | Usable with compliance discipline; SaaS reduces obligation |
 
@@ -121,17 +121,13 @@ Ubiquiti's trademark guidelines prohibit using the "UniFi" name adjacent to a pr
 
 ---
 
-## Library Selection Decision (LIC-05)
+## Library Selection Decision (LIC-05) — RESOLVED 2026-05-04
 
-Not yet made. Must be decided before connector build begins.
+**Decision: Pure TypeScript connector, raw HTTP. No third-party connector library.**
 
-| Option | Language | Licence | Recommendation |
-|---|---|---|---|
-| aiounifi | Python | MIT | Recommended if TypeScript/Python interop is acceptable or Python microservice is used |
-| go-unifi | Go | MPL-2.0 | Usable with compliance discipline |
-| ubiquiti-community SDK | Go | Apache-2.0 | Alternative if MPL-2.0 is undesirable |
+Rationale: Architecture is TypeScript throughout (fixed decision). aiounifi (Python) and go-unifi/ubiquiti-community SDK (Go) both require a language sidecar, adding a second deployment artefact and violating Simplicity First. The UniFi API is a simple authenticated REST API — cookie auth is already proven in TypeScript. Writing the connector directly eliminates all connector-layer licence complexity.
 
-**Note:** The current architecture (TypeScript/Node.js on Azure Functions) does not use Go or Python natively. If aiounifi is selected, it would require either a Python microservice sidecar or a re-evaluation of whether a pure TypeScript connector (using the raw UniFi REST API directly) is preferable. This decision should be made explicitly — see LIC-05.
+No MPL-2.0 or Apache-2.0 obligations apply. LIC-04 closed as not applicable.
 
 ---
 
