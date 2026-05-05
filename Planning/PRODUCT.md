@@ -35,6 +35,7 @@ Backup restore, immutable storage, pricing/billing, compliance evidence packs, P
 - [ ] Backup health dashboard
 - [ ] Essential Eight ML1/ML2 evidence pack export
 - [ ] Automated monthly restore test with audit log
+- [ ] Periodic integrity sweep — background job recomputes SHA-256 on sampled blobs and compares against PostgreSQL hashes; detects silent storage corruption across the full retention window
 - [ ] Pricing tiers live (AUD)
 - [ ] First paying MSP customers
 - [ ] Leader (AUS distributor) introductory conversation

@@ -183,20 +183,35 @@ A daily background job scans `snapshot_metadata` for rows where `expires_at < no
 
 ---
 
-## Snapshot Strategy — Daily Baseline + Change-Triggered
+## Snapshot Strategy — All Snapshots Are Complete State Captures
 
-Two types of snapshots are written. Both use the same self-describing format.
+**There are no incrementals.** The UniFi API always returns the complete current state of each config section — a full JSON array of every rule, VLAN, SSID, etc. It does not return deltas. Every snapshot we write is therefore a complete, independent, self-contained state capture — the equivalent of a full backup in every case.
 
-| Type | When written | Purpose |
-|---|---|---|
-| **Daily baseline** | Once per day per endpoint per controller, at midnight UTC | Proves system was running and captures "no change" state. Required for compliance evidence. |
-| **Change-triggered** | Every time a diff is detected on any endpoint | Captures full before/after state at the moment of change. Powers the alert and diff view. |
+This means:
+- **No backup chain.** Each snapshot can be restored independently without any other snapshot.
+- **No chain corruption risk.** A corrupted or missing snapshot only affects that single point in time. It cannot invalidate snapshots before or after it.
+- **Any snapshot is a valid restore point.** You do not need to find a "base" and replay subsequent captures.
 
-`is_change_triggered = false` on baseline snapshots, `true` on change snapshots.
+Two types of snapshots are written, distinguished by what triggered them — not by how complete they are (both are complete):
+
+| Type | `snapshot_type` field | When written | Purpose |
+|---|---|---|---|
+| **Scheduled full** | `baseline` | Once per day per endpoint per controller, at midnight UTC | Guarantees a known restore point even on days with no changes. Proves continuous monitoring for compliance evidence. |
+| **Event-triggered full** | `change` | Every time a diff is detected on any endpoint | Captures the complete config state at the exact moment a change occurred. Powers the change alert and diff view. |
+
+### Catalog corruption — the real risk and its mitigations
+
+The closest equivalent to a chain corruption risk in this architecture is **catalog corruption**: if the PostgreSQL `snapshot_metadata` table is lost, we lose the index of what snapshots exist. Mitigations:
+
+1. **Self-describing blobs** — every file contains all metadata needed to reconstruct its catalog row. A full catalog rebuild is possible by scanning the blob containers.
+2. **Dual integrity hashes** — SHA-256 of the payload is stored in both the blob file and PostgreSQL. Disagreement between the two flags tampering or corruption immediately.
+3. **Azure Blob immutability** — blobs cannot be modified or deleted during the retention period. Write-time corruption is detected by hash verification before the snapshot is committed.
+4. **Azure PostgreSQL automated backups** — point-in-time restore up to 35 days, built into the managed service.
+5. **Periodic integrity sweep (Phase 2)** — a background job that samples stored blobs, recomputes SHA-256, and compares against the PostgreSQL hash. Detects silent corruption across the retention window, not just at write time. See Phase 2 deliverables in PRODUCT.md.
 
 **Storage volume estimate per controller at 90-day retention:**
-- 8 endpoints × 90 daily baselines × ~50KB = ~36MB
-- Plus change snapshots (varies — a quiet network adds 1–5MB)
+- 8 endpoints × 90 scheduled fulls × ~50KB = ~36MB
+- Plus event-triggered fulls (varies — a quiet network adds 1–5MB)
 - **Total: ~37–41MB per controller.** At 100 controllers: ~4GB. Azure Blob at ~$0.02/GB = ~$0.08/month. Negligible.
 
 ---
@@ -347,7 +362,7 @@ Example container `client-a1b2c3d4`, path `snapshots/ctrl-001/wlanconf/2026-05-0
     "site": "default"
   },
   "endpoint": "/rest/firewallrule",
-  "snapshot_type": "baseline",
+  "snapshot_type": "baseline",   
   "integrity": {
     "algorithm": "sha256",
     "hash": "<sha256 of payload field>"
