@@ -69,7 +69,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 | Config storage | Azure Blob Storage (immutable policy) | Essential Eight ML3 compliance |
 | Database | Azure PostgreSQL Flexible Server | Managed, ~$65/mo B2s |
 | Message queue | Azure Service Bus | Decouples polling from alerting |
-| Auth | Clerk | Managed SSO/MFA — don't build auth |
+| Auth | Microsoft Entra External ID | IRAP PROTECTED confirmed (2026); free to 50k MAU; sovereignty-safe |
 | Frontend | Next.js → Azure Static Web Apps | Claude Code-friendly |
 | Region | Australia East (primary) | Data residency for regulated clients |
 | Language | TypeScript throughout | Type safety + Claude Code strength |
@@ -83,8 +83,10 @@ Read the relevant module before working in that area. Claude Code is responsible
 | # | Module | File | Status | What It Covers |
 |---|---|---|---|---|
 | T1 | Software Framework | `Technical/SOFTWARE.md` | **Active** | Repo structure, dev workflow, testing, CI/CD, code standards |
-| T2 | API & Connector | `Technical/API.md` | **Active** | UniFi API endpoints, connector architecture, polling, diff engine |
-| T3 | Compliance | `Technical/COMPLIANCE.md` | **Active** | Essential Eight mapping, APRA/SOCI/ISO frameworks, evidence packs |
+| T2 | API & Connector | `Technical/API.md` | **Active** | UniFi API endpoints, connector architecture, polling, diff engine, schema |
+| T3 | Compliance | `Technical/COMPLIANCE.md` | **Active** | Essential Eight mapping, APRA/SOCI/ISO/IRAP frameworks, evidence packs |
+| T4 | Alerts | `Technical/ALERTS.md` | **Active** | Alert content structure, severity model, delivery channels, proactive detection |
+| T5 | Backup & Restore | `Technical/BACKUP.md` | **Active** | Snapshot strategy, retention, restore granularity, integrity sweep, restore testing |
 | P1 | Product Roadmap | `Planning/PRODUCT.md` | Wireframe | Feature roadmap, phase gates, backlog, release criteria |
 | P2 | GTM & Sales | `Planning/GTM.md` | Wireframe | MSP sales motion, pricing, channels, design partner program |
 | O1 | Operations & Finance | `Operations/OPS.md` | Wireframe | Finance model, legal, tooling stack, admin |
@@ -93,6 +95,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 **Before writing code** → read T1 (SOFTWARE.md)  
 **Before touching the connector or API** → read T2 (API.md)  
 **Before compliance features** → read T3 (COMPLIANCE.md)  
+**Before alerting features** → read T4 (ALERTS.md)  
+**Before backup, restore, or retention features** → read T5 (BACKUP.md)  
 **Before GTM/pricing work** → read P2 (GTM.md)  
 **Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)
 
@@ -103,17 +107,17 @@ Read the relevant module before working in that area. Claude Code is responsible
 > **Update this section at the start of every session.**
 
 **Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** CONFIG POLLING LOOP — fetch all Phase 1 endpoints from UDM
+**Active task:** SLACK ALERT DISPATCH
 
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
 - [x] UniFi cookie authentication working against UDM 192.168.0.1 — 2026-05-03
 - [x] Azure Functions dev environment on VM 108 (Core Tools v4, Azure CLI, Azurite, Node.js 22) — 2026-05-04
 - [x] `packages/functions` scaffolded — `configPoller` Timer Function stub verified running locally — 2026-05-04
-- [ ] Config polling loop (Azure Timer Function) — stub exists, polling logic not yet implemented
-- [ ] Raw JSON diff engine
-- [ ] Semantic diff layer (human-readable descriptions)
-- [ ] Snapshot storage to Azure Blob
+- [x] Config polling loop — `client.ts`, `endpoints.ts`, `pollController()` fetches all 8 Phase 1 endpoints. 18 unit tests passing. Verified live against UDM (8/8 endpoints, real object counts). — 2026-05-06
+- [x] Raw JSON diff engine — `diffPollResults()` detects added/modified/deleted per endpoint. 13 tests. Live-verified: correctly detected transient /stat/device stat changes. — 2026-05-06
+- [x] Semantic diff layer — per-endpoint schemas, severity model (critical/warning/info), sensitive field masking, /stat/device noise suppression. 32 tests. — 2026-05-06
+- [x] Snapshot storage — `packages/storage/` with Azurite blob + PostgreSQL. 10 integration tests passing. Full poller loop verified: 8 endpoints polled, blobs written to Azurite, metadata rows in DB, diff path fires "No changes detected" on second poll. — 2026-05-05
 - [ ] Slack alert dispatch
 - [ ] Azure deployment (dev environment)
 - [ ] Basic MSP dashboard (Next.js)
@@ -134,6 +138,13 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Per-controller pricing at launch | Simpler billing than per-device; MSP-intuitive |
 | May 2026 | Australian market first | Founder network; Leader channel; Essential Eight angle |
 | May 2026 | Clerk for auth | Managed SSO/MFA; building auth is a trap for solo founders |
+| 2026-05-04 | Entra External ID replaces Clerk as auth provider | IRAP PROTECTED confirmed (March 2026 Neon Cloud assessment, pages 26+30). Free to 50,000 MAU. Sovereignty-safe for government clients. Cost essentially zero at MSP scale. See OI-14. |
+| 2026-05-04 | Self-describing snapshot format with metadata envelope | Every snapshot embeds controller ID, model, firmware version, site, endpoint, and SHA-256 integrity hash inside the file — not just in the Blob path or PostgreSQL. Inspired by Veeam's self-describing backup format: the file is recoverable without the platform. Enables cross-controller restore (Phase 2) and future cross-vendor migration (Phase 3+). Format defined in Technical/API.md. |
+| 2026-05-04 | Platform design principle: build the skeleton, not the body | Capture more structured data than the current feature needs. Every architectural decision must leave the door open for the next version. Simplicity in implementation, completeness in data. Full principle set in Technical/SOFTWARE.md. |
+| 2026-05-04 | Granular restore hierarchy: Object → Endpoint → Full site | Object = single named item (one rule, one SSID); Endpoint = all objects in one config section; Full site = all endpoints in dependency order. Alpha = endpoint restore, full overwrite. Non-negotiable at every level: auto-snapshot before restore, preview before apply. Defined in Technical/API.md. |
+| 2026-05-04 | Search architecture: structured fields on change_events enable discovery without blob scans | change_events carries object_name, change_type, changed_fields (JSONB), before_values (JSONB), after_values (JSONB). Enables timeline browse, object search, deleted object recovery, and point-in-time state queries. semantic_description is full-text searchable via PostgreSQL GIN index. Payload search (future) adds without schema changes. Defined in Technical/API.md. |
+| 2026-05-04 | Every snapshot is a complete state capture — no incrementals, no backup chains | The UniFi API always returns complete current state per endpoint, never deltas. Every snapshot is an independent full. No chain can be corrupted. A corrupted snapshot affects only that point in time. The real risk is catalog corruption (PostgreSQL metadata loss), not chain corruption. Mitigations: self-describing blobs (catalog rebuild from blobs), dual integrity hashes, Blob immutability, PostgreSQL automated backups, periodic integrity sweep (Phase 2). Terminology: "scheduled full" (daily) and "event-triggered full" (on change) — not "baseline" and "incremental". |
+| 2026-05-04 | Dual-layer multi-tenancy: MSP Tenant → Client Site → Controller → Snapshot | MSP is the billing entity. Client Site is the end-client environment. Isolation is at the Client Site level: one Azure Blob container per client site with independent immutability lock and retention period. PostgreSQL row-level security on msp_tenant_id. Retention is configurable per Client Site (not per MSP). Snapshot strategy: daily baseline + change-triggered. Polling frequency configurable per controller (default 15 min). Schema defined in Technical/API.md. |
 | May 2026 | aiounifi (MIT) is the recommended connector library | Fully permissive; no obligations beyond copyright notice retention; actively maintained (v90, March 2026); used by Home Assistant — provides community regression testing |
 | May 2026 | Ubiquiti API ToS is the highest-priority licensing risk | ToS limits use to "personal use" for "your own Products"; no commercial SaaS programme exists; revocable licence; must be resolved pre-launch |
 | May 2026 | Product name "UniFi Config Guard" must change | Incorporates UniFi trademark contrary to Ubiquiti guidelines; acceptable use is compatibility descriptor only ("for UniFi networks") — aligns with OI-02 |
@@ -164,6 +175,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 | LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
 | F-01 | Excel financial model — `Finance/UCG-Financial-Model-v1.xlsx` | 🟠 High | Claude Code | Open — build deferred. PowerShell COM automation loses session state between tool calls. Two approaches for next session: (1) write complete script as single `.ps1` file; (2) use `exceljs` Node.js library on VM 108 (recommended — more reliable). Model spec: 5 sheets (Assumptions, Slow, Base, Fast, Summary), 36 months, named cells, live formulas, orange cells for unvalidated assumptions. |
+| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🔴 Critical | Zac + Claude Code | Open. Must resolve before dashboard auth layer is built. Clerk: better DX, SOC2 Type II certified, US-hosted — hard blocker for IRAP PROTECTED government clients. Entra External ID: **confirmed IRAP PROTECTED** (March 2026 Neon Cloud assessment, pages 26 and 30 — listed as both "Azure Active Directory B2C" and "Entra External ID Integration" in assessed services). 50,000 MAU free tier ($0.00325/MAU beyond). Harder dev experience than Clerk — requires MSAL + Azure portal config. Recommendation: switch to Entra External ID now — cost is essentially zero at MSP scale, IRAP PROTECTED confirmed, and replacing auth post-frontend is a sprint of rework. Assessment PDF saved to Reference/. |
+| OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
 
 ---
 
