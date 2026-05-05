@@ -11,3 +11,21 @@ export interface UnifiSession {
   /** CSRF token from x-csrf-token response header (UDM firmware >= 1.11) */
   csrfToken: string | undefined;
 }
+
+export interface UnifiApiResponse<T = unknown> {
+  data: T[];
+  meta: { rc: string; msg?: string };
+}
+
+export interface EndpointResult {
+  endpoint: string;
+  data: unknown[];
+  fetchedAt: string;
+}
+
+export interface PollResult {
+  host: string;
+  site: string;
+  polledAt: string;
+  endpoints: Record<string, EndpointResult>;
+}
