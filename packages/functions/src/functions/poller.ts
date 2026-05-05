@@ -1,5 +1,10 @@
 import { app, type Timer, type InvocationContext } from "@azure/functions";
-import { pollController } from "@unifi-config-guard/connector";
+import { pollController, type PollResult } from "@unifi-config-guard/connector";
+import { diffPollResults } from "@unifi-config-guard/diff-engine";
+
+// In-memory cache of the last poll per controller host.
+// Replaced by Blob Storage read/write in the storage task.
+const lastPollCache = new Map<string, PollResult>();
 
 app.timer("configPoller", {
   schedule: "0 */15 * * * *",
@@ -19,10 +24,35 @@ app.timer("configPoller", {
     }
 
     try {
-      const result = await pollController(credentials);
-      for (const [endpoint, endpointResult] of Object.entries(result.endpoints)) {
-        context.log(`  ${endpoint}: ${endpointResult.data.length} objects`);
+      const current = await pollController(credentials);
+
+      for (const [endpoint, r] of Object.entries(current.endpoints)) {
+        context.log(`  ${endpoint}: ${r.data.length} objects`);
       }
+
+      const previous = lastPollCache.get(credentials.host);
+      if (previous !== undefined) {
+        const diff = diffPollResults(previous, current);
+        if (diff.hasChanges) {
+          for (const endpointDiff of diff.endpointDiffs) {
+            for (const change of endpointDiff.changes) {
+              context.log(
+                `  CHANGE [${change.type}] ${endpointDiff.endpoint} — ` +
+                `${change.objectName ?? change.objectId}` +
+                (change.changedFields.length > 0
+                  ? ` (fields: ${change.changedFields.join(", ")})`
+                  : "")
+              );
+            }
+          }
+        } else {
+          context.log("  No changes detected");
+        }
+      } else {
+        context.log("  First poll — no previous snapshot to diff against");
+      }
+
+      lastPollCache.set(credentials.host, current);
       context.log("Poll complete for", credentials.host);
     } catch (err) {
       context.error("Poll failed:", String(err));
