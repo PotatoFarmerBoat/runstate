@@ -107,7 +107,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 > **Update this section at the start of every session.**
 
 **Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** SLACK ALERT DISPATCH
+**Active task:** AZURE DEPLOYMENT (dev environment)
 
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
@@ -118,7 +118,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] Raw JSON diff engine — `diffPollResults()` detects added/modified/deleted per endpoint. 13 tests. Live-verified: correctly detected transient /stat/device stat changes. — 2026-05-06
 - [x] Semantic diff layer — per-endpoint schemas, severity model (critical/warning/info), sensitive field masking, /stat/device noise suppression. 32 tests. — 2026-05-06
 - [x] Snapshot storage — `packages/storage/` with Azurite blob + PostgreSQL. 10 integration tests passing. Full poller loop verified: 8 endpoints polled, blobs written to Azurite, metadata rows in DB, diff path fires "No changes detected" on second poll. — 2026-05-05
-- [ ] Slack alert dispatch
+- [x] Slack alert dispatch — `packages/alerts/` with Block Kit format (red=critical, yellow=warning). Verified end-to-end: added firewall rule detected as critical, Slack alert delivered, `alert_sent=true` in DB. — 2026-05-06
 - [ ] Azure deployment (dev environment)
 - [ ] Basic MSP dashboard (Next.js)
 
@@ -177,6 +177,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | F-01 | Excel financial model — `Finance/UCG-Financial-Model-v1.xlsx` | 🟠 High | Claude Code | Open — build deferred. PowerShell COM automation loses session state between tool calls. Two approaches for next session: (1) write complete script as single `.ps1` file; (2) use `exceljs` Node.js library on VM 108 (recommended — more reliable). Model spec: 5 sheets (Assumptions, Slow, Base, Fast, Summary), 36 months, named cells, live formulas, orange cells for unvalidated assumptions. |
 | OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🔴 Critical | Zac + Claude Code | Open. Must resolve before dashboard auth layer is built. Clerk: better DX, SOC2 Type II certified, US-hosted — hard blocker for IRAP PROTECTED government clients. Entra External ID: **confirmed IRAP PROTECTED** (March 2026 Neon Cloud assessment, pages 26 and 30 — listed as both "Azure Active Directory B2C" and "Entra External ID Integration" in assessed services). 50,000 MAU free tier ($0.00325/MAU beyond). Harder dev experience than Clerk — requires MSAL + Azure portal config. Recommendation: switch to Entra External ID now — cost is essentially zero at MSP scale, IRAP PROTECTED confirmed, and replacing auth post-frontend is a sprint of rework. Assessment PDF saved to Reference/. |
 | OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
+| OI-16 | Alert severity toggle + per-channel routing | 🟡 Medium | Claude Code | Backlog — currently hardcoded to critical+warning → Slack. Future: per-controller config in DB for which severities alert, which channel/integration receives them (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
 
 ---
 
