@@ -2,7 +2,7 @@
 
 > Read this before touching any UniFi API code.
 > Status: Wireframe with known-good details filled in.
-> Last updated: May 2026
+> Last updated: 2026-05-04
 
 ---
 
@@ -99,7 +99,7 @@ Timer fires
 packages/diff-engine/src/
 ├── differ.ts        ← Raw JSON diff (object-level)
 ├── semantic.ts      ← Human-readable change descriptions
-├── schemas/         ← Per-endpoint semantic rules
+├── schemas/         ← Per-endpoint semantic rules + version translation rules
 │   ├── networkconf.ts
 │   ├── wlanconf.ts
 │   ├── firewallrule.ts
@@ -133,13 +133,66 @@ SSID "Guest WiFi" — password changed
 
 ## Snapshot Storage Format
 
+### Design principle: self-describing snapshots
+
+Every snapshot file must be independently recoverable without the Config Guard database or platform. The file contains everything needed to understand and restore it — controller identity, firmware version, endpoint, and integrity hash — even if Config Guard no longer exists. This is the same principle as Veeam's self-describing backup format: the backup is the source of truth, not the catalog.
+
+The Blob Storage path is a navigational convenience. The file itself is authoritative.
+
+### File path
+
 ```
 snapshots/{tenant_id}/{controller_id}/{endpoint_slug}/{ISO8601_timestamp}.json
 ```
 
-Example: `snapshots/msp-001/ctrl-home-udm/wlanconf/2026-05-03T14:30:00Z.json`
+Example: `snapshots/msp-001/ctrl-home-udm/wlanconf/2026-05-04T10:30:00Z.json`
 
-Raw JSON response stored as-is. No transformation at write time.
+### File content: metadata envelope + payload
+
+```json
+{
+  "schema_version": "1.0",
+  "snapshot_id": "<uuid-v4>",
+  "captured_at": "2026-05-04T10:30:00Z",
+  "controller": {
+    "id": "ctrl-home-udm",
+    "host": "192.168.0.1",
+    "model": "UDM",
+    "firmware_version": "3.2.12",
+    "site": "default"
+  },
+  "tenant_id": "msp-001",
+  "endpoint": "/rest/firewallrule",
+  "integrity": {
+    "algorithm": "sha256",
+    "hash": "<sha256 of payload field>"
+  },
+  "payload": {
+    "...raw UniFi API response as-is..."
+  }
+}
+```
+
+### Field reference
+
+| Field | Purpose |
+|---|---|
+| `schema_version` | Allows the restore engine to handle format evolution without breaking old snapshots |
+| `snapshot_id` | Globally unique — used for deduplication and audit trail in PostgreSQL |
+| `controller.firmware_version` | Required for cross-controller restore — translation engine uses this to map config fields across firmware versions |
+| `controller.model` | Required for cross-controller restore — different models support different feature sets |
+| `integrity.hash` | SHA-256 of the `payload` field only. Verified on read. Also stored in PostgreSQL for independent tamper detection. |
+| `payload` | Raw UniFi API response, stored as-is. No transformation at write time. |
+
+### Cross-controller portability (Phase 2)
+
+Because every snapshot records the source firmware version and model, the restore engine can apply translation rules when restoring to a different controller type or firmware version. This enables:
+
+- **Hardware replacement restore** — UDM → UDM Pro SE, Cloud Key Gen2 → UDM
+- **Firmware rollback safety** — restore to a downgraded firmware version if an upgrade fails
+- **Phase 3+: cross-vendor config migration** — UniFi → Meraki using a normalised intermediate schema
+
+Translation rules live in `packages/diff-engine/src/schemas/`, one file per endpoint, versioned by firmware range. When restoring, the engine selects the appropriate translation path based on `controller.firmware_version` (source) and the target controller's reported firmware.
 
 ---
 

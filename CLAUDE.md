@@ -134,6 +134,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Per-controller pricing at launch | Simpler billing than per-device; MSP-intuitive |
 | May 2026 | Australian market first | Founder network; Leader channel; Essential Eight angle |
 | May 2026 | Clerk for auth | Managed SSO/MFA; building auth is a trap for solo founders |
+| 2026-05-04 | Entra External ID replaces Clerk as auth provider | IRAP PROTECTED confirmed (March 2026 Neon Cloud assessment, pages 26+30). Free to 50,000 MAU. Sovereignty-safe for government clients. Cost essentially zero at MSP scale. See OI-14. |
+| 2026-05-04 | Self-describing snapshot format with metadata envelope | Every snapshot embeds controller ID, model, firmware version, site, endpoint, and SHA-256 integrity hash inside the file — not just in the Blob path or PostgreSQL. Inspired by Veeam's self-describing backup format: the file is recoverable without the platform. Enables cross-controller restore (Phase 2) and future cross-vendor migration (Phase 3+). Format defined in Technical/API.md. |
 | May 2026 | aiounifi (MIT) is the recommended connector library | Fully permissive; no obligations beyond copyright notice retention; actively maintained (v90, March 2026); used by Home Assistant — provides community regression testing |
 | May 2026 | Ubiquiti API ToS is the highest-priority licensing risk | ToS limits use to "personal use" for "your own Products"; no commercial SaaS programme exists; revocable licence; must be resolved pre-launch |
 | May 2026 | Product name "UniFi Config Guard" must change | Incorporates UniFi trademark contrary to Ubiquiti guidelines; acceptable use is compatibility descriptor only ("for UniFi networks") — aligns with OI-02 |

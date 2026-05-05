@@ -1,7 +1,7 @@
 # Planning/PRODUCT.md — Product Roadmap
 
 > Status: Wireframe — updated as phases are completed and validated.
-> Last updated: May 2026
+> Last updated: 2026-05-04
 
 ---
 
@@ -14,7 +14,7 @@
 - [ ] Raw JSON diff detects changes between polls
 - [ ] Semantic diff produces human-readable change descriptions
 - [ ] Slack alert fires within 15 minutes of any config change
-- [ ] Config snapshots written to Azure Blob Storage
+- [ ] Config snapshots written to Azure Blob Storage (self-describing format with metadata envelope)
 - [ ] Basic dashboard: list of recent changes per controller
 - [ ] First design partner MSP onboarded (free access)
 - [ ] Tested against home lab UDM with 10+ deliberate config changes
@@ -29,6 +29,7 @@ Backup restore, immutable storage, pricing/billing, compliance evidence packs, P
 
 ### Key deliverables
 - [ ] One-click restore via UniFi API write operations
+- [ ] Cross-controller restore — translate snapshot from one UDM model or firmware version to another (hardware replacement and firmware rollback scenarios)
 - [ ] Immutability policy enforced on all customer snapshot containers
 - [ ] 90-day retention with configurable policy
 - [ ] Backup health dashboard
@@ -60,6 +61,7 @@ Backup restore, immutable storage, pricing/billing, compliance evidence packs, P
 ---
 
 ## Feature Backlog (Unscheduled)
+- Cross-vendor config migration (UniFi → Meraki using normalised snapshot schema — enabled by self-describing format design decision)
 - Aruba (HPE) API connector
 - Fortinet config connector
 - Per-device firmware vulnerability scanning (CVE/NVD)
