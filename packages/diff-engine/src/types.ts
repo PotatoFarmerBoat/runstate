@@ -1,4 +1,5 @@
 export type ChangeType = "added" | "modified" | "deleted";
+export type Severity = "critical" | "warning" | "info";
 
 export interface RawChange {
   type: ChangeType;
@@ -11,9 +12,19 @@ export interface RawChange {
   afterValues: Record<string, unknown>;
 }
 
+export interface SemanticChange extends RawChange {
+  semanticDescription: string;
+  severity: Severity;
+}
+
 export interface EndpointDiff {
   endpoint: string;
   changes: RawChange[];
+}
+
+export interface SemanticEndpointDiff {
+  endpoint: string;
+  changes: SemanticChange[];
 }
 
 export interface DiffResult {
@@ -23,4 +34,8 @@ export interface DiffResult {
   currentPolledAt: string;
   endpointDiffs: EndpointDiff[];
   hasChanges: boolean;
+}
+
+export interface SemanticDiffResult extends Omit<DiffResult, "endpointDiffs"> {
+  endpointDiffs: SemanticEndpointDiff[];
 }

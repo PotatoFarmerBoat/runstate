@@ -1,2 +1,12 @@
 export { diffPollResults } from "./differ.js";
-export type { ChangeType, RawChange, EndpointDiff, DiffResult } from "./types.js";
+export { enrichWithSemantics } from "./semantic.js";
+export type {
+  ChangeType,
+  Severity,
+  RawChange,
+  SemanticChange,
+  EndpointDiff,
+  SemanticEndpointDiff,
+  DiffResult,
+  SemanticDiffResult,
+} from "./types.js";

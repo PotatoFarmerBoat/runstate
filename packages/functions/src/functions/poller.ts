@@ -1,6 +1,6 @@
 import { app, type Timer, type InvocationContext } from "@azure/functions";
 import { pollController, type PollResult } from "@unifi-config-guard/connector";
-import { diffPollResults } from "@unifi-config-guard/diff-engine";
+import { diffPollResults, enrichWithSemantics } from "@unifi-config-guard/diff-engine";
 
 // In-memory cache of the last poll per controller host.
 // Replaced by Blob Storage read/write in the storage task.
@@ -32,16 +32,12 @@ app.timer("configPoller", {
 
       const previous = lastPollCache.get(credentials.host);
       if (previous !== undefined) {
-        const diff = diffPollResults(previous, current);
-        if (diff.hasChanges) {
-          for (const endpointDiff of diff.endpointDiffs) {
+        const semanticDiff = enrichWithSemantics(diffPollResults(previous, current));
+        if (semanticDiff.hasChanges) {
+          for (const endpointDiff of semanticDiff.endpointDiffs) {
             for (const change of endpointDiff.changes) {
               context.log(
-                `  CHANGE [${change.type}] ${endpointDiff.endpoint} — ` +
-                `${change.objectName ?? change.objectId}` +
-                (change.changedFields.length > 0
-                  ? ` (fields: ${change.changedFields.join(", ")})`
-                  : "")
+                `  CHANGE [${change.severity}] ${change.semanticDescription}`
               );
             }
           }
