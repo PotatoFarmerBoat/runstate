@@ -2,13 +2,15 @@
 
 > Read this before building any compliance-related features.
 > Status: Framework mappings defined. Implementation follows Phase 2/3.
-> Last updated: May 2026
+> Last updated: 2026-05-04
 
 ---
 
 ## Why Compliance Is a Core Product Feature
 
 Australian MSPs serving healthcare, education, and government face mandatory compliance obligations that explicitly require configuration backup. Shipping pre-built evidence packs — doing the compliance mapping work for the customer — is the positioning decision that gets the product recommended by GRC consultants and specified in tender responses.
+
+**Compliance target frameworks (as of 2026-05-04):** Essential Eight, SOCI, APRA CPS 234, ISO/IEC 27001:2022, SOC2 Type II, IRAP (PROTECTED level). The platform must be designed so that compliance with all six is achievable — even if formal audits are Phase 3+ milestones.
 
 ---
 
@@ -34,7 +36,91 @@ All APRA-regulated entities (banks, insurers, super funds, credit unions). Regul
 Mandatory ransomware payment reporting within 72 hours ($3M+ turnover, commenced May 2025). Pre-incident config state documentation is essential for the 72-hour forensic reconstruction window.
 
 ### ISO/IEC 27001:2022
-Controls A.8.13 (Information backup) and A.8.9 (Configuration management) directly apply.
+
+Controls A.8.13 (Information backup) and A.8.9 (Configuration management) directly apply. Broader Annex A controls in scope for a SaaS platform:
+
+| Control | Relevance |
+|---|---|
+| A.5.23 — Information security for cloud services | All infrastructure on Azure — vendor assessments required |
+| A.8.9 — Configuration management | Core product function — config change tracking and versioning |
+| A.8.13 — Information backup | Immutable snapshots with 90-day retention |
+| A.8.15 — Logging | Tamper-evident audit logs, 12-month retention |
+| A.8.24 — Use of cryptography | Encryption at rest (AES-256) and in transit (TLS 1.2+) |
+| A.5.19 — Information security in supplier relationships | Vendor risk register required for all third parties touching customer data |
+
+ISO 27001 certification requires an accredited external audit plus ongoing surveillance audits. Estimated timeline: 12–18 months post-launch. Not a Phase 1 blocker — but architectural decisions must not create barriers.
+
+---
+
+### SOC2 Type II — Target Compliance
+
+**What it is:** AICPA framework evaluating a SaaS platform against five Trust Service Criteria (TSC): Security, Availability, Processing Integrity, Confidentiality, Privacy. Type II = operating effectiveness over a period (typically 6–12 months), not just point-in-time.
+
+**Why it matters for this product:** SOC2 Type II is the standard enterprise and government procurement gate for SaaS vendors in Australia and internationally. MSPs managing regulated clients (healthcare, finance, government) will require it before signing contracts. Without it, we are excluded from mid-market and enterprise deals.
+
+**Architectural alignment:**
+
+| TSC | Requirement | Current architecture |
+|---|---|---|
+| Security | Logical access controls, MFA, encryption | Azure RBAC + Key Vault + TLS + AES-256 — aligned |
+| Security | Intrusion detection, vulnerability management | Azure Defender / Security Center — to be added to design |
+| Availability | Uptime commitments, DR/RTO | Azure SLAs; zone-redundant PostgreSQL — aligned |
+| Confidentiality | Multi-tenant data isolation | Blob path isolation defined; PostgreSQL isolation model not yet designed — gap (see OI-15) |
+| Confidentiality | Vendor management program | Third-party risk register required — operational gap |
+| Processing Integrity | Complete and accurate processing | Diff engine integrity + hash verification — aligned |
+
+**What SOC2 requires beyond architecture (operational):**
+- Formal information security policy
+- Incident response procedure (documented and tested)
+- Vendor/third-party risk register for all vendors touching customer data
+- Annual penetration testing
+- Change management controls
+- Employee background checks and security training
+
+**Estimated timeline:** SOC2 Type II audit engagement 12–18 months post-launch. Engage a readiness consultant before Phase 3.
+
+**Azure coverage:** Azure AUS East holds SOC2 Type II — the infrastructure layer is pre-covered. The platform-layer controls are what the audit will assess.
+
+**Auth vendor note:** Clerk holds SOC2 Type II — acceptable for SOC2 purposes. See IRAP section and OI-14 for the auth vendor decision.
+
+---
+
+### IRAP — Australian Government Security Framework
+
+**What it is:** Information Security Registered Assessors Program. Evaluates systems against the Australian Government Information Security Manual (ISM). Not a binary certification — a risk-based assessment that enables agencies to make informed decisions. Classifications: OFFICIAL, OFFICIAL: Sensitive, PROTECTED.
+
+**Why it matters:** Required to sell into Commonwealth entities (mandatory PSPF compliance), state government agencies, defence-adjacent organisations, and regulated healthcare. Government and healthcare are explicitly in our target market. IRAP PROTECTED coverage enables the highest-value contracts.
+
+**2026 IRAP status (Azure):** Microsoft completed its 2026 IRAP assessments (assessed by Neon Cloud, ASD-endorsed assessor) in March 2026. Azure, Dynamics 365, and Microsoft 365 are assessed at PROTECTED level. 113 Azure services are within scope. The specific IRAP scope of Microsoft Entra External ID requires verification from the Microsoft Service Trust Portal before confirming.
+
+**Architectural alignment:**
+
+| Requirement | Current status |
+|---|---|
+| Data residency — Australia only | Azure AUS East primary + AUS Southeast GRS replica — aligned |
+| All data plane on private networks | Private Endpoints required — in compliance plan, must be a hard design requirement |
+| Encryption at rest — AES-256 | Azure-managed keys — aligned; customer-managed keys (Phase 3) needed for PROTECTED |
+| Audit logging — tamper-evident, 12-month | Planned — must be implemented before any government customer touches the system |
+| MFA on all accounts | Azure RBAC + Entra MFA — aligned if using Entra auth |
+| Vendor sovereignty | Clerk is a US company — authentication traffic flows through US infrastructure. Hard blocker for IRAP PROTECTED. See OI-14. |
+
+**The Clerk problem:** Clerk authentication infrastructure is in the United States. For IRAP PROTECTED workloads, all data and authentication must remain within Australian sovereign territory. Clerk cannot satisfy this requirement. **Microsoft Entra External ID** (assessed as part of Azure/Microsoft 365 IRAP assessments) is the sovereignty-safe alternative. This must be resolved before the dashboard auth layer is built — replacing auth after frontend integration is a significant rework.
+
+**IRAP assessment cost:** $50,000–$100,000+ AUD for an independent IRAP assessment of our platform. This is a Phase 3+ milestone, triggered by active government procurement or a government MSP design partner. Do not pursue before Phase 2 is complete.
+
+---
+
+## Architectural Compliance Requirements
+
+> Hard requirements identified 2026-05-04. Must be reflected in every design decision. Do not defer without updating this document.
+
+| Requirement | Frameworks | Status | Notes |
+|---|---|---|---|
+| Auth infrastructure within Australian sovereign territory | IRAP PROTECTED | Open — OI-14 | Clerk is US-hosted. Entra External ID is IRAP-assessed in AUS East. Must resolve before dashboard auth is built. |
+| Azure Monitor + Application Insights as logging backbone | SOC2, IRAP, ISO 27001 | Not yet in design | Required for tamper-evident audit trail and compliance evidence collection. To be added to SOFTWARE.md. |
+| Azure Private Endpoints — hard requirement, not optional | IRAP, ISO 27001 | In compliance plan | Must be enforced in infra/bicep from day one. No public endpoints for Blob, PostgreSQL, Service Bus. |
+| Multi-tenant data isolation model — explicitly designed | SOC2, ISO 27001 | Not yet defined | PostgreSQL isolation (row-level security vs separate schemas) must be designed before storage package build. See OI-15. |
+| Vendor risk register | SOC2, ISO 27001 | Not started | Required for all third parties touching customer data: Azure, auth provider, Slack, PagerDuty, etc. Operational — not a build task. |
 
 ---
 
@@ -94,3 +180,6 @@ Controls A.8.13 (Information backup) and A.8.9 (Configuration management) direct
 | APRA CPS 234 report | Phase 3 |
 | Customer-managed encryption keys | Phase 3 |
 | Auditor read-only dashboard link | Phase 3 |
+| SOC2 Type II audit readiness | Phase 3 — engage readiness consultant before first enterprise deal |
+| IRAP assessment | Phase 3+ — triggered by active government procurement |
+| ISO 27001 certification | Phase 3+ — 12–18 months post-launch |

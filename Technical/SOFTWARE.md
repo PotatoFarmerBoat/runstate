@@ -47,6 +47,7 @@ unifi-config-guard/
 | HTTP client | native fetch (Node 20+) | No extra dependencies |
 | Logging | pino | Structured JSON logs; Azure Application Insights compatible |
 | Validation | zod | Runtime type safety at API boundaries |
+| Observability | Azure Monitor + Application Insights | Tamper-evident audit logging; compliance evidence backbone; native Azure Functions integration. Required for SOC2, IRAP, ISO 27001. |
 | Frontend | Next.js 14+ | App Router; Azure Static Web Apps compatible |
 
 ---
