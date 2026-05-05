@@ -119,9 +119,16 @@ CREATE TABLE change_events (
   detected_at     TIMESTAMPTZ NOT NULL,
   snapshot_before_id UUID REFERENCES snapshot_metadata(id),
   snapshot_after_id  UUID REFERENCES snapshot_metadata(id),
-  semantic_description TEXT NOT NULL,
+  semantic_description TEXT NOT NULL,      -- human-readable; also serves as full-text search corpus
   severity        TEXT NOT NULL,           -- info|warning|critical
-  alert_sent      BOOLEAN NOT NULL DEFAULT false
+  alert_sent      BOOLEAN NOT NULL DEFAULT false,
+  -- Structured detail fields — required for search and granular restore
+  object_name     TEXT,                    -- name of the changed object e.g. "Guest WiFi", "Block IOT to LAN"
+  object_id       TEXT,                    -- UniFi _id of the object (may change on delete+recreate; match by object_name for restore)
+  change_type     TEXT NOT NULL,           -- added|modified|deleted
+  changed_fields  JSONB,                   -- array of field names that changed: ["x_passphrase", "enabled"]
+  before_values   JSONB,                   -- changed fields before: {"x_passphrase": "OldPW"}
+  after_values    JSONB                    -- changed fields after:  {"x_passphrase": "NewPW"}
 );
 
 -- Row-level security (applied to all tables)
@@ -395,6 +402,53 @@ Because every snapshot records the source firmware version and model, the restor
 - **Phase 3+: cross-vendor config migration** — UniFi → Meraki using a normalised intermediate schema
 
 Translation rules live in `packages/diff-engine/src/schemas/`, one file per endpoint, versioned by firmware range.
+
+---
+
+## Restore Granularity
+
+The restore engine operates at three levels of granularity. Each level is a superset of the one above it.
+
+```
+Object      →  one named item (one rule, one SSID, one VLAN)
+Endpoint    →  all objects in one config section (all firewall rules)
+Full site   →  all endpoints on a controller
+```
+
+**Object restore** is the primary value proposition — the undo button. Directly linked to a change event. Uses `object_name` to match the target object (not `object_id` — because `_id` is reassigned if an object is deleted and recreated). The operation is: if the object exists in the snapshot but not in current state → POST it back; if it exists in both but differs → PUT the snapshot version; if it exists now but not in the snapshot → DELETE it (with explicit confirmation).
+
+**Endpoint restore** replaces the entire current state of one config section with the snapshot version. Full overwrite — no diff. Used when a whole section needs rolling back and surgical precision isn't needed.
+
+**Full site restore** restores all endpoints in dependency order. VLANs and networks must be restored before firewall groups, firewall groups before firewall rules, SSIDs after networks. The dependency graph is defined per-endpoint in `packages/diff-engine/src/schemas/`.
+
+### Non-negotiable at every level
+
+1. **Auto-snapshot before restore** — capture current state immediately before applying any restore. The restore is itself reversible.
+2. **Preview before apply** — show exactly what will be added, updated, and deleted before the MSP confirms. Powered by the diff engine.
+
+---
+
+## Search & Discovery
+
+Finding the right restore point is often harder than the restore itself. The data model is designed to support discovery without requiring full blob scans.
+
+### Four discovery patterns
+
+**Timeline browse** — all change events for a site or controller, newest first, filtered by time range and endpoint type. The entry point for "I know roughly when it broke." Powered directly by `change_events` with standard indexed queries.
+
+**Object search** — "show me everything that ever happened to 'Guest WiFi'." Query: `WHERE object_name ILIKE '%Guest WiFi%'`. Returns the full change history for that object including adds, modifications, and deletions. The `object_name` index on `change_events` makes this fast at scale.
+
+**Deleted object recovery** — "a firewall rule was deleted, I need to find it." Query: `WHERE change_type = 'deleted' AND endpoint = '/rest/firewallrule'`. Returns the last known state of the deleted object via `before_values`.
+
+**Point-in-time state** — "what did our config look like last Tuesday at 3pm?" Not a change event query — a snapshot query. For each endpoint: `WHERE controller_id = X AND endpoint = Y AND captured_at <= $timestamp ORDER BY captured_at DESC LIMIT 1`. Returns the complete state of every endpoint at that moment. No reconstruction needed — every snapshot is a complete state capture.
+
+### Full-text search on semantic descriptions
+
+The `semantic_description` field (e.g. "Firewall rule 'Block IOT to LAN' — action changed from Accept to Drop") is a plain-English index of every change. PostgreSQL full-text search on this column covers the "I don't know what I'm looking for" scenario without additional infrastructure. Add a GIN index on `to_tsvector('english', semantic_description)` to keep it fast as history grows.
+
+### Future: payload search
+
+For finding patterns not anticipated at schema design time ("find any snapshot where this IP address appears anywhere in the config"), full-text search across blob payloads requires an external search index. Not needed for alpha or v1 — the structured fields and semantic descriptions cover the common cases. Designed to be added without schema changes.
 
 ---
 

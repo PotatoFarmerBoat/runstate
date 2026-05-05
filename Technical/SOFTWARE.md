@@ -2,13 +2,34 @@
 
 > Read this before writing any code.
 > Status: Wireframe — Claude Code will flesh out details as build progresses.
-> Last updated: May 2026
+> Last updated: 2026-05-04
 
 ---
 
 ## Why This Document Exists
 
 Zac has no software development background. This document is the substitute for an experienced engineering lead. It defines how the codebase is built, tested, and deployed — and how Claude Code should behave as the primary builder. When in doubt, follow this document rather than doing what seems fastest.
+
+---
+
+## Platform Design Principles
+
+These principles govern every technical decision. Features will change with customer feedback. The principles do not.
+
+**Build the skeleton, not the body.**
+The data model, storage format, and architectural boundaries are designed to carry future capabilities — even when those capabilities aren't being built yet. A field captured today costs almost nothing. A schema migration on a table with millions of rows costs a sprint. When in doubt, capture more structured data than the current feature needs.
+
+**No dead ends.**
+Every architectural decision must leave the door open for the next version. Self-describing snapshots enable cross-controller restore. Structured change event fields enable search. The dual-layer tenancy model enables per-client compliance reporting. None of these are built in Phase 1 — but nothing in Phase 1 blocks them.
+
+**Simplicity in implementation, completeness in data.**
+Keep the code simple and the data rich. Don't build complex processing logic speculatively — but do store the data that complex processing will eventually need. The diff engine doesn't need to generate AI-assisted queries in Phase 1, but `semantic_description`, `object_name`, and `changed_fields` must be stored from day one.
+
+**Every layer is independently replaceable.**
+The connector, diff engine, storage layer, alert dispatcher, and frontend are separate packages with defined interfaces. Any one of them can be replaced or upgraded without touching the others. This is how the platform survives its own success — when volume requires a different storage backend, or a new vendor requires a different connector, the rest of the platform is untouched.
+
+**Compliance is a first-class design constraint, not a later concern.**
+Immutability, audit logging, data sovereignty, and tenant isolation are built into the architecture from day one. Adding compliance features to a non-compliant architecture is a rewrite. Adding compliance evidence generation to a compliant architecture is a dashboard feature.
 
 ---
 
