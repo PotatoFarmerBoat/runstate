@@ -107,7 +107,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 > **Update this section at the start of every session.**
 
 **Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** SEMANTIC DIFF LAYER
+**Active task:** SNAPSHOT STORAGE TO AZURE BLOB
 
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
@@ -116,7 +116,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] `packages/functions` scaffolded — `configPoller` Timer Function stub verified running locally — 2026-05-04
 - [x] Config polling loop — `client.ts`, `endpoints.ts`, `pollController()` fetches all 8 Phase 1 endpoints. 18 unit tests passing. Verified live against UDM (8/8 endpoints, real object counts). — 2026-05-06
 - [x] Raw JSON diff engine — `diffPollResults()` detects added/modified/deleted per endpoint. 13 tests. Live-verified: correctly detected transient /stat/device stat changes. — 2026-05-06
-- [ ] Semantic diff layer (human-readable descriptions)
+- [x] Semantic diff layer — per-endpoint schemas, severity model (critical/warning/info), sensitive field masking, /stat/device noise suppression. 32 tests. — 2026-05-06
 - [ ] Snapshot storage to Azure Blob
 - [ ] Slack alert dispatch
 - [ ] Azure deployment (dev environment)
