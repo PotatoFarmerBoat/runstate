@@ -40,14 +40,15 @@ export async function insertSnapshotMetadata(
 export async function insertChangeEvent(
   connectionString: string,
   record: ChangeEventRecord
-): Promise<void> {
+): Promise<string> {
   const db = getPool(connectionString);
-  await db.query(
+  const result = await db.query<{ id: string }>(
     `INSERT INTO change_events
        (controller_id, client_site_id, msp_tenant_id, endpoint, detected_at,
         snapshot_before_id, snapshot_after_id, semantic_description, severity,
         object_name, object_id, change_type, changed_fields, before_values, after_values)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+     RETURNING id`,
     [
       record.controllerId,
       record.clientSiteId,
@@ -65,6 +66,18 @@ export async function insertChangeEvent(
       JSON.stringify(record.beforeValues),
       JSON.stringify(record.afterValues),
     ]
+  );
+  return result.rows[0]!.id;
+}
+
+export async function markAlertSent(
+  connectionString: string,
+  changeEventId: string
+): Promise<void> {
+  const db = getPool(connectionString);
+  await db.query(
+    `UPDATE change_events SET alert_sent = true WHERE id = $1`,
+    [changeEventId]
   );
 }
 

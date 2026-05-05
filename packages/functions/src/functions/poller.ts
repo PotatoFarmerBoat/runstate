@@ -8,9 +8,11 @@ import {
   readSnapshot,
   insertSnapshotMetadata,
   insertChangeEvent,
+  markAlertSent,
   getLastSnapshot,
   type SnapshotEnvelope,
 } from "@unifi-config-guard/storage";
+import { sendSlackAlert } from "@unifi-config-guard/alerts";
 import { randomUUID } from "node:crypto";
 
 // Dev seed IDs — match migrate.sql
@@ -19,6 +21,7 @@ const CLIENT_SITE_ID = "00000000-0000-0000-0000-000000000002";
 const CONTROLLER_ID = "00000000-0000-0000-0000-000000000003";
 const BLOB_CONTAINER = `client-${CLIENT_SITE_ID}`;
 const RETENTION_DAYS = 90;
+const ALERT_SEVERITIES = new Set(["critical", "warning"]);
 
 app.timer("configPoller", {
   schedule: "0 */15 * * * *",
@@ -33,6 +36,7 @@ app.timer("configPoller", {
     };
     const blobConn = process.env["AZURE_STORAGE_CONNECTION_STRING"] ?? "";
     const pgConn = process.env["PG_CONNECTION_STRING"] ?? "";
+    const slackWebhookUrl = process.env["SLACK_WEBHOOK_URL"] ?? "";
 
     if (!credentials.host || !credentials.username || !credentials.password) {
       context.error("Missing required UNIFI_* environment variables");
@@ -48,7 +52,7 @@ app.timer("configPoller", {
       const capturedAt = new Date();
       const expiresAt = new Date(capturedAt.getTime() + RETENTION_DAYS * 86400_000);
 
-      // Load previous snapshots BEFORE writing new ones so getLastSnapshot returns the prior baseline
+      // Load previous snapshots BEFORE writing new ones
       const previousEndpoints: Record<string, { snapshotId: string; data: unknown[] }> = {};
       for (const endpoint of Object.keys(current.endpoints)) {
         const last = await getLastSnapshot(pgConn, CONTROLLER_ID, endpoint);
@@ -98,7 +102,6 @@ app.timer("configPoller", {
 
       const hasPrevious = Object.keys(previousEndpoints).length > 0;
       if (hasPrevious) {
-        // Build a synthetic PollResult from stored data for diffing
         const previousPoll = {
           host: credentials.host,
           site: credentials.site ?? "default",
@@ -117,7 +120,7 @@ app.timer("configPoller", {
           for (const endpointDiff of semanticDiff.endpointDiffs) {
             for (const change of endpointDiff.changes) {
               const prev = previousEndpoints[endpointDiff.endpoint];
-              await insertChangeEvent(pgConn, {
+              const changeEventId = await insertChangeEvent(pgConn, {
                 controllerId: CONTROLLER_ID,
                 clientSiteId: CLIENT_SITE_ID,
                 mspTenantId: MSP_TENANT_ID,
@@ -134,7 +137,27 @@ app.timer("configPoller", {
                 beforeValues: change.beforeValues,
                 afterValues: change.afterValues,
               });
+
               context.log(`  CHANGE [${change.severity}] ${change.semanticDescription}`);
+
+              if (slackWebhookUrl && ALERT_SEVERITIES.has(change.severity)) {
+                try {
+                  await sendSlackAlert({
+                    webhookUrl: slackWebhookUrl,
+                    severity: change.severity as "critical" | "warning",
+                    semanticDescription: change.semanticDescription,
+                    controllerHost: credentials.host,
+                    endpoint: endpointDiff.endpoint,
+                    objectName: change.objectName,
+                    changeType: change.type,
+                    detectedAt: capturedAt,
+                  });
+                  await markAlertSent(pgConn, changeEventId);
+                  context.log(`    → Slack alert sent`);
+                } catch (alertErr) {
+                  context.error(`    → Slack alert failed: ${String(alertErr)}`);
+                }
+              }
             }
           }
         } else {

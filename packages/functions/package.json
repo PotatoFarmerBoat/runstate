@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@azure/functions": "^4.0.0",
+    "@unifi-config-guard/alerts": "*",
     "@unifi-config-guard/connector": "*",
     "@unifi-config-guard/diff-engine": "*",
     "@unifi-config-guard/storage": "*"
