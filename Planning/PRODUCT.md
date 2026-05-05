@@ -70,6 +70,8 @@ Backup restore, immutable storage, pricing/billing, compliance evidence packs, P
 - White-label / custom branding for large MSPs
 - APRA CPS 234 compliance report
 - Customer-managed encryption keys
+- **Billing and licensing engine** — in-platform subscription management, per-controller metering, overage calculation, invoice generation, and Stripe integration. Currently deferred to a dedicated phase; validate pricing model with MSP design partners before building (OI-06).
+- **Differential polling by endpoint priority tier** — not all endpoints are equally important. Security-critical endpoints (firewall rules, admin accounts, VPN) warrant higher frequency polling (e.g. 5 min) than inventory endpoints (device list, 60 min). Tiered polling reduces API load, enables bandwidth-constrained deployments, and supports MSPs with unusual compliance polling requirements. Design should allow per-endpoint and per-client-site overrides.
 
 ---
 

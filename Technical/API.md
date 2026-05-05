@@ -142,6 +142,32 @@ CREATE POLICY tenant_isolation ON client_sites
 -- (same policy pattern applied to all tables)
 ```
 
+### Controller TLS certificate tracking
+
+```sql
+CREATE TABLE controller_certs (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  controller_id   UUID NOT NULL REFERENCES controllers(id),
+  client_site_id  UUID NOT NULL REFERENCES client_sites(id),
+  msp_tenant_id   UUID NOT NULL REFERENCES msp_tenants(id),
+  captured_at     TIMESTAMPTZ NOT NULL,
+  subject         JSONB NOT NULL,   -- {CN, O, OU, ...}
+  issuer          JSONB NOT NULL,   -- {CN, O, ...}
+  valid_from      TIMESTAMPTZ NOT NULL,
+  valid_to        TIMESTAMPTZ NOT NULL,
+  fingerprint256  TEXT NOT NULL,
+  is_self_signed  BOOLEAN NOT NULL
+);
+
+ALTER TABLE controller_certs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON controller_certs
+  USING (msp_tenant_id = current_setting('app.current_tenant_id')::uuid);
+```
+
+Certificate data is read via a direct TLS connection to the controller on port 443 — not from the UniFi API (which exposes no cert data). This approach is vendor-agnostic and works for any HTTPS-managed device (UniFi, Meraki, Fortinet, etc.).
+
+One row is written per controller per poll. Expiry alerts are triggered at 90 / 60 / 30 / 7 days. A fingerprint change alert fires if the cert is replaced between polls (detects unexpected cert swaps, which can indicate a MITM or an unplanned config change).
+
 ### Azure Blob Storage — one container per Client Site
 
 ```
@@ -287,6 +313,10 @@ Timer fires
           → Write snapshot_metadata row to PostgreSQL
           → Write change_event row to PostgreSQL
           → Push event to Service Bus (triggers diff-engine + alerts)
+      → TLS connect to controller port 443 → read peer certificate
+          → Write row to controller_certs
+          → Alert if valid_to within 90 / 60 / 30 / 7 days
+          → Alert if fingerprint256 changed since last poll (unexpected cert replacement)
       → Log result
 ```
 
