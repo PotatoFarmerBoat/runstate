@@ -91,7 +91,7 @@ ISO 27001 certification requires an accredited external audit plus ongoing surve
 
 **Why it matters:** Required to sell into Commonwealth entities (mandatory PSPF compliance), state government agencies, defence-adjacent organisations, and regulated healthcare. Government and healthcare are explicitly in our target market. IRAP PROTECTED coverage enables the highest-value contracts.
 
-**2026 IRAP status (Azure):** Microsoft completed its 2026 IRAP assessments (assessed by Neon Cloud, ASD-endorsed assessor) in March 2026. Azure, Dynamics 365, and Microsoft 365 are assessed at PROTECTED level. 113 Azure services are within scope. The specific IRAP scope of Microsoft Entra External ID requires verification from the Microsoft Service Trust Portal before confirming.
+**2026 IRAP status (Azure):** Microsoft completed its 2026 IRAP assessments (assessed by Neon Cloud, ASD-endorsed assessor) in March 2026. Azure, Dynamics 365, and Microsoft 365 are assessed at PROTECTED level. 113 Azure services are within scope. **Microsoft Entra External ID is confirmed within IRAP PROTECTED scope** — listed explicitly as both "Azure Active Directory B2C" and "Entra External ID Integration" in the assessed services (pages 26 and 30 of the March 2026 assessment report). Assessment PDF archived in Reference/.
 
 **Architectural alignment:**
 
@@ -116,7 +116,7 @@ ISO 27001 certification requires an accredited external audit plus ongoing surve
 
 | Requirement | Frameworks | Status | Notes |
 |---|---|---|---|
-| Auth infrastructure within Australian sovereign territory | IRAP PROTECTED | Open — OI-14 | Clerk is US-hosted. Entra External ID is IRAP-assessed in AUS East. Must resolve before dashboard auth is built. |
+| Auth infrastructure within Australian sovereign territory | IRAP PROTECTED | Open — OI-14 | Clerk is US-hosted — hard blocker. Entra External ID confirmed IRAP PROTECTED (March 2026 assessment). Must resolve OI-14 before dashboard auth is built. |
 | Azure Monitor + Application Insights as logging backbone | SOC2, IRAP, ISO 27001 | Not yet in design | Required for tamper-evident audit trail and compliance evidence collection. To be added to SOFTWARE.md. |
 | Azure Private Endpoints — hard requirement, not optional | IRAP, ISO 27001 | In compliance plan | Must be enforced in infra/bicep from day one. No public endpoints for Blob, PostgreSQL, Service Bus. |
 | Multi-tenant data isolation model — explicitly designed | SOC2, ISO 27001 | Not yet defined | PostgreSQL isolation (row-level security vs separate schemas) must be designed before storage package build. See OI-15. |
