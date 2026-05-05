@@ -69,7 +69,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 | Config storage | Azure Blob Storage (immutable policy) | Essential Eight ML3 compliance |
 | Database | Azure PostgreSQL Flexible Server | Managed, ~$65/mo B2s |
 | Message queue | Azure Service Bus | Decouples polling from alerting |
-| Auth | Clerk | Managed SSO/MFA — don't build auth |
+| Auth | Microsoft Entra External ID | IRAP PROTECTED confirmed (2026); free to 50k MAU; sovereignty-safe |
 | Frontend | Next.js → Azure Static Web Apps | Claude Code-friendly |
 | Region | Australia East (primary) | Data residency for regulated clients |
 | Language | TypeScript throughout | Type safety + Claude Code strength |
@@ -83,8 +83,10 @@ Read the relevant module before working in that area. Claude Code is responsible
 | # | Module | File | Status | What It Covers |
 |---|---|---|---|---|
 | T1 | Software Framework | `Technical/SOFTWARE.md` | **Active** | Repo structure, dev workflow, testing, CI/CD, code standards |
-| T2 | API & Connector | `Technical/API.md` | **Active** | UniFi API endpoints, connector architecture, polling, diff engine |
-| T3 | Compliance | `Technical/COMPLIANCE.md` | **Active** | Essential Eight mapping, APRA/SOCI/ISO frameworks, evidence packs |
+| T2 | API & Connector | `Technical/API.md` | **Active** | UniFi API endpoints, connector architecture, polling, diff engine, schema |
+| T3 | Compliance | `Technical/COMPLIANCE.md` | **Active** | Essential Eight mapping, APRA/SOCI/ISO/IRAP frameworks, evidence packs |
+| T4 | Alerts | `Technical/ALERTS.md` | **Active** | Alert content structure, severity model, delivery channels, proactive detection |
+| T5 | Backup & Restore | `Technical/BACKUP.md` | **Active** | Snapshot strategy, retention, restore granularity, integrity sweep, restore testing |
 | P1 | Product Roadmap | `Planning/PRODUCT.md` | Wireframe | Feature roadmap, phase gates, backlog, release criteria |
 | P2 | GTM & Sales | `Planning/GTM.md` | Wireframe | MSP sales motion, pricing, channels, design partner program |
 | O1 | Operations & Finance | `Operations/OPS.md` | Wireframe | Finance model, legal, tooling stack, admin |
@@ -93,6 +95,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 **Before writing code** → read T1 (SOFTWARE.md)  
 **Before touching the connector or API** → read T2 (API.md)  
 **Before compliance features** → read T3 (COMPLIANCE.md)  
+**Before alerting features** → read T4 (ALERTS.md)  
+**Before backup, restore, or retention features** → read T5 (BACKUP.md)  
 **Before GTM/pricing work** → read P2 (GTM.md)  
 **Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)
 
