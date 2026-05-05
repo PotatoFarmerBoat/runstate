@@ -8,7 +8,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
-> Last updated: 2026-05-04 | Update this file at the end of every session.
+> Last updated: 2026-05-06 | Update this file at the end of every session.
 
 ---
 
@@ -150,6 +150,9 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Product name "UniFi Config Guard" must change | Incorporates UniFi trademark contrary to Ubiquiti guidelines; acceptable use is compatibility descriptor only ("for UniFi networks") — aligns with OI-02 |
 | May 2026 | Licensing review consolidated into OI-01 lawyer conversation | Employment IP clause + Ubiquiti API ToS to be addressed in the same legal engagement to avoid duplicating legal spend |
 | 2026-05-04 | Pure TypeScript connector — no third-party connector library | Architecture is TypeScript throughout (fixed). aiounifi (Python) and go-unifi (Go) both require a language sidecar, violating Simplicity First. Raw HTTP client against UniFi REST API — auth already proven in TypeScript. Eliminates all connector-layer licence complexity. |
+| 2026-05-06 | Neon (serverless PostgreSQL) for dev deployment, Azure PostgreSQL deferred to production | Azure PostgreSQL Flexible Server (~$65 AUD/month) deferred until first design partner onboarding. Neon free tier (0.5GB, scales to zero) used for dev Azure deployment — fully PostgreSQL-compatible, no code changes required. Data residency (Neon runs on AWS, not Azure AUS East) is acceptable for dev; production must use Azure PostgreSQL AUS East for IRAP/compliance. Egress cost from Azure to Neon is negligible (~$0.0003/month at current poll volume). |
+| 2026-05-06 | App Settings for secrets in dev, Key Vault deferred to first real MSP credentials | Azure Key Vault adds managed identity + vault setup with no product value at dev scale. App Settings (encrypted at rest) are adequate until real MSP controller credentials enter the environment. Key Vault to be introduced at first design partner onboarding. |
+| 2026-05-06 | Slack alert hardcoded to critical + warning; per-channel severity routing deferred | Info severity suppressed from alerts — too noisy. Future OI-16: per-controller config in DB for severity filter and channel routing (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
 
 ---
 
