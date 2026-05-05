@@ -107,7 +107,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 > **Update this section at the start of every session.**
 
 **Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** RAW JSON DIFF ENGINE
+**Active task:** SEMANTIC DIFF LAYER
 
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
@@ -115,7 +115,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] Azure Functions dev environment on VM 108 (Core Tools v4, Azure CLI, Azurite, Node.js 22) — 2026-05-04
 - [x] `packages/functions` scaffolded — `configPoller` Timer Function stub verified running locally — 2026-05-04
 - [x] Config polling loop — `client.ts`, `endpoints.ts`, `pollController()` fetches all 8 Phase 1 endpoints. 18 unit tests passing. Verified live against UDM (8/8 endpoints, real object counts). — 2026-05-06
-- [ ] Raw JSON diff engine
+- [x] Raw JSON diff engine — `diffPollResults()` detects added/modified/deleted per endpoint. 13 tests. Live-verified: correctly detected transient /stat/device stat changes. — 2026-05-06
 - [ ] Semantic diff layer (human-readable descriptions)
 - [ ] Snapshot storage to Azure Blob
 - [ ] Slack alert dispatch
