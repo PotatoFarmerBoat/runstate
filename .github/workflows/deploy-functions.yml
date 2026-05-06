@@ -25,12 +25,6 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-      azurite:
-        image: mcr.microsoft.com/azure-storage/azurite
-        ports:
-          - 10000:10000
-          - 10001:10001
-          - 10002:10002
 
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +35,12 @@ jobs:
           cache: 'npm'
 
       - run: npm ci
+
+      - name: Start Azurite
+        run: |
+          npm install -g azurite
+          azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck &
+          sleep 2
 
       - name: Build all packages
         run: |
