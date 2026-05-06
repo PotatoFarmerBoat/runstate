@@ -10,6 +10,28 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ucg
+          POSTGRES_PASSWORD: ucg_dev_password
+          POSTGRES_DB: ucg_dev
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      azurite:
+        image: mcr.microsoft.com/azure-storage/azurite
+        ports:
+          - 10000:10000
+          - 10001:10001
+          - 10002:10002
+
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +49,9 @@ jobs:
           npm run build --workspace=packages/storage
           npm run build --workspace=packages/alerts
           npm run build --workspace=packages/functions
+
+      - name: Migrate test database
+        run: psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate.sql
 
       - name: Run tests
         run: npm test --workspaces --if-present
