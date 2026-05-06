@@ -1,0 +1,86 @@
+name: Test and Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build all packages
+        run: |
+          npm run build --workspace=packages/connector
+          npm run build --workspace=packages/diff-engine
+          npm run build --workspace=packages/storage
+          npm run build --workspace=packages/alerts
+          npm run build --workspace=packages/functions
+
+      - name: Run tests
+        run: npm test --workspaces --if-present
+
+  deploy:
+    name: Deploy to Azure
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build all packages
+        run: |
+          npm run build --workspace=packages/connector
+          npm run build --workspace=packages/diff-engine
+          npm run build --workspace=packages/storage
+          npm run build --workspace=packages/alerts
+          npm run build --workspace=packages/functions
+
+      - name: Bundle function
+        run: npm run bundle --workspace=packages/functions
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy infrastructure (Bicep)
+        run: |
+          az deployment group create \
+            --resource-group ucg-dev \
+            --template-file infra/main.bicep \
+            --parameters \
+              location=australiaeast \
+              functionAppName=ucg-dev-functions \
+              unifiSite=default \
+              pgConnectionString="${{ secrets.PG_CONNECTION_STRING }}" \
+              slackWebhookUrl="${{ secrets.SLACK_WEBHOOK_URL }}" \
+              unifiHost="${{ secrets.UNIFI_HOST }}" \
+              unifiUsername="${{ secrets.UNIFI_USERNAME }}" \
+              unifiPassword="${{ secrets.UNIFI_PASSWORD }}"
+
+      - name: Deploy function code
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ucg-dev-functions
+          package: packages/functions
+          scm-do-build-during-deployment: false

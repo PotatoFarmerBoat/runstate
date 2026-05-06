@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "dist/src/index.js",
+  "main": "dist/bundle.js",
   "scripts": {
     "build": "tsc",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/bundle.js --external:@azure/functions --external:pg-native",
     "start": "func start",
     "dev": "npm run build && func start"
   },
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
+    "esbuild": "^0.25.0",
     "typescript": "^5.4.0"
   }
 }
