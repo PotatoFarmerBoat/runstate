@@ -65,6 +65,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 | Backup NAS | 192.168.10.101 | Synology DS420j |
 
 **Code lives at:** `/home/zac/unifi-config-guard/` on VM 108  
+**GitHub remote:** https://github.com/PotatoFarmerBoat/unifi-config-guard (personal account — migrate to github.com/RunState org before design partner onboarding)  
 **Never write to** `/mnt/` paths — read-only mounts  
 **Always confirm** before any destructive operation
 
@@ -116,7 +117,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 > **Update this section at the start of every session.**
 
 **Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** AZURE DEPLOYMENT (dev environment)
+**Active task:** BASIC MSP DASHBOARD (Next.js)
 
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
@@ -128,7 +129,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] Semantic diff layer — per-endpoint schemas, severity model (critical/warning/info), sensitive field masking, /stat/device noise suppression. 32 tests. — 2026-05-06
 - [x] Snapshot storage — `packages/storage/` with Azurite blob + PostgreSQL. 10 integration tests passing. Full poller loop verified: 8 endpoints polled, blobs written to Azurite, metadata rows in DB, diff path fires "No changes detected" on second poll. — 2026-05-05
 - [x] Slack alert dispatch — `packages/alerts/` with Block Kit format (red=critical, yellow=warning). Verified end-to-end: added firewall rule detected as critical, Slack alert delivered, `alert_sent=true` in DB. — 2026-05-06
-- [ ] Azure deployment (dev environment)
+- [x] Azure deployment (dev environment) — 2026-05-06. Function App: ucg-dev-functions.azurewebsites.net (Australia East). Storage: ucgcxinnkab22zly. CI/CD: GitHub Actions green. Neon schema migrated. All tests passing (63 tests across connector/diff-engine/storage/alerts).
 - [ ] Basic MSP dashboard (Next.js)
 
 **Next:**
@@ -163,6 +164,10 @@ Read the relevant module before working in that area. Claude Code is responsible
 | 2026-05-06 | Neon (serverless PostgreSQL) for dev deployment, Azure PostgreSQL deferred to production | Azure PostgreSQL Flexible Server (~$65 AUD/month) deferred until first design partner onboarding. Neon free tier (0.5GB, scales to zero) used for dev Azure deployment — fully PostgreSQL-compatible, no code changes required. Data residency (Neon runs on AWS, not Azure AUS East) is acceptable for dev; production must use Azure PostgreSQL AUS East for IRAP/compliance. Egress cost from Azure to Neon is negligible (~$0.0003/month at current poll volume). |
 | 2026-05-06 | App Settings for secrets in dev, Key Vault deferred to first real MSP credentials | Azure Key Vault adds managed identity + vault setup with no product value at dev scale. App Settings (encrypted at rest) are adequate until real MSP controller credentials enter the environment. Key Vault to be introduced at first design partner onboarding. |
 | 2026-05-06 | Slack alert hardcoded to critical + warning; per-channel severity routing deferred | Info severity suppressed from alerts — too noisy. Future OI-16: per-controller config in DB for severity filter and channel routing (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
+| 2026-05-06 | esbuild bundling for Azure Functions monorepo deployment | npm workspace symlinks are not followed by Azure zip deployment. esbuild bundles all workspace packages into a single `dist/bundle.js`. `@azure/functions` and `pg-native` marked external (provided by runtime). Eliminates node_modules from deployment package. |
+| 2026-05-06 | GitHub Actions CI: postgres service container + npm Azurite for integration tests | Storage integration tests require real Postgres and Azurite. Postgres runs as a service container (postgres:16). Azurite installed from npm (not Docker image) because the Docker image API version lags behind the Azure Storage SDK — npm always has the latest. `--skipApiVersionCheck` flag passed to Azurite. |
+| 2026-05-06 | Azure resource provider registration is a one-time subscription setup | New Azure subscriptions must register Microsoft.Web and Microsoft.Storage before Bicep can create those resources. Registered manually via `az provider register`. Does not need to be in the CI workflow — registration persists on the subscription. |
+| 2026-05-06 | Controller connectivity: Phase 1 targets self-hosted controllers on public VPS | Three scenarios identified — see OI-20. Phase 1 target is MSPs running self-hosted UniFi Network Application on public VPS (same REST API, Azure can reach directly). UDM-behind-NAT and UniFi Cloud Console are out of scope for Phase 1. |
 
 ---
 
@@ -183,7 +188,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-11 | Conor McNair IP clause review — completed informally | ✅ Resolved | Zac | Resolved May 2026 — no IP conflicts with current scope |
 | LIC-01 | Lawyer review: Ubiquiti API ToS — consolidate with OI-01 employment IP review in same legal engagement | 🔴 Critical | Zac | Open — pre-launch blocker |
 | LIC-02 | Ubiquiti API ToS commercial authorisation — contact via Leader Systems (preferred) or legal@ui.com. Frame as: MSP tool using MSP-owned credentials to manage MSP-managed client infrastructure | 🔴 Critical | Zac | Open — must resolve pre-launch |
-| LIC-03 | Trademark search — RunState, Config Alert, Config Recover | 🟠 High | Zac | Open — Australian trade marks register search required before any public launch or Pty Ltd incorporation. Consolidate with OI-01 lawyer engagement. |
+| LIC-03 | Trademark search — RunState, Config Alert, Config Recover | ✅ Resolved | Zac | Resolved 2026-05-06 — All three terms searched on Australian Trade Marks Register (IP Australia ATS). Zero results for RunState, Config Alert, Config Recover. Clear to proceed. Formal clearance search (including phonetic variants) to be confirmed with lawyer when consolidating LIC-01/LIC-02 engagement. |
 | LIC-04 | MPL-2.0 compliance procedure — only needed if go-unifi is selected; establish file-modification tracking process | ✅ Resolved | Claude Code | Resolved May 2026 — go-unifi not selected; MPL-2.0 obligation does not apply. |
 | LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
@@ -192,6 +197,9 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
 | OI-16 | Alert severity toggle + per-channel routing | 🟡 Medium | Claude Code | Backlog — currently hardcoded to critical+warning → Slack. Future: per-controller config in DB for which severities alert, which channel/integration receives them (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
 | OI-17 | M365 tenancy migration — move RunState.one to dedicated tenancy | 🟡 Medium | Zac | Backlog — accounts@runstate.one currently a shared mailbox in simandl.com.au M365. Migrate to a dedicated runstate.one Microsoft 365 tenancy before first paying customer or Pty Ltd incorporation. Triggers: Gate 2 (first revenue) or when simandl.com.au personal/business separation becomes important. |
+| OI-18 | Neon account (dev PostgreSQL) | ✅ Resolved | Zac | Resolved 2026-05-06 — Account created at neon.tech via accounts@runstate.one. Project: runstate-dev. Region: AWS US East 1. Postgres 17. Connection string in 1Password → RunState vault. |
+| OI-19 | GitHub organisation | ✅ Resolved | Zac | Resolved 2026-05-06 — Organisation created at github.com/RunState via accounts@runstate.one. Current repo still at github.com/PotatoFarmerBoat/unifi-config-guard — migrate to RunState org before design partner onboarding. |
+| OI-20 | Controller connectivity model — Phase 1 scope definition | 🟠 High | Zac + Claude Code | Open. Three scenarios identified: (1) Self-hosted UniFi Network Application on public VPS/server — same REST API, Azure can reach it directly, **Phase 1 compatible as-is**. (2) UDM/Dream Machine behind NAT — same API but private IP, requires port forwarding + static outbound IP (Azure Functions Premium ~$150 AUD/mo) or agent model. (3) UniFi Cloud Console (unifi.ui.com) — different API entirely, separate connector required, Phase 3+ work. Phase 1 target customer is MSPs running self-hosted controller on public VPS (dominant AUS MSP model). Dev limitation (home lab UDM behind NAT) does not affect this segment. Agent model is the right long-term answer for scenario 2 — validate need with design partners before building. |
 
 ---
 

@@ -178,11 +178,40 @@ Build in this sequence. Each package must have working tests before moving to th
 
 ---
 
-## Azure Deployment Pipeline (WIREFRAME — complete after OI-04)
+## Azure Deployment Pipeline
 
 ```
-Local (VM 108) → git push → GitHub Actions → tests → dev → Zac approves → production
+Local (VM 108) → git push → GitHub Actions → tests → deploy to Azure (dev)
 ```
+
+**Implemented 2026-05-06.** Workflow: `.github/workflows/deploy-functions.yml`
+
+### Test job
+- Runs on every push and PR to `main`
+- Services: `postgres:16` (matches test connection string `ucg:ucg_dev_password@localhost:5432/ucg_dev`)
+- Azurite installed from npm with `--skipApiVersionCheck` (Docker image API version lags SDK)
+- Runs `migrate.sql` against test postgres before tests
+- Builds all packages in dependency order, then runs full test suite
+
+### Deploy job (main branch pushes only)
+- Builds all packages, bundles with esbuild into `dist/bundle.js`
+- Authenticates to Azure via service principal (`AZURE_CREDENTIALS` GitHub Secret)
+- Deploys Bicep template (`infra/main.bicep`) — idempotent, safe to re-run
+- Publishes function bundle via `Azure/functions-action`
+
+### Azure resources (ucg-dev resource group, Australia East)
+| Resource | Name | Type |
+|---|---|---|
+| Storage Account | ucgcxinnkab22zly | Standard LRS |
+| App Service Plan | ucg-dev-functions-plan | Y1 Consumption (Linux) |
+| Function App | ucg-dev-functions | Node.js 22 |
+
+**Function App URL:** ucg-dev-functions.azurewebsites.net
+
+### Secrets
+All secrets in GitHub Secrets → Azure App Settings. Never in code or parameter files.
+Storage connection string is wired automatically from Bicep (`listKeys()`).
+Key Vault deferred until first design partner credentials enter the environment (OI-13).
 
 ---
 
