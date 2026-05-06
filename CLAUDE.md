@@ -1,10 +1,10 @@
-This document is the Venture Ontology for UniFi Config Guard.
+This document is the Venture Ontology for RunState.
 
 A venture ontology is the formal specification of a venture's conceptual structure: its vocabulary, architectural commitments, decision frameworks, open questions, and the relationships between them. It is not a business plan, a product roadmap, or an operating manual. It is the prior artifact — the shared epistemic foundation that any agent (human or AI) must hold before reasoning about or acting on the business. Every session begins here. Every significant decision is recorded here. Every term used in this venture has its authoritative definition here. The venture ontology is the thing that makes continuity of reasoning possible across sessions, across agents, and across time.
 
 ---
 
-## UniFi Config Guard — Master Project Context
+## RunState — Master Project Context
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
@@ -31,16 +31,25 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 ## What This Product Is
 
-**UniFi Config Guard** — a SaaS platform for MSPs that:
+**RunState** — a SaaS company building network configuration management products for MSPs managing UniFi infrastructure. Two products, sold separately and bundled:
+
+**Config Alert** — real-time change detection and alerting:
 1. Detects configuration changes across managed UniFi network controllers
-2. Alerts in real time (Slack, email, Teams, PagerDuty)
-3. Versions full config history with human-readable semantic diffs
-4. Enables rapid restore to any previous config state
-5. Produces compliance evidence packs (Essential Eight, APRA CPS 234, SOCI, ISO 27001)
+2. Alerts in real time (Slack, email, Teams, PagerDuty) with human-readable semantic diffs
+3. Produces compliance evidence packs (Essential Eight, APRA CPS 234, SOCI, ISO 27001)
+
+**Config Recover** — versioned history and restore:
+1. Versions full config history with complete snapshots at every change and on a schedule
+2. Enables rapid restore to any previous config state (object, endpoint, or full site)
+3. Cross-controller restore and point-in-time state queries
+
+**Naming:** "for UniFi networks" is the acceptable descriptor under Ubiquiti guidelines. Do not use "UniFi" as part of the product name.
 
 **Target customer:** Australian MSPs managing 5–100 UniFi controllers for SMB / healthcare / education / government clients.  
 **Phase 1 platform:** UniFi only.  
-**Phase 3:** Add Meraki. Phase 4: Multi-vendor platform.
+**Phase 3:** Add Meraki. Phase 4: Multi-vendor platform.  
+**Domain:** RunState.one  
+**Accounts email:** accounts@runstate.one (shared mailbox in simandl.com.au M365 — use for all third-party service signups until M365 tenancy migration, see OI-17)
 
 ---
 
@@ -150,6 +159,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Product name "UniFi Config Guard" must change | Incorporates UniFi trademark contrary to Ubiquiti guidelines; acceptable use is compatibility descriptor only ("for UniFi networks") — aligns with OI-02 |
 | May 2026 | Licensing review consolidated into OI-01 lawyer conversation | Employment IP clause + Ubiquiti API ToS to be addressed in the same legal engagement to avoid duplicating legal spend |
 | 2026-05-04 | Pure TypeScript connector — no third-party connector library | Architecture is TypeScript throughout (fixed). aiounifi (Python) and go-unifi (Go) both require a language sidecar, violating Simplicity First. Raw HTTP client against UniFi REST API — auth already proven in TypeScript. Eliminates all connector-layer licence complexity. |
+| 2026-05-06 | Company name: RunState. Products: Config Alert + Config Recover, sold separately and bundled | Config Alert = detection and alerting (Phase 1). Config Recover = versioned history and restore (Phase 2). Separate pricing allows MSPs to adopt incrementally; bundle discount incentivises full platform adoption. "UniFi Config Guard" retired — "UniFi" in product name violates Ubiquiti trademark guidelines. |
 | 2026-05-06 | Neon (serverless PostgreSQL) for dev deployment, Azure PostgreSQL deferred to production | Azure PostgreSQL Flexible Server (~$65 AUD/month) deferred until first design partner onboarding. Neon free tier (0.5GB, scales to zero) used for dev Azure deployment — fully PostgreSQL-compatible, no code changes required. Data residency (Neon runs on AWS, not Azure AUS East) is acceptable for dev; production must use Azure PostgreSQL AUS East for IRAP/compliance. Egress cost from Azure to Neon is negligible (~$0.0003/month at current poll volume). |
 | 2026-05-06 | App Settings for secrets in dev, Key Vault deferred to first real MSP credentials | Azure Key Vault adds managed identity + vault setup with no product value at dev scale. App Settings (encrypted at rest) are adequate until real MSP controller credentials enter the environment. Key Vault to be introduced at first design partner onboarding. |
 | 2026-05-06 | Slack alert hardcoded to critical + warning; per-channel severity routing deferred | Info severity suppressed from alerts — too noisy. Future OI-16: per-controller config in DB for severity filter and channel routing (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
@@ -161,7 +171,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | ID | Item | Priority | Owner | Status |
 |---|---|---|---|---|
 | OI-01 | Employment contract IP clause — lawyer review | ✅ Resolved | Zac | Resolved May 2026 — Conor McNair reviewed Veeam contract informally. No IP conflicts with current scope. Gate moved to Pty Ltd incorporation before first paying customer. **When engaging external lawyer, consolidate with LIC-01 (Ubiquiti API ToS review) in the same engagement.** |
-| OI-02 | Product name & domain registration | 🟠 High | Zac | Open — provisional "UniFi Config Guard" |
+| OI-02 | Product name & domain registration | ✅ Resolved | Zac | Resolved 2026-05-06 — Company: RunState. Products: Config Alert (detection + alerting) and Config Recover (versioned history + restore). Domain: RunState.one registered. |
 | OI-03 | 5 MSP design partner conversations | 🟠 High | Zac | Open |
 | OI-04 | Azure tenant setup (Australia East region) | ✅ Resolved | Claude Code | Resolved 2026-05-04 — Subscription: `unifi-config-guard` (ID: cb0274bf-7967-4b63-934d-e51f0e15ded0, Tenant: simandl.com.au). Resource group: `ucg-dev`, Australia East. Azure CLI authenticated on VM 108. |
 | OI-13 | Azure subscription hardening | 🟠 High | Claude Code | Backlog — do before any real data or MSP credentials touch the environment. Covers: budget alert (~$50 AUD/mo dev cap), no-owner-for-daily-work (create a contributor service principal), MFA enforced on subscription, resource locks on storage/DB, Azure Policy to restrict to Australia East only, activity log alerts for privilege escalation. |
@@ -173,7 +183,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-11 | Conor McNair IP clause review — completed informally | ✅ Resolved | Zac | Resolved May 2026 — no IP conflicts with current scope |
 | LIC-01 | Lawyer review: Ubiquiti API ToS — consolidate with OI-01 employment IP review in same legal engagement | 🔴 Critical | Zac | Open — pre-launch blocker |
 | LIC-02 | Ubiquiti API ToS commercial authorisation — contact via Leader Systems (preferred) or legal@ui.com. Frame as: MSP tool using MSP-owned credentials to manage MSP-managed client infrastructure | 🔴 Critical | Zac | Open — must resolve pre-launch |
-| LIC-03 | Product name — trademark-safe replacement required; Australian trade marks register search before registration | 🟠 High | Zac | Open — linked to OI-02 |
+| LIC-03 | Trademark search — RunState, Config Alert, Config Recover | 🟠 High | Zac | Open — Australian trade marks register search required before any public launch or Pty Ltd incorporation. Consolidate with OI-01 lawyer engagement. |
 | LIC-04 | MPL-2.0 compliance procedure — only needed if go-unifi is selected; establish file-modification tracking process | ✅ Resolved | Claude Code | Resolved May 2026 — go-unifi not selected; MPL-2.0 obligation does not apply. |
 | LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
@@ -181,6 +191,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🔴 Critical | Zac + Claude Code | Open. Must resolve before dashboard auth layer is built. Clerk: better DX, SOC2 Type II certified, US-hosted — hard blocker for IRAP PROTECTED government clients. Entra External ID: **confirmed IRAP PROTECTED** (March 2026 Neon Cloud assessment, pages 26 and 30 — listed as both "Azure Active Directory B2C" and "Entra External ID Integration" in assessed services). 50,000 MAU free tier ($0.00325/MAU beyond). Harder dev experience than Clerk — requires MSAL + Azure portal config. Recommendation: switch to Entra External ID now — cost is essentially zero at MSP scale, IRAP PROTECTED confirmed, and replacing auth post-frontend is a sprint of rework. Assessment PDF saved to Reference/. |
 | OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
 | OI-16 | Alert severity toggle + per-channel routing | 🟡 Medium | Claude Code | Backlog — currently hardcoded to critical+warning → Slack. Future: per-controller config in DB for which severities alert, which channel/integration receives them (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
+| OI-17 | M365 tenancy migration — move RunState.one to dedicated tenancy | 🟡 Medium | Zac | Backlog — accounts@runstate.one currently a shared mailbox in simandl.com.au M365. Migrate to a dedicated runstate.one Microsoft 365 tenancy before first paying customer or Pty Ltd incorporation. Triggers: Gate 2 (first revenue) or when simandl.com.au personal/business separation becomes important. |
 
 ---
 
