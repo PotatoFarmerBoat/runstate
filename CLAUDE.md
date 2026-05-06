@@ -8,7 +8,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
-> Last updated: 2026-05-06 | Update this file at the end of every session.
+> Last updated: 2026-05-07 | Update this file at the end of every session.
 
 ---
 
@@ -100,6 +100,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | P1 | Product Roadmap | `Planning/PRODUCT.md` | Wireframe | Feature roadmap, phase gates, backlog, release criteria |
 | P2 | GTM & Sales | `Planning/GTM.md` | Wireframe | MSP sales motion, pricing, channels, design partner program |
 | O1 | Operations & Finance | `Operations/OPS.md` | Wireframe | Finance model, legal, tooling stack, admin |
+| O2 | Cost Register | `Finance/COSTS.md` | **Active** | Every recurring cost: per-resource rates, dev scale actuals, COGS model at target MSP volumes |
 | L1 | Licensing & Legal | `Legal/LICENSING.md` | **Active** | Open source library licences, Ubiquiti API ToS, trademark, pre-launch legal actions |
 
 **Before writing code** → read T1 (SOFTWARE.md)  
@@ -108,7 +109,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 **Before alerting features** → read T4 (ALERTS.md)  
 **Before backup, restore, or retention features** → read T5 (BACKUP.md)  
 **Before GTM/pricing work** → read P2 (GTM.md)  
-**Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)
+**Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)  
+**Before introducing any new billable resource** → read O2 (COSTS.md) and declare the cost
 
 ---
 
@@ -131,6 +133,12 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] Slack alert dispatch — `packages/alerts/` with Block Kit format (red=critical, yellow=warning). Verified end-to-end: added firewall rule detected as critical, Slack alert delivered, `alert_sent=true` in DB. — 2026-05-06
 - [x] Azure deployment (dev environment) — 2026-05-06. Function App: ucg-dev-functions.azurewebsites.net (Australia East). Storage: ucgcxinnkab22zly. CI/CD: GitHub Actions green. Neon schema migrated. All tests passing (63 tests across connector/diff-engine/storage/alerts).
 - [ ] Basic MSP dashboard (Next.js)
+  - [x] Auth vendor decision: Entra External ID selected — 2026-05-07
+  - [x] Entra External ID tenant created: RunState (`runstate.onmicrosoft.com`), Australia East, Go-Local data residency enabled — 2026-05-07
+  - [x] App registration created: RunState Dashboard. Tenant ID + Client ID + Secret stored in 1Password RunState vault — 2026-05-07
+  - [ ] Step 4: Azure AD federation (MSP SSO) — not yet done
+  - [ ] Step 5: MFA Conditional Access + TestUsers group — not yet done
+  - [ ] Dashboard scaffold + next-auth wired — not started
 
 **Next:**
 - [ ] First design partner onboarding flow
@@ -168,6 +176,10 @@ Read the relevant module before working in that area. Claude Code is responsible
 | 2026-05-06 | GitHub Actions CI: postgres service container + npm Azurite for integration tests | Storage integration tests require real Postgres and Azurite. Postgres runs as a service container (postgres:16). Azurite installed from npm (not Docker image) because the Docker image API version lags behind the Azure Storage SDK — npm always has the latest. `--skipApiVersionCheck` flag passed to Azurite. |
 | 2026-05-06 | Azure resource provider registration is a one-time subscription setup | New Azure subscriptions must register Microsoft.Web and Microsoft.Storage before Bicep can create those resources. Registered manually via `az provider register`. Does not need to be in the CI workflow — registration persists on the subscription. |
 | 2026-05-06 | Controller connectivity: Phase 1 targets self-hosted controllers on public VPS | Three scenarios identified — see OI-20. Phase 1 target is MSPs running self-hosted UniFi Network Application on public VPS (same REST API, Azure can reach directly). UDM-behind-NAT and UniFi Cloud Console are out of scope for Phase 1. |
+| 2026-05-07 | Azure subscription created under runstate.one tenancy | All production and dev Azure resources will be provisioned under a dedicated runstate.one Azure subscription, separate from simandl.com.au. Clean separation of personal and business infrastructure, required before design partner onboarding. |
+| 2026-05-07 | Cost discipline protocol added | Every new billable resource must be declared with a cost estimate before creation. All costs tracked in `Finance/COSTS.md`. No new recurring cost without a logged entry in the same session. |
+| 2026-05-07 | Entra External ID tenant provisioned for RunState | Tenant: RunState (`runstate.onmicrosoft.com`). Region: Australia. Go-Local data residency enabled ($0.02 USD/MAU premium — ~$3 AUD/mo at 100 users, worth it for IRAP story). App registration: RunState Dashboard. Credentials in 1Password RunState vault. Steps 4+5 (federation + MFA) to be completed next session. |
+| 2026-05-07 | OI-14 auth decision: Entra External ID confirmed, Option A (real tenant + localhost redirect URI) for local dev | No local emulator exists for Entra. Using real tenant with localhost:3000 redirect URI for dev loop. Zero extra cost. |
 
 ---
 
@@ -193,13 +205,15 @@ Read the relevant module before working in that area. Claude Code is responsible
 | LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
 | F-01 | Excel financial model — `Finance/UCG-Financial-Model-v1.xlsx` | 🟠 High | Claude Code | Open — build deferred. PowerShell COM automation loses session state between tool calls. Two approaches for next session: (1) write complete script as single `.ps1` file; (2) use `exceljs` Node.js library on VM 108 (recommended — more reliable). Model spec: 5 sheets (Assumptions, Slow, Base, Fast, Summary), 36 months, named cells, live formulas, orange cells for unvalidated assumptions. |
-| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🔴 Critical | Zac + Claude Code | Open. Must resolve before dashboard auth layer is built. Clerk: better DX, SOC2 Type II certified, US-hosted — hard blocker for IRAP PROTECTED government clients. Entra External ID: **confirmed IRAP PROTECTED** (March 2026 Neon Cloud assessment, pages 26 and 30 — listed as both "Azure Active Directory B2C" and "Entra External ID Integration" in assessed services). 50,000 MAU free tier ($0.00325/MAU beyond). Harder dev experience than Clerk — requires MSAL + Azure portal config. Recommendation: switch to Entra External ID now — cost is essentially zero at MSP scale, IRAP PROTECTED confirmed, and replacing auth post-frontend is a sprint of rework. Assessment PDF saved to Reference/. |
+| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🟡 In Progress | Zac + Claude Code | **Partially resolved 2026-05-07.** Decision: Entra External ID. Tenant provisioned (`runstate.onmicrosoft.com`, Australia, Go-Local enabled). App registration done. Credentials in 1Password RunState vault. Remaining: Step 4 (Azure AD federation for MSP SSO) + Step 5 (MFA Conditional Access + TestUsers group) + dashboard scaffold + next-auth wiring. Resume next session. |
 | OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
 | OI-16 | Alert severity toggle + per-channel routing | 🟡 Medium | Claude Code | Backlog — currently hardcoded to critical+warning → Slack. Future: per-controller config in DB for which severities alert, which channel/integration receives them (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
 | OI-17 | M365 tenancy migration — move RunState.one to dedicated tenancy | 🟡 Medium | Zac | Backlog — accounts@runstate.one currently a shared mailbox in simandl.com.au M365. Migrate to a dedicated runstate.one Microsoft 365 tenancy before first paying customer or Pty Ltd incorporation. Triggers: Gate 2 (first revenue) or when simandl.com.au personal/business separation becomes important. |
 | OI-18 | Neon account (dev PostgreSQL) | ✅ Resolved | Zac | Resolved 2026-05-06 — Account created at neon.tech via accounts@runstate.one. Project: runstate-dev. Region: AWS US East 1. Postgres 17. Connection string in 1Password → RunState vault. |
 | OI-19 | GitHub organisation | ✅ Resolved | Zac | Resolved 2026-05-06 — Organisation created at github.com/RunState via accounts@runstate.one. Current repo still at github.com/PotatoFarmerBoat/unifi-config-guard — migrate to RunState org before design partner onboarding. |
 | OI-20 | Controller connectivity model — Phase 1 scope definition | 🟠 High | Zac + Claude Code | Open. Three scenarios identified: (1) Self-hosted UniFi Network Application on public VPS/server — same REST API, Azure can reach it directly, **Phase 1 compatible as-is**. (2) UDM/Dream Machine behind NAT — same API but private IP, requires port forwarding + static outbound IP (Azure Functions Premium ~$150 AUD/mo) or agent model. (3) UniFi Cloud Console (unifi.ui.com) — different API entirely, separate connector required, Phase 3+ work. Phase 1 target customer is MSPs running self-hosted controller on public VPS (dominant AUS MSP model). Dev limitation (home lab UDM behind NAT) does not affect this segment. Agent model is the right long-term answer for scenario 2 — validate need with design partners before building. |
+| OI-21 | Cost audit — all existing components | ✅ Resolved | Claude Code | Resolved 2026-05-07 — Full component audit in `Finance/COSTS.md`. Per-component cost drivers documented for Functions, Blob Storage, PostgreSQL, Service Bus, Entra. Derived from actual poller code (2,880 invocations/controller/month, 23,040 blob ops, 8 DB inserts per poll). |
+| OI-22 | COGS model | ✅ Resolved | Claude Code | Resolved 2026-05-07 — COGS model in `Finance/COSTS.md`. Per-controller cost: $65.48 at 1 controller, $6.89 at 10, $1.68 at 50, $1.03 at 100. PostgreSQL ($65/mo fixed) dominates at low volume; blob ($0.38/controller/mo) is the variable driver. Functions free through ~108 controllers. Gross margin ~86–98% at $50/controller (illustrative — OI-06 required for final pricing). |
 
 ---
 
@@ -250,6 +264,17 @@ When debugging: (1) reproduce the problem first, (2) state the suspected root ca
 
 ### Verification
 Before ticking a sprint item as complete, state: what was tested, how it was tested, and that it meets the original requirement. "It runs" is not sufficient — confirm the behaviour matches what was asked.
+
+### Cost Discipline
+Every technical decision that incurs recurring cost must be declared before it is made. This applies to: cloud services, database tiers, API call volumes, storage, auth MAUs, compute, and any third-party SaaS. The declaration format is:
+
+> "This choice costs approximately $X AUD/month at dev scale and $Y AUD/month at [N controllers / N MSPs]. Logged in `Finance/COSTS.md`."
+
+**Rules:**
+- No new billable resource is created without a cost declaration in the same session
+- When a cheaper alternative exists and the tradeoff is acceptable, prefer it and state why
+- All costs are recorded in `Finance/COSTS.md` — the authoritative register for every recurring cost in the platform
+- At the end of every session where a new cost was introduced, update `Finance/COSTS.md` before committing
 
 ---
 
