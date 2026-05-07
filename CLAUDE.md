@@ -62,12 +62,15 @@ A venture ontology is the formal specification of a venture's conceptual structu
 | **VM 108** — dev | **192.168.10.108** | **PRIMARY DEV NODE** — Ubuntu 24.04, Docker. Git working copy lives here. |
 | VM 109 — cleanclick-dev | 192.168.20.109 | Prior project reference — do not touch |
 | Gaming PC | 192.168.20.239 | Claude Code host (VSCode SSH → VM 108) |
+| Zac's laptop | Unknown | Used for 2026-05-07 session — Claude Code ran locally, files written to Windows path |
 | Backup NAS | 192.168.10.101 | Synology DS420j |
 
 **Code lives at:** `/home/zac/unifi-config-guard/` on VM 108  
 **GitHub remote:** https://github.com/PotatoFarmerBoat/unifi-config-guard (personal account — migrate to github.com/RunState org before design partner onboarding)  
 **Never write to** `/mnt/` paths — read-only mounts  
 **Always confirm** before any destructive operation
+
+> **⚠️ SESSION NOTE (2026-05-07):** The dashboard scaffold (`packages/dashboard/`) was written during a session on Zac's laptop, not the gaming PC or VM 108. The files have NOT been run or tested. Before continuing dashboard work, Claude Code must: (1) confirm the files are present on VM 108 after `git pull`; (2) review `packages/dashboard/` for any oddities introduced by the laptop environment (path separators, line endings, missing npm workspace wiring, tsconfig compatibility with the monorepo); (3) run `npm install` and `npm run dev` on VM 108 and confirm the dev server starts before proceeding.
 
 ---
 
@@ -137,8 +140,11 @@ Read the relevant module before working in that area. Claude Code is responsible
   - [x] Entra External ID tenant created: RunState (`runstate.onmicrosoft.com`), Australia East, Go-Local data residency enabled — 2026-05-07
   - [x] App registration created: RunState Dashboard. Tenant ID + Client ID + Secret stored in 1Password RunState vault — 2026-05-07
   - [x] Step 4: Azure AD federation (MSP SSO) — already configured by default in External ID tenant — 2026-05-07
-  - [ ] Step 5: MFA Conditional Access + TestUsers group — **in progress**. Policy created (Require MFA, All resources, TestUsers excluded, zachary@simandl.com.au excluded). Blocked: must disable security defaults before enabling policy. **Resume here next session:** RunState tenant → Properties → Manage security defaults → Disabled → reason: "My organization is using Conditional Access" → Save → return to Conditional Access → Require MFA policy → Enable On → Create.
-  - [ ] Dashboard scaffold + next-auth wired — not started
+  - [x] Step 5: MFA Conditional Access policy created and enabled. Security defaults disabled. Policy: Require MFA, All resources, zachary@simandl.com.au excluded. — 2026-05-07
+  - [x] Dashboard scaffold written — `packages/dashboard/` created with Next.js 14, next-auth v4 (AzureAD provider), Tailwind CSS, server-component DB queries against Neon. Controllers panel + alerts feed. `.env.local` configured. — 2026-05-07 ⚠️ NOT YET RUN — see session note in Dev Environment section.
+  - [ ] Verify redirect URI `http://localhost:3000/api/auth/callback/azure-ad` is registered in Azure app registration
+  - [ ] `git pull` on VM 108, `npm install`, `npm run dev` — confirm dev server starts
+  - [ ] Sign-in flow end-to-end verified in browser
 
 **Next:**
 - [ ] First design partner onboarding flow
@@ -205,7 +211,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
 | F-01 | Excel financial model — `Finance/UCG-Financial-Model-v1.xlsx` | 🟠 High | Claude Code | Open — build deferred. PowerShell COM automation loses session state between tool calls. Two approaches for next session: (1) write complete script as single `.ps1` file; (2) use `exceljs` Node.js library on VM 108 (recommended — more reliable). Model spec: 5 sheets (Assumptions, Slow, Base, Fast, Summary), 36 months, named cells, live formulas, orange cells for unvalidated assumptions. |
-| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🟡 In Progress | Zac + Claude Code | **Partially resolved 2026-05-07.** Decision: Entra External ID. Tenant provisioned (`runstate.onmicrosoft.com`, Australia, Go-Local enabled). App registration done. Step 4 (federation) already configured by default. Step 5 (MFA) in progress — policy created, blocked on disabling security defaults. Credentials in 1Password RunState vault. Remaining: finish Step 5 + dashboard scaffold + next-auth wiring. |
+| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🟡 In Progress | Zac + Claude Code | Steps 1–5 complete as of 2026-05-07. Entra External ID tenant live (`runstate.onmicrosoft.com`), MFA CA policy enabled, dashboard scaffold written with next-auth AzureAD provider. Remaining: register redirect URI in app registration + first end-to-end login test on VM 108. |
 | OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
 | OI-16 | Alert severity toggle + per-channel routing | 🟡 Medium | Claude Code | Backlog — currently hardcoded to critical+warning → Slack. Future: per-controller config in DB for which severities alert, which channel/integration receives them (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
 | OI-17 | M365 tenancy migration — move RunState.one to dedicated tenancy | 🟡 Medium | Zac | Backlog — accounts@runstate.one currently a shared mailbox in simandl.com.au M365. Migrate to a dedicated runstate.one Microsoft 365 tenancy before first paying customer or Pty Ltd incorporation. Triggers: Gate 2 (first revenue) or when simandl.com.au personal/business separation becomes important. |
@@ -214,6 +220,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-20 | Controller connectivity model — Phase 1 scope definition | 🟠 High | Zac + Claude Code | Open. Three scenarios identified: (1) Self-hosted UniFi Network Application on public VPS/server — same REST API, Azure can reach it directly, **Phase 1 compatible as-is**. (2) UDM/Dream Machine behind NAT — same API but private IP, requires port forwarding + static outbound IP (Azure Functions Premium ~$150 AUD/mo) or agent model. (3) UniFi Cloud Console (unifi.ui.com) — different API entirely, separate connector required, Phase 3+ work. Phase 1 target customer is MSPs running self-hosted controller on public VPS (dominant AUS MSP model). Dev limitation (home lab UDM behind NAT) does not affect this segment. Agent model is the right long-term answer for scenario 2 — validate need with design partners before building. |
 | OI-21 | Cost audit — all existing components | ✅ Resolved | Claude Code | Resolved 2026-05-07 — Full component audit in `Finance/COSTS.md`. Per-component cost drivers documented for Functions, Blob Storage, PostgreSQL, Service Bus, Entra. Derived from actual poller code (2,880 invocations/controller/month, 23,040 blob ops, 8 DB inserts per poll). |
 | OI-22 | COGS model | ✅ Resolved | Claude Code | Resolved 2026-05-07 — COGS model in `Finance/COSTS.md`. Per-controller cost: $65.48 at 1 controller, $6.89 at 10, $1.68 at 50, $1.03 at 100. PostgreSQL ($65/mo fixed) dominates at low volume; blob ($0.38/controller/mo) is the variable driver. Functions free through ~108 controllers. Gross margin ~86–98% at $50/controller (illustrative — OI-06 required for final pricing). |
+| OI-23 | Licensing / entitlement service — grant dashboard access to paying users | 🟡 Medium | Claude Code | Backlog. When a user pays, their account must be granted access to the dashboard. Needs: a licence record in PostgreSQL (msp_tenant_id, plan, controller_limit, valid_from, valid_until), a check on every authenticated request (middleware), and an admin path to provision/revoke licences. Integrate with billing (Stripe or equivalent) when billing is added. Build after first design partner onboarding flow. |
+| OI-24 | GTM channel model evaluation — direct vs distributor vs reseller | 🟠 High | Zac | Backlog. Before scaling sales, evaluate go-to-market channel options: (1) Direct to MSP — highest margin, full control, slower reach; (2) Distributor model (e.g. Leader Systems) — leverages existing MSP relationships, faster reach, margin compression, dependency risk; (3) Reseller/referral program — MSPs white-label or refer, incentive design complexity. Key questions: does Leader (or equivalent) carry SaaS? What margin do they expect? Does channel conflict with direct outreach to design partners? OI-12 (Ben Klason / Leader conversation) is the natural place to pressure-test this. Document decision in GTM.md before first commercial conversation. |
 
 ---
 
