@@ -1,0 +1,29 @@
+{
+  "name": "@unifi-config-guard/restore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@unifi-config-guard/connector": "*",
+    "@unifi-config-guard/storage": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "msw": "^2.3.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.5.0"
+  }
+}

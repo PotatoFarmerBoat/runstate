@@ -81,6 +81,20 @@ export async function markAlertSent(
   );
 }
 
+export async function getSnapshotById(
+  connectionString: string,
+  snapshotId: string
+): Promise<{ blobPath: string; endpoint: string } | undefined> {
+  const db = getPool(connectionString);
+  const result = await db.query<{ blob_path: string; endpoint: string }>(
+    `SELECT blob_path, endpoint FROM snapshot_metadata WHERE id = $1`,
+    [snapshotId]
+  );
+  const row = result.rows[0];
+  if (row === undefined) return undefined;
+  return { blobPath: row.blob_path, endpoint: row.endpoint };
+}
+
 export async function getLastSnapshot(
   connectionString: string,
   controllerId: string,

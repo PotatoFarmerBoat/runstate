@@ -13,7 +13,7 @@ export interface SnapshotEnvelope {
     site: string;
   };
   endpoint: string;
-  snapshot_type: "baseline" | "change";
+  snapshot_type: "baseline" | "change" | "pre-restore";
   integrity: {
     algorithm: "sha256";
     hash: string;
