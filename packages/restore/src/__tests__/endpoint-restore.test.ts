@@ -20,7 +20,10 @@ vi.mock("@unifi-config-guard/storage", () => ({
     endpoint: "/rest/firewallrule",
     snapshot_type: "baseline",
     integrity: { algorithm: "sha256", hash: "abc" },
-    payload: [{ _id: "fw-1", name: "Allow SSH", action: "accept", rule_index: 20010 }],
+    payload: [
+      { _id: "fw-1", name: "Allow SSH", action: "accept", rule_index: 20010 },
+      { _id: "fw-2", name: "Bad Rule", action: "accept", rule_index: 20011 },
+    ],
   }),
   writeSnapshot: vi.fn().mockResolvedValue(undefined),
   insertSnapshotMetadata: vi.fn().mockResolvedValue(undefined),
