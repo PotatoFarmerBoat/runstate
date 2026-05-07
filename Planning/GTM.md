@@ -94,11 +94,109 @@ Do NOT approach until 10+ paying customers. Offer revenue share on referrals.
 3. Design partner offer: Free access for 6 weeks in exchange for weekly feedback
 4. Convert to paid: 30% founding customer discount at Phase 2 launch
 
-## Competitive Positioning
+## Market Positioning — RunState in the Wider Network Management Toolchain
+
+> These are documented assumptions derived from market research (May 2026). Each carries a confidence rating. Update as design partner conversations validate or contradict them.
+
+### The Structural Gap Assumption
+
+**ASSUMPTION-MKT-01 (CONFIRMED)**
+The enterprise network management toolchain — RANCID, Oxidized, NAPALM, Batfish, SolarWinds NCM, ManageEngine NCM, Tufin, AlgoSec — was built for devices with a CLI, NETCONF/YANG support, and SNMP. Cisco and Juniper are first-class citizens. UniFi uses a proprietary controller REST API with no CLI, no NETCONF, no published schema, and no SNMP parity. This is not a feature gap incumbents will eventually close — it is a structural mismatch. Purpose-built tooling is the only viable path.
+
+**Implication for build:** RunState is not competing with SolarWinds NCM or ManageEngine. It is filling a category that does not exist for UniFi. The connector architecture (packages/connector) must remain native to the UniFi controller API — do not attempt CLI/SSH scraping as a shortcut.
+
+---
+
+### Tool Category Assumptions
+
+**ASSUMPTION-MKT-02 — Config backup, version control, and diff (CONFIRMED)**
+RANCID and Oxidized do not meaningfully support UniFi. Oxidized has a community-contributed SSH scraper for UniFi switches — fragile, incomplete, not controller-aware. SolarWinds NCM and ManageEngine NCM have partial CLI templates for UniFi switches but have no understanding of the controller API layer (VLANs, firewall rules, SSIDs, port profiles). No incumbent reads UniFi config as structured, restorable state.
+
+**Implication:** Config Alert (change detection + diff) and Config Recover (versioned snapshots + restore) address a genuinely unserved need. BackupMeraki's commercial existence confirms the same structural gap applies to Meraki — and that MSPs will pay for purpose-built tooling when the generic tools fail them.
+
+---
+
+**ASSUMPTION-MKT-03 — Pre-change validation (CONFIRMED — not relevant to RunState's market)**
+Batfish-style pre-change validation solves a complexity problem: simulating the blast radius of a change on a large, multi-vendor network before deploying it. This requires topological complexity — BGP policy, multi-path routing, complex ACL chains — that does not exist at SMB scale. A 20-person office with one UDM, three switches, and five VLANs does not need mathematical pre-change modelling. MSPs managing 50 sites are managing 50 simple networks, not one complex one.
+
+**Implication:** Pre-change validation is not a build priority at any phase. Do not position RunState against Batfish or frame the product as a pre-change tool. The MSP pain is post-change: *something changed, I didn't know, it caused a problem*. Config Alert addresses that directly.
+
+Exception to watch: ISPs and WISPs using Ubiquiti EdgeRouter hardware operate networks with real routing complexity (BGP, OSPF). This is a different buyer persona — not Phase 1 scope, but a potential expansion market.
+
+---
+
+**ASSUMPTION-MKT-04 — NSPM / compliance audit tools (WORKING — validate with design partners)**
+Enterprise NSPM platforms (Tufin, AlgoSec, Skybox, FireMon) support Cisco, Juniper, Palo Alto, Fortinet, and Check Point. They do not support UniFi. However, most MSP-managed SMB clients use a dedicated third-party firewall (SonicWall, Fortinet, Palo Alto) alongside UniFi switching and wireless — meaning the primary compliance-critical firewall layer may already be covered by other tools.
+
+The compliance angle for RunState is strongest in two specific scenarios:
+1. Sites where the UDM/UDM Pro IS the firewall (common at SMB — dental practices, small offices, sub-50-staff clients). In these cases, UniFi firewall rule and VLAN config IS the perimeter, and change detection on it carries direct Essential Eight network segmentation weight.
+2. The network infrastructure layer that NSPM tools never cover even when they handle the firewall — VLAN drift, rogue SSID creation, port profile changes that bypass segmentation. No NSPM tool watches this layer regardless of what firewall the client runs.
+
+**Implication:** Lead with the operational pain story (change detection, rollback, audit trail for client reporting) ahead of the compliance story. The compliance angle is a value amplifier for MSPs with regulated clients, not the primary hook. Validate firewall topology with design partners — if most SMB clients are UDM-as-firewall, lean harder on compliance. If most are mixed-stack, keep compliance as secondary.
+
+---
+
+**ASSUMPTION-MKT-05 — Network automation abstraction (CONFIRMED — market context only)**
+NAPALM (Python network automation library) has no core support for UniFi. The only UniFi driver is an unmaintained community project. Ansible has no certified collection for UniFi network devices. This means MSPs managing UniFi at scale have no automation toolchain at all — no golden config push, no drift detection, no state validation via standard tools.
+
+**Implication:** RunState is not an automation platform and Phase 1/2 do not build one. However, this gap validates the severity of the market's tooling deficit and creates a longer-term opportunity: as RunState owns the structured config state and change history, it becomes the natural anchor point for future automation features (golden config enforcement, drift remediation). Store structured data now; automation logic can be built later without schema changes.
+
+---
+
+### Competitive Positioning
 
 vs DIY scripts: "Scripts don't wake you up at 2am when a firewall rule changes. We do."
 vs SolarWinds NCM: "$1,700/month and reads switch CLI — doesn't understand UniFi's controller layer."
 vs BackupMeraki (Meraki conversations): "Backup + diff + change alerts + compliance packs. Same price."
+
+## Config Recover — Design Partner Qualification: Restore Capability Scope
+
+> This section exists so Zac is never blindsided in a design partner conversation about Config Recover restore scope.
+> Read before any outreach mentioning restore/rollback.
+> Last updated: 2026-05-09
+
+### What Is Confirmed Working (Empirically Tested)
+
+The following UniFi endpoints have been empirically tested against a live UDM controller — PUT (update), POST (create), and DELETE confirmed:
+
+| Endpoint | What It Covers | Restore Status |
+|---|---|---|
+| `/rest/firewallrule` | Firewall rules (LAN In, LAN Local, WAN In, etc.) | **Confirmed** — PUT/POST/DELETE all verified |
+| `/rest/firewallgroup` | Address groups and port groups used in rules | **Confirmed** — PUT/POST/DELETE all verified |
+| `/rest/networkconf` | VLANs, subnets, DHCP ranges, network segments | **Confirmed** — PUT/POST/DELETE all verified |
+| `/rest/wlanconf` | SSIDs, wireless security, VLAN assignment | **Confirmed** — PUT/POST/DELETE all verified |
+| `/rest/setting` | System settings (NTP, management, connectivity) | **Confirmed** — PUT only (key-based URL); settings cannot be deleted via API |
+| `/stat/device` | Switch/AP device state | **Read-only** — not restorable (computed live state) |
+
+### What Is Unconfirmed (Code Written, Not Live-Tested)
+
+| Endpoint | What It Covers | Restore Status |
+|---|---|---|
+| `/rest/routing` | Static routes | **Unconfirmed** — restore code written, API verified read-only in lab but write not tested against a controller with actual static routes |
+| `/rest/portconf` | Switch port profiles | **Unconfirmed** — restore code written, API read test passed but write not tested against a controller with custom port profiles |
+
+**Why these are unconfirmed:** The lab UDM has no custom static routes or port profiles configured. The code path is identical to other endpoints — the gap is test coverage on a representative controller, not a known technical blocker.
+
+### How to Handle This in Design Partner Conversations
+
+**If a prospect asks whether Config Recover can restore static routes or switch port profiles:**
+
+> "We support restore for those endpoints, and the code is written. We haven't had the chance to validate it against a customer controller with those objects configured yet — that's one of the things we'd want to do together in the design partner phase. If you have static routes or custom port profiles in your environment, it would be really useful to test restore end-to-end with you."
+
+**What to avoid:**
+- Don't claim full restore capability without qualifying it
+- Don't decline to mention restore at all — that undersells the product
+- Don't promise a specific SLA for confirming these endpoints — say "design partner phase"
+
+**If a prospect's environment only uses firewall rules, VLANs, and SSIDs:** Present full restore as confirmed. Most SMB MSP sites will fall into this category.
+
+**Escalation path:** Once a design partner confirms routing/portconf restore works (or surfaces a failure), update this section and the restore package documentation accordingly. If there is a failure, diagnose via the error returned in `RestoreResult.errors` — the `untestedEndpoint: true` flag in the preview will already be visible to the operator.
+
+### The Pre-Restore Safety Net
+
+Every restore operation automatically captures a "pre-restore snapshot" of the current live state before making any changes. This is the undo point. If a restore of an unconfirmed endpoint produces unexpected results, the operator can restore to the pre-restore snapshot (which was captured from a confirmed read operation) to return to the state immediately before the restore was attempted.
+
+---
 
 ## Target Customer Profiles
 

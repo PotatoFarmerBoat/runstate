@@ -121,8 +121,8 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 > **Update this section at the start of every session.**
 
-**Phase:** Phase 1 — Diff & Alert MVP  
-**Active task:** BASIC MSP DASHBOARD (Next.js)
+**Phase:** Phase 2 Sprint 1 — Config Recover restore engine  
+**Active task:** Complete
 
 **Completed:**
 - [x] Repo scaffolded at `/home/zac/unifi-config-guard/` — 2026-05-03
@@ -144,9 +144,18 @@ Read the relevant module before working in that area. Claude Code is responsible
   - [x] Dashboard scaffold verified on VM 108 — git pull, npm install, dev server starts — 2026-05-08
   - [x] Redirect URI `http://localhost:3000/api/auth/callback/azure-ad` registered in Azure app registration (Web platform) — 2026-05-08
   - [x] Sign-in flow end-to-end verified in browser (zachary@simandl.com.au, Controllers + Alerts panels rendered) — 2026-05-08
+- [x] Phase 2 Sprint 1 — Config Recover restore engine — 2026-05-09
+  - [x] Write API research — all 7 Phase 1 endpoints empirically tested against lab UDM. Findings committed to Technical/API.md. Critical findings: firewallrule rule_index valid range 2000–24999; settings use key-based PUT URL (not ID-based); networkconf POST requires stripping attr_hidden_id + attr_no_delete.
+  - [x] `packages/storage`: added `getSnapshotById`, added `"pre-restore"` snapshot_type
+  - [x] `packages/restore` built: write-client, preview engine, snapshot-fetch, auto-snapshot, endpoint-restore, index, types
+  - [x] 30 tests passing (write-client 12, preview 14, endpoint-restore 4). Full workspace: 90 tests passing, zero regressions.
+  - [x] GTM.md: design partner qualification section added for routing/portconf untested status
+  - [x] Restore order: deletes → updates → creates. Pre-restore auto-snapshot taken before any write. Settings restored via key-based PUT. Untested endpoints flagged via untestedEndpoint=true in RestorePreview.
 
-**Next:**
+**Next (Phase 2 Sprint 2 — queued):**
 - [ ] First design partner onboarding flow
+- [ ] Wire `packages/restore` into a callable Function or API endpoint (so dashboard can trigger a restore)
+- [ ] Confirm routing/portconf restore against a controller with those objects configured (design partner qualification)
 
 ---
 
