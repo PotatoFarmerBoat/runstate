@@ -70,7 +70,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 **Never write to** `/mnt/` paths — read-only mounts  
 **Always confirm** before any destructive operation
 
-> **⚠️ SESSION NOTE (2026-05-07):** The dashboard scaffold (`packages/dashboard/`) was written during a session on Zac's laptop, not the gaming PC or VM 108. The files have NOT been run or tested. Before continuing dashboard work, Claude Code must: (1) confirm the files are present on VM 108 after `git pull`; (2) review `packages/dashboard/` for any oddities introduced by the laptop environment (path separators, line endings, missing npm workspace wiring, tsconfig compatibility with the monorepo); (3) run `npm install` and `npm run dev` on VM 108 and confirm the dev server starts before proceeding.
+> **Session note cleared 2026-05-08.** Dashboard scaffold verified on VM 108: `git pull` landed all 22 files cleanly, `npm install` succeeded, dev server starts in 1256ms. Sign-in flow verified end-to-end in browser (zachary@simandl.com.au authenticated, dashboard rendered). Next.js upgraded to 14.2.35. `.env.local` written to VM 108 (not committed — contains secrets). SSH tunnel required for local dev: `ssh -L 3000:localhost:3000 zac@192.168.10.108`.
 
 ---
 
@@ -135,16 +135,15 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] Snapshot storage — `packages/storage/` with Azurite blob + PostgreSQL. 10 integration tests passing. Full poller loop verified: 8 endpoints polled, blobs written to Azurite, metadata rows in DB, diff path fires "No changes detected" on second poll. — 2026-05-05
 - [x] Slack alert dispatch — `packages/alerts/` with Block Kit format (red=critical, yellow=warning). Verified end-to-end: added firewall rule detected as critical, Slack alert delivered, `alert_sent=true` in DB. — 2026-05-06
 - [x] Azure deployment (dev environment) — 2026-05-06. Function App: ucg-dev-functions.azurewebsites.net (Australia East). Storage: ucgcxinnkab22zly. CI/CD: GitHub Actions green. Neon schema migrated. All tests passing (63 tests across connector/diff-engine/storage/alerts).
-- [ ] Basic MSP dashboard (Next.js)
+- [x] Basic MSP dashboard (Next.js) — 2026-05-08
   - [x] Auth vendor decision: Entra External ID selected — 2026-05-07
   - [x] Entra External ID tenant created: RunState (`runstate.onmicrosoft.com`), Australia East, Go-Local data residency enabled — 2026-05-07
   - [x] App registration created: RunState Dashboard. Tenant ID + Client ID + Secret stored in 1Password RunState vault — 2026-05-07
   - [x] Step 4: Azure AD federation (MSP SSO) — already configured by default in External ID tenant — 2026-05-07
   - [x] Step 5: MFA Conditional Access policy created and enabled. Security defaults disabled. Policy: Require MFA, All resources, zachary@simandl.com.au excluded. — 2026-05-07
-  - [x] Dashboard scaffold written — `packages/dashboard/` created with Next.js 14, next-auth v4 (AzureAD provider), Tailwind CSS, server-component DB queries against Neon. Controllers panel + alerts feed. `.env.local` configured. — 2026-05-07 ⚠️ NOT YET RUN — see session note in Dev Environment section.
-  - [ ] Verify redirect URI `http://localhost:3000/api/auth/callback/azure-ad` is registered in Azure app registration
-  - [ ] `git pull` on VM 108, `npm install`, `npm run dev` — confirm dev server starts
-  - [ ] Sign-in flow end-to-end verified in browser
+  - [x] Dashboard scaffold verified on VM 108 — git pull, npm install, dev server starts — 2026-05-08
+  - [x] Redirect URI `http://localhost:3000/api/auth/callback/azure-ad` registered in Azure app registration (Web platform) — 2026-05-08
+  - [x] Sign-in flow end-to-end verified in browser (zachary@simandl.com.au, Controllers + Alerts panels rendered) — 2026-05-08
 
 **Next:**
 - [ ] First design partner onboarding flow
@@ -211,7 +210,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | LIC-05 | Library selection — Go (go-unifi / ubiquiti-community SDK) vs Python (aiounifi) — must decide before connector build begins | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-04 — pure TypeScript connector, raw HTTP. No third-party connector library. See Key Decisions Log. |
 | OI-12 | Ben Klason conversation — Leader, Director of Enterprise. Validates AUS UniFi MSP count (critical gap) and opens GTM channel relationship | 🔴 Critical | Zac | Open — single highest-priority market action. Also closes Gap 1 and Gap 2 from financial assumptions register. |
 | F-01 | Excel financial model — `Finance/UCG-Financial-Model-v1.xlsx` | 🟠 High | Claude Code | Open — build deferred. PowerShell COM automation loses session state between tool calls. Two approaches for next session: (1) write complete script as single `.ps1` file; (2) use `exceljs` Node.js library on VM 108 (recommended — more reliable). Model spec: 5 sheets (Assumptions, Slow, Base, Fast, Summary), 36 months, named cells, live formulas, orange cells for unvalidated assumptions. |
-| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | 🟡 In Progress | Zac + Claude Code | Steps 1–5 complete as of 2026-05-07. Entra External ID tenant live (`runstate.onmicrosoft.com`), MFA CA policy enabled, dashboard scaffold written with next-auth AzureAD provider. Remaining: register redirect URI in app registration + first end-to-end login test on VM 108. |
+| OI-14 | Auth vendor decision — Clerk vs Microsoft Entra External ID | ✅ Resolved | Zac + Claude Code | Resolved 2026-05-08. Entra External ID tenant live, MFA CA policy enabled, redirect URI registered, sign-in flow verified end-to-end in browser (zachary@simandl.com.au). Dashboard running on VM 108 via SSH tunnel. |
 | OI-15 | Multi-tenant data isolation model — PostgreSQL | ✅ Resolved | Claude Code | Resolved 2026-05-04 — row-level security on msp_tenant_id. Every table carries msp_tenant_id and client_site_id as denormalised columns. Isolation at Client Site level: one Blob container per client site. Full schema in Technical/API.md. |
 | OI-16 | Alert severity toggle + per-channel routing | 🟡 Medium | Claude Code | Backlog — currently hardcoded to critical+warning → Slack. Future: per-controller config in DB for which severities alert, which channel/integration receives them (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |
 | OI-17 | M365 tenancy migration — move RunState.one to dedicated tenancy | 🟡 Medium | Zac | Backlog — accounts@runstate.one currently a shared mailbox in simandl.com.au M365. Migrate to a dedicated runstate.one Microsoft 365 tenancy before first paying customer or Pty Ltd incorporation. Triggers: Gate 2 (first revenue) or when simandl.com.au personal/business separation becomes important. |
