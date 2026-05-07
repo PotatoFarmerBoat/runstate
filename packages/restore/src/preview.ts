@@ -226,6 +226,6 @@ export function buildRestorePreview(
     noChanges:
       toCreate.length === 0 && toUpdate.length === 0 && toDelete.length === 0,
     untestedEndpoint: isUntested,
-    untestedWarning,
+    ...(untestedWarning !== undefined ? { untestedWarning } : {}),
   };
 }

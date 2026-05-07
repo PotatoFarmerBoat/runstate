@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getEndpoint } from "@unifi-config-guard/connector";
+import { getEndpoint, type UnifiSession } from "@unifi-config-guard/connector";
 import {
   buildBlobPath,
   sha256,
@@ -19,7 +19,7 @@ const RETENTION_DAYS = 90;
  */
 export async function captureAutoSnapshot(
   config: RestoreConfig,
-  session: { cookie: string; csrfToken: string },
+  session: UnifiSession,
   endpoint: string
 ): Promise<string> {
   const data = await getEndpoint(

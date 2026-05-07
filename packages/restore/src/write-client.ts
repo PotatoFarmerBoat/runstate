@@ -97,9 +97,10 @@ async function callApi(
     opts.body = JSON.stringify(body);
   }
   const res = await fetch(url, opts);
-  let json: { meta?: { rc?: string; msg?: string }; data?: unknown[] } | null = null;
+  type ApiJson = { meta?: { rc?: string; msg?: string }; data?: unknown[] };
+  let json: ApiJson | null = null;
   try {
-    json = await res.json() as typeof json;
+    json = (await res.json()) as ApiJson;
   } catch {
     // body may be empty on DELETE 200
   }
