@@ -1,8 +1,8 @@
 # Technical/SOFTWARE.md — Software Development Framework
 
 > Read this before writing any code.
-> Status: Wireframe — Claude Code will flesh out details as build progresses.
-> Last updated: 2026-05-04
+> Status: Active
+> Last updated: 2026-05-08
 
 ---
 
@@ -38,20 +38,17 @@ Immutability, audit logging, data sovereignty, and tenant isolation are built in
 ```
 unifi-config-guard/
 ├── packages/
-│   ├── connector/          ← UniFi API: auth, polling, config fetch
-│   ├── diff-engine/        ← JSON diff + semantic layer (human-readable)
-│   ├── alerts/             ← Slack, email, Teams, PagerDuty dispatch
-│   ├── storage/            ← Azure Blob snapshots + PostgreSQL
-│   └── api/                ← REST API for the dashboard frontend
-├── apps/
-│   └── dashboard/          ← Next.js frontend (Azure Static Web Apps)
-├── infra/                  ← Azure Bicep infrastructure-as-code
-├── .github/workflows/      ← CI/CD pipelines
+│   ├── connector/          ← UniFi API: auth, polling, config fetch  ✅ BUILT
+│   ├── diff-engine/        ← JSON diff + semantic layer (human-readable)  ✅ BUILT
+│   ├── alerts/             ← Slack dispatch (email/Teams/PagerDuty Phase 2+)  ✅ BUILT
+│   ├── storage/            ← Azure Blob snapshots + PostgreSQL  ✅ BUILT
+│   ├── functions/          ← Azure Functions host (configPoller timer)  ✅ BUILT
+│   └── dashboard/          ← Next.js 14 frontend (Entra External ID auth)  ✅ BUILT
+├── infra/                  ← Azure Bicep infrastructure-as-code  ✅ BUILT
+├── .github/workflows/      ← CI/CD pipelines  ✅ BUILT
 ├── .env.example            ← Template — never commit .env
 └── package.json            ← Monorepo root (npm workspaces)
 ```
-
-**WIREFRAME — Claude Code creates each package with its internal structure as that package is built.**
 
 ---
 
@@ -60,7 +57,7 @@ unifi-config-guard/
 | Concern | Choice | Reason |
 |---|---|---|
 | Language | TypeScript (strict) | Claude Code strength; Azure Functions native |
-| Runtime | Node.js 20 LTS | Stable; Azure Functions support |
+| Runtime | Node.js 22 | Azure Functions host; used in dev (VM 108) and production |
 | Monorepo | npm workspaces | Simple; no extra tooling needed |
 | Testing | Vitest | Fast; TypeScript-native; minimal config |
 | API mocking | msw (Mock Service Worker) | Mock UniFi API in tests without hitting real device |
@@ -136,21 +133,29 @@ describe('UniFi cookie authentication', () => {
 
 ## Environment Variables
 
+**packages/functions — `local.settings.json` (never commit)**
 ```bash
-# .env (local only — never commit)
 UNIFI_HOST=https://192.168.0.1
-UNIFI_USERNAME=localadmin
-UNIFI_PASSWORD=xxx
+UNIFI_USERNAME=backup
 UNIFI_SITE=default
-
-AZURE_STORAGE_CONNECTION_STRING=
-AZURE_POSTGRES_CONNECTION_STRING=
-AZURE_KEY_VAULT_URL=
-SLACK_WEBHOOK_URL=
-
-NODE_ENV=development
-LOG_LEVEL=debug
+UNIFI_PASSWORD=...
+NODE_TLS_REJECT_UNAUTHORIZED=0
+AZURE_STORAGE_CONNECTION_STRING=UseDevelopmentStorage=true
+PG_CONNECTION_STRING=postgresql://...neon.tech/neondb?sslmode=require
+SLACK_WEBHOOK_URL=https://hooks.slack.com/...
 ```
+
+**packages/dashboard — `.env.local` (never commit)**
+```bash
+AZURE_AD_TENANT_ID=...
+AZURE_AD_CLIENT_ID=...
+AZURE_AD_CLIENT_SECRET=...
+DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=...
+```
+
+All secrets in 1Password RunState vault. Key Vault deferred until first design partner credentials enter the environment (OI-13).
 
 ---
 
@@ -169,12 +174,14 @@ LOG_LEVEL=debug
 
 Build in this sequence. Each package must have working tests before moving to the next.
 
-1. **connector** — authenticate + fetch config (Phase 1 priority)
-2. **diff-engine** — compare snapshots, produce diffs (Phase 1 priority)
-3. **storage** — write to Blob, metadata to PostgreSQL (Phase 1)
-4. **alerts** — Slack/email when diff detected (Phase 1)
-5. **api** — REST endpoints for dashboard (Phase 1 end)
-6. **dashboard** — Next.js frontend (Phase 1 end)
+1. **connector** — authenticate + fetch config ✅ Complete — 18 tests, live-verified 8/8 endpoints
+2. **diff-engine** — compare snapshots, produce diffs ✅ Complete — 45 tests (raw + semantic)
+3. **storage** — write to Blob, metadata to PostgreSQL ✅ Complete — 10 integration tests
+4. **alerts** — Slack dispatch on diff detected ✅ Complete — end-to-end verified
+5. **functions** — Azure Functions host (configPoller) ✅ Complete — deployed to Azure AUS East
+6. **dashboard** — Next.js frontend with Entra External ID auth ✅ Complete — sign-in verified
+
+**All Phase 1 packages are built. 63 tests passing. Next: first design partner onboarding flow.**
 
 ---
 

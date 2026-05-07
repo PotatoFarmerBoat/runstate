@@ -62,7 +62,7 @@ Cash to first paying customer is low. The solo Claude Code build path has dramat
 | Pty Ltd incorporation | $500–1,000 | ESTIMATED |
 | Accounting setup (Xero + accountant, first year) | $500–1,000 | ESTIMATED |
 | Azure tenant setup | $0 | CONFIRMED — pay-as-you-go, $200 AUD credits on new account |
-| Clerk production tenant | $0 → $25/month | CONFIRMED — free to launch |
+| Entra External ID | $0 to 50k MAU | CONFIRMED — free tier more than sufficient at MSP scale |
 | **Total cash to first paying customer** | **~$2,000–5,000 AUD** | ESTIMATED |
 
 Zac's time is sweat equity — not a cash cost. Pre-revenue monthly burn is ~$60–100/month (Claude Pro + miscellaneous). Cash is not the constraint — time is.
@@ -127,25 +127,26 @@ Full gap register: `Reference/UCG-Financial-Assumptions-Register-v1.0.docx`
 
 | Tool | Purpose | Cost | Status |
 |---|---|---|---|
-| GitHub | Code hosting + CI/CD | Free | ✅ Active — repo: PotatoFarmerBoat/unifi-config-guard |
-| Azure | Infrastructure | Pay-as-you-go | OI-04 — not yet set up |
-| Clerk | Authentication | $0 → $25/mo | Set up when dashboard goes live |
+| GitHub | Code hosting + CI/CD | Free | ✅ Active — org: github.com/RunState (migrate repo from PotatoFarmerBoat before design partner onboarding) |
+| Azure | Infrastructure | Pay-as-you-go | ✅ Active — ucg-dev resource group, Australia East. Function App deployed. CI/CD green. |
+| Entra External ID | Authentication | Free to 50k MAU | ✅ Active — tenant: runstate.onmicrosoft.com. App registration: RunState Dashboard. MFA CA policy enabled. |
+| Neon | Dev PostgreSQL | Free tier (0.5GB) | ✅ Active — project: runstate-dev. Replace with Azure PostgreSQL AUS East at first design partner. |
 | Stripe | Billing | 1.7% + $0.30/txn AUD | Set up at Phase 2 launch |
 | Xero | Accounting | $35/mo | Set up at first invoice |
 | HubSpot Free | CRM (design partners) | Free | Set up when design partner program starts |
-| Slack | Internal + alert testing | Free | |
+| Slack | Internal + alert testing | Free | ✅ Active — Slack alerts verified end-to-end |
 | Claude Pro | AI development | $35/mo | ✅ Active |
-| HostiFi / UniHosted | Hosted controller compatibility testing | $9–20/mo | Set up during build — critical for connector validation |
+| HostiFi / UniHosted | Hosted controller compatibility testing | $9–20/mo | Set up before design partner onboarding — critical for connector validation against non-UDM controllers |
 
 ## Administrative Checklist (Phase 1)
 
 - [ ] Register ABN
 - [ ] Open business bank account (separate from personal)
-- [ ] Register domain (primary + backup)
-- [ ] Set up Google Workspace or M365 for business email
-- [ ] Set up GitHub organisation account
-- [ ] Create Azure subscription (OI-04)
-- [ ] Configure Clerk production tenant
+- [x] Register domain — RunState.one registered 2026-05-06
+- [x] Business email — accounts@runstate.one (shared mailbox in simandl.com.au M365). Migrate to dedicated runstate.one tenancy before first paying customer (OI-17).
+- [x] Set up GitHub organisation — github.com/RunState created 2026-05-06 via accounts@runstate.one
+- [x] Create Azure subscription — ucg-dev, Australia East, runstate.one tenancy 2026-05-07
+- [x] Configure auth tenant — Entra External ID, runstate.onmicrosoft.com, MFA enabled 2026-05-07
 - [ ] Set up Stripe account
 - [ ] Set up Xero (month 2–3)
 

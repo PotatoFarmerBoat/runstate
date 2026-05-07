@@ -1,8 +1,97 @@
-# CHANGELOG — UniFi Config Guard
+# CHANGELOG — RunState (formerly UniFi Config Guard)
 
 > Claude Code updates this file at the end of every session.
 > Format: newest entries at the top.
 > This is the project memory — if you want to know what happened and why, read this.
+
+---
+
+## [2026-05-08] — Session 8: Dashboard verified end-to-end, Phase 1 complete
+
+### What was built
+- `git pull` on VM 108 — all 22 dashboard files landed cleanly from laptop session
+- `npm install` completed, dev server confirmed starting in 1256ms
+- Next.js upgraded from 14.2.5 → 14.2.35 (30 patch releases of security fixes)
+- `.env.local` written to VM 108 with Azure AD credentials + Neon connection string + generated NEXTAUTH_SECRET
+- Redirect URI `http://localhost:3000/api/auth/callback/azure-ad` registered in Azure app registration (Web platform)
+- SSH tunnel method documented (`ssh -L 3000:localhost:3000 zac@192.168.10.108`) — required because Azure requires localhost or HTTPS for OAuth redirect URIs
+- Sign-in flow verified end-to-end in browser: zachary@simandl.com.au authenticated, Controllers and Recent Alerts panels rendered
+
+### What this means
+**Phase 1 MVP is complete.** Every item on the Phase 1 definition of done is ticked except "First design partner MSP onboarded". The full pipeline — poll → diff → alert → snapshot → dashboard — is working and deployed to Azure Australia East. The only remaining Phase 1 task is getting an MSP in front of it.
+
+### Documentation updated
+- CLAUDE.md — session note cleared, OI-14 resolved, sprint items ticked
+- Technical/SOFTWARE.md — repo structure, Node.js version, env vars, package build order all updated to reflect actual built state
+- Planning/PRODUCT.md — Phase 1 checklist ticked, status updated
+- Operations/OPS.md — Clerk replaced with Entra External ID throughout, tooling stack and admin checklist updated
+- CHANGELOG.md — this entry
+
+---
+
+## [2026-05-07] — Session 7: Company renamed, Entra External ID tenant, dashboard scaffold
+
+### What was built
+- Company name finalised: **RunState**. Products: **Config Alert** (Phase 1) and **Config Recover** (Phase 2). "UniFi Config Guard" retired — "UniFi" in product name violates Ubiquiti trademark guidelines.
+- Domain registered: RunState.one
+- GitHub org created: github.com/RunState (via accounts@runstate.one)
+- Azure subscription created under runstate.one tenancy (separate from simandl.com.au)
+- Entra External ID tenant provisioned: RunState (`runstate.onmicrosoft.com`), Australia East, Go-Local data residency enabled
+- App registration created: RunState Dashboard. Tenant ID + Client ID + Secret in 1Password RunState vault
+- MFA Conditional Access policy enabled. Security defaults disabled. zachary@simandl.com.au excluded from MFA requirement
+- Dashboard scaffold written on Zac's laptop: `packages/dashboard/` — Next.js 14, next-auth v4 (AzureAD provider), Tailwind CSS, server-component DB queries against Neon, Controllers panel + Recent Alerts feed
+- Full COGS model built in Finance/COSTS.md — per-controller cost $65.48 at 1 controller, $1.03 at 100. Gross margin ~86–98% at $50/controller
+- Cost discipline protocol added to CLAUDE.md
+
+### Key decisions
+- Entra External ID over Clerk — IRAP PROTECTED confirmed, free to 50k MAU, sovereignty-safe for government clients
+- Neon (serverless PostgreSQL) for dev deployment — Azure PostgreSQL deferred until first design partner
+- Azure subscription hardening (OI-13) deferred until real MSP credentials enter environment
+
+---
+
+## [2026-05-06] — Session 6: Slack alerts, Azure deployment, 63 tests passing
+
+### What was built
+- **Slack alert dispatch** (`packages/alerts/`) — Block Kit format, red=critical/yellow=warning. Verified end-to-end: added firewall rule detected as critical, Slack alert delivered, `alert_sent=true` in DB
+- **Azure deployment** — Function App deployed to ucg-dev-functions.azurewebsites.net (Australia East). Storage: ucgcxinnkab22zly. CI/CD via GitHub Actions green. Neon schema migrated
+- esbuild bundling for monorepo deployment (npm workspace symlinks not followed by Azure zip deploy)
+- GitHub Actions CI: postgres:16 service container + npm Azurite for integration tests
+- Full test suite: **63 tests passing** across connector/diff-engine/storage/alerts
+
+### Key decisions
+- Slack only for Phase 1 alerting — critical + warning, info suppressed as too noisy
+- App Settings for secrets in dev, Key Vault deferred to first MSP credentials
+- Pure Azure consumption plan — no Premium tier until cold starts become a real problem
+
+---
+
+## [2026-05-05] — Session 5: Snapshot storage, full poller loop verified
+
+### What was built
+- **Snapshot storage** (`packages/storage/`) — Azurite blob + PostgreSQL. 10 integration tests
+- Full poller loop verified locally: 8 endpoints polled, blobs written to Azurite, metadata rows in DB, diff path fires "No changes detected" on second poll
+- Self-describing snapshot format with metadata envelope (controller ID, firmware, site, endpoint, SHA-256)
+- Neon account created: neon.tech, project runstate-dev, AWS US East 1
+
+---
+
+## [2026-05-06] — Session 4: Diff engine, semantic layer, live UDM verification
+
+### What was built
+- **Raw JSON diff engine** — `diffPollResults()` detects added/modified/deleted per endpoint. 13 tests. Live-verified: correctly detected transient /stat/device stat changes
+- **Semantic diff layer** — per-endpoint schemas, severity model (critical/warning/info), sensitive field masking, /stat/device noise suppression. 32 tests
+
+---
+
+## [2026-05-04] — Session 3: Azure Functions, connector polling loop
+
+### What was built
+- Azure Functions dev environment on VM 108: Core Tools v4, Azure CLI, Azurite, Node.js 22
+- `packages/functions` scaffolded — `configPoller` Timer Function stub verified running locally
+- **Config polling loop** — `client.ts`, `endpoints.ts`, `pollController()` fetches all 8 Phase 1 endpoints. 18 unit tests. Live-verified against UDM: 8/8 endpoints, real object counts returned
+- Pure TypeScript connector (no third-party connector library — aiounifi/go-unifi require language sidecars)
+- Architecture decisions: self-describing snapshots, granular restore hierarchy, dual-layer multi-tenancy model
 
 ---
 

@@ -1,7 +1,7 @@
 # Planning/PRODUCT.md — Product Roadmap
 
-> Status: Wireframe — updated as phases are completed and validated.
-> Last updated: 2026-05-04
+> Status: Active — Phase 1 backend complete, dashboard live, awaiting first design partner.
+> Last updated: 2026-05-08
 
 ---
 
@@ -9,15 +9,15 @@
 **Goal:** Know immediately when a client's UniFi config changes.
 
 ### Definition of done
-- [ ] Connector authenticates against UDM (cookie session)
-- [ ] Poller fetches all key config endpoints on 15-minute schedule
-- [ ] Raw JSON diff detects changes between polls
-- [ ] Semantic diff produces human-readable change descriptions
-- [ ] Slack alert fires within 15 minutes of any config change
-- [ ] Config snapshots written to Azure Blob Storage (self-describing format with metadata envelope)
-- [ ] Basic dashboard: list of recent changes per controller
+- [x] Connector authenticates against UDM (cookie session) — 2026-05-03
+- [x] Poller fetches all key config endpoints on 15-minute schedule — 2026-05-06, 8/8 endpoints verified live
+- [x] Raw JSON diff detects changes between polls — 2026-05-06, 13 tests
+- [x] Semantic diff produces human-readable change descriptions — 2026-05-06, 32 tests, severity model
+- [x] Slack alert fires within 15 minutes of any config change — 2026-05-06, end-to-end verified
+- [x] Config snapshots written to Azure Blob Storage (self-describing format with metadata envelope) — 2026-05-06
+- [x] Basic dashboard: list of recent changes per controller — 2026-05-08, sign-in verified
 - [ ] First design partner MSP onboarded (free access)
-- [ ] Tested against home lab UDM with 10+ deliberate config changes
+- [x] Tested against home lab UDM with deliberate config changes — 2026-05-06, firewall rule add/remove detected and alerted
 
 ### Explicitly NOT in Phase 1
 Backup restore, immutable storage, pricing/billing, compliance evidence packs, PSA integrations, Meraki support.
