@@ -104,11 +104,12 @@ async function callApi(
   } catch {
     // body may be empty on DELETE 200
   }
+  const errorMsg = res.ok ? undefined : (json?.meta?.msg ?? `HTTP ${res.status}`);
   return {
     ok: res.ok,
     status: res.status,
     data: json?.data,
-    error: res.ok ? undefined : (json?.meta?.msg ?? `HTTP ${res.status}`),
+    ...(errorMsg !== undefined ? { error: errorMsg } : {}),
   };
 }
 
