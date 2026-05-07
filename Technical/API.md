@@ -2,7 +2,7 @@
 
 > Read this before touching any UniFi API code or storage design.
 > Status: Wireframe with known-good details filled in.
-> Last updated: 2026-05-04
+> Last updated: 2026-05-09 (write API research added — Phase 2 Sprint 1 Step 1)
 
 ---
 
@@ -206,6 +206,142 @@ Default is 15 minutes. Configurable per controller via `poll_interval_minutes` o
 | 1440 minutes (daily) | Minimum viable — meets Essential Eight ML1 only |
 
 **Controller API load at 15-minute polling:** 8 HTTP requests per poll × 4 polls/hour = 32 requests/hour to the customer's controller. Well within UniFi's limits. The 200ms inter-request delay is maintained regardless of poll frequency.
+
+---
+
+## Write API — Confirmed Behaviour (Phase 2 Sprint 1 Research)
+
+> Live-tested against UDM 192.168.0.1. All findings based on empirical tests run 2026-05-09.
+> Test scripts: `scratch/write-api-test*.mjs` on VM 108.
+
+### Summary table
+
+| Endpoint | PUT (update) | POST (create) | DELETE |
+|---|---|---|---|
+| `/rest/firewallrule` | ✅ Confirmed | ✅ Confirmed — with constraints | ✅ Confirmed |
+| `/rest/firewallgroup` | Untested | Untested | Untested |
+| `/rest/networkconf` | Untested | Untested | Untested |
+| `/rest/wlanconf` | Untested | Untested | Untested |
+| `/rest/portconf` | Untested | Untested | Untested |
+| `/rest/routing` | Untested | Untested | Untested |
+| `/rest/setting` | Untested — risk: may use PATCH semantics | N/A (not a list endpoint) | N/A |
+| `/stat/device` | Read-only | Read-only | Read-only |
+
+---
+
+### /rest/firewallrule — detailed findings
+
+#### Field structure returned by GET
+
+All fields returned per rule. No `__v` or `attr_hidden_id` fields are present (they were hypothesised but do not appear on UDM).
+
+```
+_id                      string  MongoDB ObjectID — server-generated
+site_id                  string  MongoDB site ID — server-generated
+name                     string
+action                   string  "accept" | "drop" | "reject"
+ruleset                  string  "LAN_IN" | "LAN_LOCAL" | "WAN_IN" | "WAN_OUT" | etc.
+rule_index               number  Position in ordered rule list (2000–24999 for user rules)
+enabled                  boolean
+protocol                 string  "all" | "tcp" | "udp" | "tcp_udp" | "icmp"
+logging                  boolean
+setting_preference       string  "manual" | "auto"
+src_address              string  empty or CIDR
+dst_address              string  empty or CIDR
+src_port                 string  empty or port/range
+dst_port                 string  empty or port/range
+src_mac_address          string  empty or MAC
+src_networkconf_id       string  empty or reference to networkconf._id
+dst_networkconf_id       string  empty or reference to networkconf._id
+src_networkconf_type     string  "NETv4" | "ADDRv4"
+dst_networkconf_type     string  "NETv4" | "ADDRv4"
+src_firewallgroup_ids    string[] empty array or list of firewallgroup._id references
+dst_firewallgroup_ids    string[] empty array or list of firewallgroup._id references
+icmp_typename            string  empty or ICMP type name
+ipsec                    string  empty | "match-ipsec" | "match-none"
+state_new                boolean
+state_established        boolean
+state_invalid            boolean
+state_related            boolean
+protocol_match_excepted  boolean
+```
+
+#### PUT /rest/firewallrule/:id (update existing rule)
+
+```
+HTTP 200 — rc=ok  in all cases tested
+```
+
+- Full payload (including `_id` and `site_id`) is accepted — the server ignores the body `_id` and uses the URL `/:id` to identify the target
+- Stripped payload (without `_id` and `site_id`) is also accepted
+- **Recommendation for restore:** include the full snapshot payload as-is (no stripping needed). The URL `/:id` is the authoritative identifier.
+
+#### POST /rest/firewallrule (create/recreate a rule)
+
+```
+HTTP 200 — rc=ok  when valid
+HTTP 400 — rc=error  when validation fails
+```
+
+**What to strip before POSTing a snapshot payload:**
+- `_id` — must be absent; server assigns a new one
+- `site_id` — must be absent; server assigns from URL route context
+
+**Fields that can be included as-is from a snapshot:**
+- Everything else including `setting_preference`, `src_networkconf_type`, `src_networkconf_id`, `dst_networkconf_type`, `dst_networkconf_id`, `src_firewallgroup_ids`, `dst_firewallgroup_ids`, and all state/address/port fields
+
+**`rule_index` constraints:**
+- `rule_index` is **required** — omitting it causes `api.err.FirewallRuleFieldsRequired`
+- Valid range: **2000–24999** (inclusive). Values ≥ 25000 cause `api.err.FirewallRuleIndexOutOfRange`
+- **Implication for restore:** use the original `rule_index` from the snapshot — it will always be in valid range since it was assigned by UniFi when the rule was originally created. Do not generate a new `rule_index`.
+
+**Server-added fields in POST response:**
+- `_id` (newly assigned MongoDB ObjectID)
+- `site_id` (assigned from URL route)
+- All other fields come back exactly as submitted
+
+#### DELETE /rest/firewallrule/:id
+
+```
+HTTP 200 — rc=ok
+```
+
+Clean deletion. No side effects observed. Response body: `{"meta":{"rc":"ok"},"data":[]}`.
+
+Idempotency not tested — unknown if DELETE of an already-deleted (or non-existent) ID returns error or silently succeeds.
+
+---
+
+### Restore write strategy — firewallrule
+
+This is the confirmed write pattern for endpoint restore. Applied per-object when restoring a `/rest/firewallrule` snapshot:
+
+| Object state | Action | How |
+|---|---|---|
+| In snapshot AND current state, fields differ | **PUT** | `PUT /rest/firewallrule/:current_id` with full snapshot payload (include `_id` and `site_id` — both accepted, server uses URL `/:id`) |
+| In snapshot only (was deleted, needs recreation) | **POST** | Strip `_id` and `site_id` from snapshot payload, POST remainder. Keep original `rule_index`. |
+| In current state only (was added after snapshot, needs deletion) | **DELETE** | `DELETE /rest/firewallrule/:current_id` |
+| In both, no field differences | **Skip** | No write needed |
+
+**Object matching for diff:** match objects between snapshot and current state by `_id`. This is the stable identifier for PUT/DELETE. For objects that were deleted and need recreation (POST), the `_id` from the snapshot is discarded — the new `_id` assigned by the server after POST becomes the canonical identifier.
+
+---
+
+### Error codes (write API)
+
+| Code | Meaning |
+|---|---|
+| `api.err.FirewallRuleFieldsRequired` | Missing required field — `rule_index` is required for POST |
+| `api.err.FirewallRuleIndexOutOfRange` | `rule_index` outside valid range 2000–24999 |
+| `api.err.InvalidPayload` | General payload validation failure (often wraps a more specific error) |
+| `api.err.InvalidValue` | A field value is invalid — early test errors were this before we discovered rule_index range |
+| `api.err.IdInvalid` | PUT/DELETE with a malformed or non-existent ID |
+
+---
+
+### /rest/setting — known risk
+
+`/rest/setting` is a global settings endpoint, not a list of named objects. It may use PATCH semantics (partial update) rather than full PUT. This is untested for Phase 2 Sprint 1 — endpoint restore of `/rest/setting` should be deferred until write behaviour is confirmed.
 
 ---
 
