@@ -6,7 +6,7 @@
   "main": "dist/bundle.js",
   "scripts": {
     "build": "tsc",
-    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/bundle.js --external:@azure/functions --external:pg-native",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/bundle.js --external:@azure/functions --external:pg-native --banner:js=\"import { createRequire } from \\\"module\\\"; const require = createRequire(import.meta.url);\"",
     "start": "func start",
     "dev": "npm run build && func start"
   },
@@ -15,7 +15,8 @@
     "@unifi-config-guard/alerts": "*",
     "@unifi-config-guard/connector": "*",
     "@unifi-config-guard/diff-engine": "*",
-    "@unifi-config-guard/storage": "*"
+    "@unifi-config-guard/storage": "*",
+    "@unifi-config-guard/restore": "*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
