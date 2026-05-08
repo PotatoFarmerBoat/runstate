@@ -174,7 +174,13 @@ Read the relevant module before working in that area. Claude Code is responsible
   - Dashboard queries `controllers JOIN client_sites` filtered by `msp_tenant_id`; shows display_name, host, site, last_polled_at, status dot
   - Alerts scoped to tenant with readable controller display names
   - Verified in browser: "4 Hawthorn St" controller visible, alerts panel correctly empty
-- [ ] Wire `packages/restore` into a callable Function or API endpoint
+- [x] Wire `packages/restore` into callable HTTP Azure Functions — 2026-05-09
+  - `GET /api/restore/preview?snapshotId={id}` — resolves controller via snapshot_metadata, decrypts credentials, returns RestorePreview
+  - `POST /api/restore/apply` with `{snapshotId}` — re-generates preview server-side, calls applyEndpointRestore(), returns RestoreResult
+  - `crypto.ts`: AES-256-GCM decrypt shared with dashboard
+  - `restoreDb.ts`: joins snapshot_metadata + controllers + client_sites to build RestoreConfig from a snapshot ID
+  - esbuild banner fix: `createRequire` shim resolves local CJS compat issue (Azure runtime unaffected)
+  - Smoke-tested: all three functions register, 400/404 paths return correct JSON
 - [ ] Confirm routing/portconf restore against a controller with those objects configured (design partner qualification)
 
 ---
