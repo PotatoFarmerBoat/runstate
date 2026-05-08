@@ -27,3 +27,7 @@ coverage/
 
 # Azure Functions local settings (contains connection strings)
 local.settings.json
+
+# Next.js build output
+.next/
+next-env.d.ts
