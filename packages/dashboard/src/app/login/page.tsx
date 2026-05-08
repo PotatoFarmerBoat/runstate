@@ -1,17 +1,11 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 
-function LoginForm() {
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard";
-
+export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[#0A0F1A] flex flex-col items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        {/* Logo / wordmark */}
         <div className="text-center mb-8">
           <span className="text-2xl font-semibold text-white tracking-tight">RunState</span>
           <p className="text-sm text-[#8B9AAB] mt-1">Network configuration management</p>
@@ -19,7 +13,7 @@ function LoginForm() {
 
         <div className="bg-[#0D1525] border border-[#1E2D3D] rounded-lg p-6 space-y-4">
           <button
-            onClick={() => signIn("azure-ad", { callbackUrl })}
+            onClick={() => signIn("azure-ad", { callbackUrl: "/dashboard" })}
             className="w-full flex items-center justify-center gap-3 bg-[#006FFF] hover:bg-[#0060E0] text-white text-sm font-medium py-2.5 rounded transition-colors"
           >
             <MicrosoftIcon />
@@ -33,13 +27,7 @@ function LoginForm() {
           </div>
 
           <button
-            onClick={() =>
-              signIn("azure-ad", {
-                callbackUrl,
-                // Entra External ID user flow sign-up prompt
-                prompt: "create",
-              })
-            }
+            onClick={() => signIn("azure-ad", { callbackUrl: "/dashboard", prompt: "create" })}
             className="w-full border border-[#1E2D3D] hover:border-[#006FFF] text-[#8B9AAB] hover:text-white text-sm font-medium py-2.5 rounded transition-colors"
           >
             Create an account
@@ -62,13 +50,5 @@ function MicrosoftIcon() {
       <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
       <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
     </svg>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
   );
 }
