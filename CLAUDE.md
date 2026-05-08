@@ -121,7 +121,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 > **Update this section at the start of every session.**
 
-**Phase:** Phase 2 Sprint 1 — Config Recover restore engine  
+**Phase:** Phase 2 Sprint 2 — Design partner onboarding  
 **Active task:** Complete
 
 **Completed:**
@@ -152,9 +152,25 @@ Read the relevant module before working in that area. Claude Code is responsible
   - [x] GTM.md: design partner qualification section added for routing/portconf untested status
   - [x] Restore order: deletes → updates → creates. Pre-restore auto-snapshot taken before any write. Settings restored via key-based PUT. Untested endpoints flagged via untestedEndpoint=true in RestorePreview.
 
-**Next (Phase 2 Sprint 2 — queued):**
-- [ ] First design partner onboarding flow
-- [ ] Wire `packages/restore` into a callable Function or API endpoint (so dashboard can trigger a restore)
+**Completed this session (Phase 2 Sprint 2):**
+- [x] Self-service onboarding flow — 2026-05-08
+  - [x] `migrate-002.sql`: `users` table + `username`/`password_enc` columns on `controllers`
+  - [x] AES-256-GCM credential encryption (`crypto.ts`, `CREDENTIAL_ENCRYPTION_KEY` env var)
+  - [x] Entra `oid` persisted on NextAuth session via jwt/session callbacks
+  - [x] DB helpers: `getUserByEntraId`, `createTenantAndUser`, `createClientSiteAndController`
+  - [x] Middleware: unauthenticated → `/login`, onboarding gate moved to `dashboard/layout.tsx`
+  - [x] API routes: `/api/onboarding/status`, `/profile`, `/test-connection`, `/add-controller`
+  - [x] 3-step wizard: profile → connect controller → success. UniFi dark theme.
+  - [x] Login page redesigned: dark theme, Microsoft sign-in + Create account buttons
+  - [x] Connection test uses Node.js `https` module (self-signed cert support)
+  - [x] VM 108 RAM increased from 1.5GB → 4GB
+  - [x] End-to-end verified: sign-in → `/onboarding` → profile saved → UDM connected → dashboard
+  - [x] OI-25 logged: invite-code gate on onboarding (backlog, pre-public-launch)
+  - [x] UniFi UX design principle saved to memory
+
+**Next sprint (Phase 2 Sprint 3 — queued):**
+- [ ] Dashboard: show registered controllers from `controllers` table (not just `snapshot_metadata`), scoped to logged-in MSP tenant
+- [ ] Wire `packages/restore` into a callable Function or API endpoint
 - [ ] Confirm routing/portconf restore against a controller with those objects configured (design partner qualification)
 
 ---
@@ -229,6 +245,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-21 | Cost audit — all existing components | ✅ Resolved | Claude Code | Resolved 2026-05-07 — Full component audit in `Finance/COSTS.md`. Per-component cost drivers documented for Functions, Blob Storage, PostgreSQL, Service Bus, Entra. Derived from actual poller code (2,880 invocations/controller/month, 23,040 blob ops, 8 DB inserts per poll). |
 | OI-22 | COGS model | ✅ Resolved | Claude Code | Resolved 2026-05-07 — COGS model in `Finance/COSTS.md`. Per-controller cost: $65.48 at 1 controller, $6.89 at 10, $1.68 at 50, $1.03 at 100. PostgreSQL ($65/mo fixed) dominates at low volume; blob ($0.38/controller/mo) is the variable driver. Functions free through ~108 controllers. Gross margin ~86–98% at $50/controller (illustrative — OI-06 required for final pricing). |
 | OI-23 | Licensing / entitlement service — grant dashboard access to paying users | 🟡 Medium | Claude Code | Backlog. When a user pays, their account must be granted access to the dashboard. Needs: a licence record in PostgreSQL (msp_tenant_id, plan, controller_limit, valid_from, valid_until), a check on every authenticated request (middleware), and an admin path to provision/revoke licences. Integrate with billing (Stripe or equivalent) when billing is added. Build after first design partner onboarding flow. |
+| OI-25 | Invite-code gate on onboarding — restrict signups to invited MSPs only | 🟡 Medium | Claude Code | Backlog. Before public launch, add an invite code field to Step 1 of the onboarding wizard. Codes stored in a DB table (invite_codes: code, created_by, used_by, used_at). Onboarding profile API rejects requests with invalid/already-used codes. Lets Zac control who can register during design partner phase. Build before any public-facing marketing. |
 | OI-24 | GTM channel model evaluation — direct vs distributor vs reseller | 🟠 High | Zac | Backlog. Before scaling sales, evaluate go-to-market channel options: (1) Direct to MSP — highest margin, full control, slower reach; (2) Distributor model (e.g. Leader Systems) — leverages existing MSP relationships, faster reach, margin compression, dependency risk; (3) Reseller/referral program — MSPs white-label or refer, incentive design complexity. Key questions: does Leader (or equivalent) carry SaaS? What margin do they expect? Does channel conflict with direct outreach to design partners? OI-12 (Ben Klason / Leader conversation) is the natural place to pressure-test this. Document decision in GTM.md before first commercial conversation. |
 
 ---
