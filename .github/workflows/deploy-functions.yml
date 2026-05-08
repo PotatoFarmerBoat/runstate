@@ -48,10 +48,13 @@ jobs:
           npm run build --workspace=packages/diff-engine
           npm run build --workspace=packages/storage
           npm run build --workspace=packages/alerts
+          npm run build --workspace=packages/restore
           npm run build --workspace=packages/functions
 
       - name: Migrate test database
-        run: psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate.sql
+        run: |
+          psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate.sql
+          psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-002.sql
 
       - name: Run tests
         run: npm test --workspaces --if-present
@@ -78,6 +81,7 @@ jobs:
           npm run build --workspace=packages/diff-engine
           npm run build --workspace=packages/storage
           npm run build --workspace=packages/alerts
+          npm run build --workspace=packages/restore
           npm run build --workspace=packages/functions
 
       - name: Bundle function
@@ -96,12 +100,9 @@ jobs:
             --parameters \
               location=australiaeast \
               functionAppName=ucg-dev-functions \
-              unifiSite=default \
               pgConnectionString="${{ secrets.PG_CONNECTION_STRING }}" \
               slackWebhookUrl="${{ secrets.SLACK_WEBHOOK_URL }}" \
-              unifiHost="${{ secrets.UNIFI_HOST }}" \
-              unifiUsername="${{ secrets.UNIFI_USERNAME }}" \
-              unifiPassword="${{ secrets.UNIFI_PASSWORD }}"
+              credentialEncryptionKey="${{ secrets.CREDENTIAL_ENCRYPTION_KEY }}"
 
       - name: Deploy function code
         uses: Azure/functions-action@v1

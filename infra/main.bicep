@@ -12,18 +12,9 @@ param pgConnectionString string
 @secure()
 param slackWebhookUrl string
 
-@description('UniFi controller host')
-param unifiHost string
-
-@description('UniFi controller username')
-param unifiUsername string
-
-@description('UniFi controller password')
+@description('AES-256-GCM key for encrypting controller credentials (64 hex chars)')
 @secure()
-param unifiPassword string
-
-@description('UniFi site ID')
-param unifiSite string = 'default'
+param credentialEncryptionKey string
 
 // Globally unique, deterministic storage account name derived from resource group
 var storageAccountName = 'ucg${uniqueString(resourceGroup().id)}'
@@ -73,10 +64,7 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
         { name: 'AZURE_STORAGE_CONNECTION_STRING',             value: storageConnectionString }
         { name: 'PG_CONNECTION_STRING',                        value: pgConnectionString }
         { name: 'SLACK_WEBHOOK_URL',                           value: slackWebhookUrl }
-        { name: 'UNIFI_HOST',                                  value: unifiHost }
-        { name: 'UNIFI_USERNAME',                              value: unifiUsername }
-        { name: 'UNIFI_PASSWORD',                              value: unifiPassword }
-        { name: 'UNIFI_SITE',                                  value: unifiSite }
+        { name: 'CREDENTIAL_ENCRYPTION_KEY',                   value: credentialEncryptionKey }
         { name: 'NODE_TLS_REJECT_UNAUTHORIZED',                value: '0' }
       ]
     }
