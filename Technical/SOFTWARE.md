@@ -181,7 +181,7 @@ Build in this sequence. Each package must have working tests before moving to th
 5. **functions** — Azure Functions host (configPoller) ✅ Complete — deployed to Azure AUS East
 6. **dashboard** — Next.js frontend with Entra External ID auth ✅ Complete — sign-in verified
 
-**All Phase 1 packages are built. 63 tests passing. Next: first design partner onboarding flow.**
+**All Phase 1 packages built. Onboarding flow complete (Phase 2 Sprint 2). Phase 2 Sprint 3 in progress — restore engine wiring + design partner qualification.**
 
 ---
 
