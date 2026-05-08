@@ -138,6 +138,7 @@ export interface AlertRow {
   change_type: string;
   object_name: string | null;
   alert_sent: boolean;
+  snapshot_before_id: string | null;
 }
 
 export async function getAlertsForTenant(
@@ -148,7 +149,7 @@ export async function getAlertsForTenant(
     `SELECT ce.id, c.display_name AS controller_display_name,
             ce.endpoint, ce.detected_at, ce.severity,
             ce.semantic_description, ce.change_type,
-            ce.object_name, ce.alert_sent
+            ce.object_name, ce.alert_sent, ce.snapshot_before_id
      FROM change_events ce
      JOIN controllers c ON c.id = ce.controller_id
      WHERE ce.msp_tenant_id = $1
@@ -157,4 +158,32 @@ export async function getAlertsForTenant(
     [mspTenantId]
   );
   return result.rows;
+}
+
+export interface SnapshotControllerRow {
+  host: string;
+  username: string | null;
+  password_enc: string | null;
+  blob_container: string;
+  controller_id: string;
+  client_site_id: string;
+  msp_tenant_id: string;
+}
+
+export async function getSnapshotController(
+  snapshotId: string,
+  mspTenantId: string
+): Promise<SnapshotControllerRow | null> {
+  const db = getPool();
+  const result = await db.query<SnapshotControllerRow>(
+    `SELECT c.host, c.username, c.password_enc,
+            cs.blob_container,
+            c.id AS controller_id, c.client_site_id, c.msp_tenant_id
+     FROM snapshot_metadata sm
+     JOIN controllers c ON c.id = sm.controller_id
+     JOIN client_sites cs ON cs.id = sm.client_site_id
+     WHERE sm.id = $1 AND sm.msp_tenant_id = $2`,
+    [snapshotId, mspTenantId]
+  );
+  return result.rows[0] ?? null;
 }
