@@ -181,7 +181,13 @@ Read the relevant module before working in that area. Claude Code is responsible
   - `restoreDb.ts`: joins snapshot_metadata + controllers + client_sites to build RestoreConfig from a snapshot ID
   - esbuild banner fix: `createRequire` shim resolves local CJS compat issue (Azure runtime unaffected)
   - Smoke-tested: all three functions register, 400/404 paths return correct JSON
-- [ ] Confirm routing/portconf restore against a controller with those objects configured (design partner qualification)
+- [x] Restore write path verified end-to-end — 2026-05-09
+  - `backup` user elevated to `network.management: admin` on lab UDM
+  - Test rule "RESTORE TEST - DELETE ME" POSTed to `/rest/firewallrule`
+  - Preview correctly identified rule in `toDelete` (`noChanges: false`)
+  - Apply returned `status: success`, `errors: []`, auto-snapshot captured
+  - Rule confirmed deleted on UDM; 16 legitimate rules intact
+  - `/rest/portconf` and `/rest/routing`: preview works (auth + fetch + diff confirmed), write path untestable — lab UDM has 0 port profiles and 0 static routes. Design partner qualification still needed for write path on these two endpoints.
 
 ---
 

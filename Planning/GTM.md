@@ -153,7 +153,7 @@ vs BackupMeraki (Meraki conversations): "Backup + diff + change alerts + complia
 
 > This section exists so Zac is never blindsided in a design partner conversation about Config Recover restore scope.
 > Read before any outreach mentioning restore/rollback.
-> Last updated: 2026-05-09
+> Last updated: 2026-05-09 — restore flow (preview → apply) verified end-to-end on live UDM (2026-05-09)
 
 ### What Is Confirmed Working (Empirically Tested)
 
@@ -161,7 +161,7 @@ The following UniFi endpoints have been empirically tested against a live UDM co
 
 | Endpoint | What It Covers | Restore Status |
 |---|---|---|
-| `/rest/firewallrule` | Firewall rules (LAN In, LAN Local, WAN In, etc.) | **Confirmed** — PUT/POST/DELETE all verified |
+| `/rest/firewallrule` | Firewall rules (LAN In, LAN Local, WAN In, etc.) | **Confirmed** — PUT/POST/DELETE verified. Full restore flow (preview → apply) end-to-end verified 2026-05-09: test rule added, preview identified it in `toDelete`, apply deleted it, auto-snapshot captured, UDM confirmed clean. |
 | `/rest/firewallgroup` | Address groups and port groups used in rules | **Confirmed** — PUT/POST/DELETE all verified |
 | `/rest/networkconf` | VLANs, subnets, DHCP ranges, network segments | **Confirmed** — PUT/POST/DELETE all verified |
 | `/rest/wlanconf` | SSIDs, wireless security, VLAN assignment | **Confirmed** — PUT/POST/DELETE all verified |
@@ -172,10 +172,10 @@ The following UniFi endpoints have been empirically tested against a live UDM co
 
 | Endpoint | What It Covers | Restore Status |
 |---|---|---|
-| `/rest/routing` | Static routes | **Unconfirmed** — restore code written, API verified read-only in lab but write not tested against a controller with actual static routes |
-| `/rest/portconf` | Switch port profiles | **Unconfirmed** — restore code written, API read test passed but write not tested against a controller with custom port profiles |
+| `/rest/routing` | Static routes | **Unconfirmed write** — preview flow confirmed working (auth + fetch + diff); `noChanges: true` on lab UDM because it has no static routes. Write path not testable without a controller with configured routes. |
+| `/rest/portconf` | Switch port profiles | **Unconfirmed write** — preview flow confirmed working (auth + fetch + diff); `noChanges: true` on lab UDM because it has no custom port profiles. Write path not testable without a controller with configured port profiles. |
 
-**Why these are unconfirmed:** The lab UDM has no custom static routes or port profiles configured. The code path is identical to other endpoints — the gap is test coverage on a representative controller, not a known technical blocker.
+**Why these are unconfirmed:** The lab UDM has no custom static routes or port profiles. The read path (preview) is fully confirmed — the engine authenticates, fetches, and diffs these endpoints correctly. The write path code is identical to other confirmed endpoints. The gap is live test coverage on a representative controller, not a known technical blocker.
 
 ### How to Handle This in Design Partner Conversations
 
