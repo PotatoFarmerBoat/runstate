@@ -8,7 +8,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
-> Last updated: 2026-05-07 | Update this file at the end of every session.
+> Last updated: 2026-05-09 | Update this file at the end of every session.
 
 ---
 
@@ -168,8 +168,12 @@ Read the relevant module before working in that area. Claude Code is responsible
   - [x] OI-25 logged: invite-code gate on onboarding (backlog, pre-public-launch)
   - [x] UniFi UX design principle saved to memory
 
-**Next sprint (Phase 2 Sprint 3 — queued):**
-- [ ] Dashboard: show registered controllers from `controllers` table (not just `snapshot_metadata`), scoped to logged-in MSP tenant
+**Phase 2 Sprint 3 — In Progress:**
+- [x] Dashboard: show registered controllers from `controllers` table, scoped to logged-in MSP tenant — 2026-05-09
+  - `getControllersForTenant()` and `getAlertsForTenant()` added to `db.ts`
+  - Dashboard queries `controllers JOIN client_sites` filtered by `msp_tenant_id`; shows display_name, host, site, last_polled_at, status dot
+  - Alerts scoped to tenant with readable controller display names
+  - Verified in browser: "4 Hawthorn St" controller visible, alerts panel correctly empty
 - [ ] Wire `packages/restore` into a callable Function or API endpoint
 - [ ] Confirm routing/portconf restore against a controller with those objects configured (design partner qualification)
 
