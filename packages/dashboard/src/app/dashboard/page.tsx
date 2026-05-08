@@ -1,47 +1,12 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { getPool } from "@/lib/db";
+import {
+  getUserByEntraId,
+  getControllersForTenant,
+  getAlertsForTenant,
+} from "@/lib/db";
 import SignOutButton from "@/components/SignOutButton";
-
-async function getControllers() {
-  const db = getPool();
-  const result = await db.query<{
-    controller_id: string;
-    client_site_id: string;
-    endpoint_count: string;
-    last_polled: Date;
-  }>(`
-    SELECT controller_id, client_site_id,
-           COUNT(DISTINCT endpoint)::text AS endpoint_count,
-           MAX(captured_at) AS last_polled
-    FROM snapshot_metadata
-    GROUP BY controller_id, client_site_id
-    ORDER BY last_polled DESC
-  `);
-  return result.rows;
-}
-
-async function getRecentAlerts() {
-  const db = getPool();
-  const result = await db.query<{
-    id: string;
-    controller_id: string;
-    endpoint: string;
-    detected_at: Date;
-    severity: string;
-    semantic_description: string;
-    change_type: string;
-    object_name: string | null;
-    alert_sent: boolean;
-  }>(`
-    SELECT id, controller_id, endpoint, detected_at, severity,
-           semantic_description, change_type, object_name, alert_sent
-    FROM change_events
-    ORDER BY detected_at DESC
-    LIMIT 50
-  `);
-  return result.rows;
-}
+import { redirect } from "next/navigation";
 
 const SEVERITY_STYLES: Record<string, string> = {
   critical: "bg-red-100 text-red-800",
@@ -51,9 +16,16 @@ const SEVERITY_STYLES: Record<string, string> = {
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
+
+  const entraOid = session?.user?.entraObjectId;
+  if (!entraOid) redirect("/login");
+
+  const user = await getUserByEntraId(entraOid);
+  if (!user) redirect("/onboarding");
+
   const [controllers, alerts] = await Promise.all([
-    getControllers(),
-    getRecentAlerts(),
+    getControllersForTenant(user.msp_tenant_id),
+    getAlertsForTenant(user.msp_tenant_id),
   ]);
 
   return (
@@ -71,27 +43,43 @@ export default async function DashboardPage() {
           <h2 className="text-base font-semibold text-gray-900 mb-3">Controllers</h2>
           {controllers.length === 0 ? (
             <div className="bg-white rounded-lg border border-gray-200 px-6 py-10 text-center text-sm text-gray-400">
-              No controllers polled yet.
+              No controllers registered yet.
             </div>
           ) : (
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
-                    <th className="px-6 py-3">Controller</th>
+                    <th className="px-6 py-3">Name</th>
+                    <th className="px-6 py-3">Host</th>
                     <th className="px-6 py-3">Site</th>
-                    <th className="px-6 py-3">Endpoints</th>
                     <th className="px-6 py-3">Last Polled</th>
+                    <th className="px-6 py-3">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {controllers.map((c) => (
-                    <tr key={c.controller_id}>
-                      <td className="px-6 py-4 font-mono text-xs text-gray-700">{c.controller_id}</td>
-                      <td className="px-6 py-4 text-gray-600">{c.client_site_id}</td>
-                      <td className="px-6 py-4 text-gray-600">{c.endpoint_count}</td>
+                    <tr key={c.id}>
+                      <td className="px-6 py-4 font-medium text-gray-900">{c.display_name}</td>
+                      <td className="px-6 py-4 font-mono text-xs text-gray-500">{c.host}</td>
+                      <td className="px-6 py-4 text-gray-600">{c.site_name}</td>
                       <td className="px-6 py-4 text-gray-500">
-                        {new Date(c.last_polled).toLocaleString("en-AU")}
+                        {c.last_polled_at
+                          ? new Date(c.last_polled_at).toLocaleString("en-AU")
+                          : <span className="text-gray-300">Never</span>}
+                      </td>
+                      <td className="px-6 py-4">
+                        {c.last_polled_at ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-green-700">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                            Connected
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-gray-400">
+                            <span className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+                            Pending
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -125,7 +113,7 @@ export default async function DashboardPage() {
                       <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
                         {new Date(a.detected_at).toLocaleString("en-AU")}
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-gray-700">{a.controller_id}</td>
+                      <td className="px-6 py-4 text-gray-700">{a.controller_display_name}</td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${SEVERITY_STYLES[a.severity] ?? "bg-gray-100 text-gray-700"}`}>
                           {a.severity}
@@ -139,9 +127,9 @@ export default async function DashboardPage() {
                       </td>
                       <td className="px-6 py-4">
                         {a.alert_sent ? (
-                          <span className="text-green-600">✓</span>
+                          <span className="text-green-600">&#10003;</span>
                         ) : (
-                          <span className="text-gray-300">—</span>
+                          <span className="text-gray-300">&mdash;</span>
                         )}
                       </td>
                     </tr>

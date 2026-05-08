@@ -102,3 +102,59 @@ export async function createClientSiteAndController(params: {
     client.release();
   }
 }
+
+export interface ControllerRow {
+  id: string;
+  display_name: string;
+  host: string;
+  site_name: string;
+  last_polled_at: Date | null;
+  created_at: Date;
+}
+
+export async function getControllersForTenant(
+  mspTenantId: string
+): Promise<ControllerRow[]> {
+  const db = getPool();
+  const result = await db.query<ControllerRow>(
+    `SELECT c.id, c.display_name, c.host, cs.name AS site_name,
+            c.last_polled_at, c.created_at
+     FROM controllers c
+     JOIN client_sites cs ON cs.id = c.client_site_id
+     WHERE c.msp_tenant_id = $1
+     ORDER BY c.created_at ASC`,
+    [mspTenantId]
+  );
+  return result.rows;
+}
+
+export interface AlertRow {
+  id: string;
+  controller_display_name: string;
+  endpoint: string;
+  detected_at: Date;
+  severity: string;
+  semantic_description: string;
+  change_type: string;
+  object_name: string | null;
+  alert_sent: boolean;
+}
+
+export async function getAlertsForTenant(
+  mspTenantId: string
+): Promise<AlertRow[]> {
+  const db = getPool();
+  const result = await db.query<AlertRow>(
+    `SELECT ce.id, c.display_name AS controller_display_name,
+            ce.endpoint, ce.detected_at, ce.severity,
+            ce.semantic_description, ce.change_type,
+            ce.object_name, ce.alert_sent
+     FROM change_events ce
+     JOIN controllers c ON c.id = ce.controller_id
+     WHERE ce.msp_tenant_id = $1
+     ORDER BY ce.detected_at DESC
+     LIMIT 50`,
+    [mspTenantId]
+  );
+  return result.rows;
+}
