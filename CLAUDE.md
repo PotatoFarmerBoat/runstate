@@ -188,6 +188,18 @@ Read the relevant module before working in that area. Claude Code is responsible
   - Apply returned `status: success`, `errors: []`, auto-snapshot captured
   - Rule confirmed deleted on UDM; 16 legitimate rules intact
   - `/rest/portconf` and `/rest/routing`: preview works (auth + fetch + diff confirmed), write path untestable — lab UDM has 0 port profiles and 0 static routes. Design partner qualification still needed for write path on these two endpoints.
+- [x] Multi-tenant poller + Azure deployment hardening -- 2026-05-09
+  - `packages/functions/src/pollerDb.ts`: `getActiveControllers()` queries `controllers JOIN client_sites`, decrypts `password_enc` via AES-256-GCM; `updateLastPolledAt()` stamps `last_polled_at` on success
+  - `packages/functions/src/functions/poller.ts`: removed all hardcoded UNIFI_* env var reads; DB-driven loop polls all controllers via Promise.allSettled -- per-controller errors don't block others
+  - `infra/main.bicep`: removed unifiHost/Username/Password/Site params/app settings; added credentialEncryptionKey @secure param wired to CREDENTIAL_ENCRYPTION_KEY app setting
+  - `.github/workflows/deploy-functions.yml`: removed UNIFI_* from Bicep deploy step; added CREDENTIAL_ENCRYPTION_KEY from GitHub Secret; added packages/restore to build order; added migrate-002.sql to CI migration step
+  - CREDENTIAL_ENCRYPTION_KEY set as GitHub Secret
+  - 90 tests passing; all 3 functions verified registered (configPoller, restorePreview, restoreApply); CI triggered
+
+**Phase 2 Sprint 4 -- Queued:**
+- [ ] Restore UI in dashboard: browse snapshots per controller, show preview diff, confirm apply, show result
+- [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending)
+- [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
 
 ---
 
