@@ -100,9 +100,15 @@ jobs:
             --parameters \
               location=australiaeast \
               functionAppName=ucg-dev-functions \
+              staticWebAppName=ucg-dev-dashboard \
               pgConnectionString="${{ secrets.PG_CONNECTION_STRING }}" \
               slackWebhookUrl="${{ secrets.SLACK_WEBHOOK_URL }}" \
-              credentialEncryptionKey="${{ secrets.CREDENTIAL_ENCRYPTION_KEY }}"
+              credentialEncryptionKey="${{ secrets.CREDENTIAL_ENCRYPTION_KEY }}" \
+              nextauthSecret="${{ secrets.NEXTAUTH_SECRET }}" \
+              azureAdTenantId="${{ secrets.AZURE_AD_TENANT_ID }}" \
+              azureAdClientId="${{ secrets.AZURE_AD_CLIENT_ID }}" \
+              azureAdClientSecret="${{ secrets.AZURE_AD_CLIENT_SECRET }}" \
+              databaseUrl="${{ secrets.DATABASE_URL }}"
 
       - name: Deploy function code
         uses: Azure/functions-action@v1

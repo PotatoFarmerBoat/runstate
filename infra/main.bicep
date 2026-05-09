@@ -4,7 +4,10 @@ param location string = 'australiaeast'
 @description('Function App name')
 param functionAppName string = 'ucg-dev-functions'
 
-@description('PostgreSQL connection string')
+@description('Static Web App name')
+param staticWebAppName string = 'ucg-dev-dashboard'
+
+@description('PostgreSQL connection string (Functions)')
 @secure()
 param pgConnectionString string
 
@@ -15,6 +18,24 @@ param slackWebhookUrl string
 @description('AES-256-GCM key for encrypting controller credentials (64 hex chars)')
 @secure()
 param credentialEncryptionKey string
+
+@description('NextAuth secret (random 32-byte hex string)')
+@secure()
+param nextauthSecret string
+
+@description('Entra External ID tenant ID')
+param azureAdTenantId string
+
+@description('Entra External ID client ID')
+param azureAdClientId string
+
+@description('Entra External ID client secret')
+@secure()
+param azureAdClientSecret string
+
+@description('Neon PostgreSQL connection string (design partner phase)')
+@secure()
+param databaseUrl string
 
 // Globally unique, deterministic storage account name derived from resource group
 var storageAccountName = 'ucg${uniqueString(resourceGroup().id)}'
@@ -71,5 +92,33 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   }
 }
 
+resource staticWebApp 'Microsoft.Web/staticSites@2023-01-01' = {
+  name: staticWebAppName
+  location: location
+  sku: {
+    name: 'Free'
+    tier: 'Free'
+  }
+  properties: {}
+}
+
+resource staticWebAppSettings 'Microsoft.Web/staticSites/config@2023-01-01' = {
+  parent: staticWebApp
+  name: 'appsettings'
+  properties: {
+    NEXTAUTH_URL: 'https://${staticWebApp.properties.defaultHostname}'
+    NEXTAUTH_SECRET: nextauthSecret
+    AZURE_AD_TENANT_ID: azureAdTenantId
+    AZURE_AD_CLIENT_ID: azureAdClientId
+    AZURE_AD_CLIENT_SECRET: azureAdClientSecret
+    DATABASE_URL: databaseUrl
+    CREDENTIAL_ENCRYPTION_KEY: credentialEncryptionKey
+    AZURE_STORAGE_CONNECTION_STRING: storageConnectionString
+    NODE_TLS_REJECT_UNAUTHORIZED: '0'
+  }
+}
+
 output functionAppName string = functionApp.name
 output storageAccountName string = storageAccount.name
+output staticWebAppHostname string = staticWebApp.properties.defaultHostname
+output staticWebAppName string = staticWebApp.name

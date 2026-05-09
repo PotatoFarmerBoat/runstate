@@ -222,6 +222,7 @@ Every session that introduces a new billable resource records it here.
 | 2026-05-06 | Azure Blob Storage Standard LRS | ucgcxinnkab22zly | ~$0.03/mo dev | Cheapest durable object storage in AUS East. LRS sufficient for dev; consider GRS for production compliance. |
 | 2026-05-06 | Neon serverless PostgreSQL | runstate-dev project | $0 | Free tier sufficient for dev. Not data-residency compliant — must migrate to Azure PostgreSQL Flexible Server (~$65 AUD/mo B2s) before design partner onboarding. |
 | 2026-05-07 | Entra External ID | runstate.one tenant | $0 to 50k MAU | IRAP PROTECTED confirmed. Free tier covers all foreseeable MSP headcount. $0.005 AUD/MAU beyond 50k. |
+| 2026-05-09 | Azure Static Web Apps | ucg-dev-dashboard | $0 (Free tier) | Next.js SSR dashboard hosting. Free tier: 100GB bandwidth/mo, custom domains, global CDN. No SLA — acceptable for design partner phase. Standard tier (~$13 AUD/mo) available if staging environments needed. |
 
 ---
 

@@ -207,8 +207,15 @@ Read the relevant module before working in that area. Claude Code is responsible
   - dashboard/api/restore/preview (GET) + apply (POST): tenant-scoped, re-generates preview server-side, never trusts client data
   - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
   - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
-**Phase 2 Sprint 5 — Next:**
-- [ ] Deploy dashboard to Azure Static Web Apps (Free tier, $0) — required before any external user (Jason, design partners) can access the product. Neon PostgreSQL stays as-is for design partner phase — no migration to Azure PostgreSQL needed until a compliance-sensitive customer requires it. `Spec: Technical/SOFTWARE.md §Azure Deployment Pipeline`
+**Phase 2 Sprint 5 — In Progress:**
+- [ ] Deploy dashboard to Azure Static Web Apps (Free tier, $0) — required before any external user (Jason, design partners) can access the product. Neon PostgreSQL stays as-is for design partner phase — no migration to Azure PostgreSQL needed until a compliance-sensitive customer requires it. `Spec: Technical/SOFTWARE.md §Dashboard Deployment`
+  - [x] Provision SWA resource `ucg-dev-dashboard` in `infra/main.bicep` — SWA resource + app settings config child resource added; 4 outputs including `staticWebAppHostname`
+  - [x] Create `.github/workflows/deploy-dashboard.yml` — `workflow_run` trigger (fires after Test and Deploy succeeds on main); builds workspace deps + dashboard; gets SWA token dynamically via `az staticwebapp secrets list` (no manual token secret needed); deploys with `skip_app_build: true`
+  - [x] Wire all 9 dashboard env vars via Bicep app settings — `NEXTAUTH_URL` derived from SWA hostname; `AZURE_STORAGE_CONNECTION_STRING` from shared storage account; all other secrets as Bicep params
+  - [ ] **MANUAL — Zac:** Add 5 GitHub Secrets before pushing: `NEXTAUTH_SECRET` (value: `b6c785fbd1e73b0c955f03fc492a0d65c52c4b02a1efa671c415477943c0d749`), `AZURE_AD_TENANT_ID`, `AZURE_AD_CLIENT_ID`, `AZURE_AD_CLIENT_SECRET`, `DATABASE_URL` (same value as `PG_CONNECTION_STRING` for design partner phase). Values from 1Password RunState vault.
+  - [ ] **MANUAL — Zac:** After first push, get SWA URL from Azure portal → register `https://<swa-url>/api/auth/callback/azure-ad` as Web redirect URI in Entra External ID app registration (RunState Dashboard)
+  - [ ] Smoke test: app loads, sign-in works, dashboard renders, restore modal opens, onboarding reachable
+  - [x] Update COSTS.md with SWA resource entry ($0/month, Free tier)
 
 - [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending) `Spec: Technical/BACKUP.md §Restore Granularity`
 - [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
