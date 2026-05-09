@@ -43,6 +43,7 @@ The Australian UniFi MSP count drives the entire Phase 1 revenue model. "Several
 
 | Tier | Controllers | AUD/month | Annual (2mo free) | Gross margin |
 |---|---|---|---|---|
+| **Home (Free)** | **1** | **$0** | **—** | **~98% (marginal COGS ~$0.38/mo — blob only)** |
 | Starter | 1–5 | $49 | $490 | ~80% |
 | Growth | 6–20 | $149 | $1,490 | ~83% |
 | Pro | 21–50 | $349 | $3,490 | ~85% |
@@ -51,13 +52,123 @@ The Australian UniFi MSP count drives the entire Phase 1 revenue model. "Several
 
 Overage: $0.50/controller/month above tier ceiling.
 
+**Home tier restrictions:** personal/home use only (not for client or commercial infrastructure), invite-only access, 1 controller, 60-min polling, 7-day retention, Slack alerts only (critical severity), no compliance evidence packs. See PLG section below.
+
 Pricing to validate with design partners:
 - [ ] Is $49 Starter right for 1–5 controller MSPs?
 - [ ] Per-controller vs per-site preference?
 - [ ] Annual prepay attractiveness at 2-month discount?
 - [ ] Is Growth → Pro jump too steep?
 
+---
+
+## Product-Led Growth Strategy — Home Lab Tier
+
+> **Core philosophy:** Build a tool end users genuinely love. Start at the bottom end of the market and move upward. The home lab user today is the MSP buyer or internal champion tomorrow. This is how Grafana, Atlassian, and Figma grew — not by selling down from enterprise, but by earning trust from the ground up.
+
+### Why Home Labs Are the Right Entry Point
+
+The UniFi community skews heavily toward technically sophisticated home users who are also IT professionals — sysadmins, MSP engineers, network architects. These are the exact people who evaluate tooling at work. A home lab user who installs RunState, gets their first change alert at 11pm when they didn't touch anything, and successfully restores a config with two clicks — that person becomes a credible internal advocate the moment they walk into their MSP on Monday morning.
+
+The home lab tier is not charity. It is the cheapest distribution channel available:
+- **No sales motion required** — the product sells itself on first use
+- **No marketing spend** — the UniFi community does the word of mouth
+- **No support overhead** — home users are self-sufficient by nature
+- **Cost per free user is ~$0.38/month in blob storage** — essentially rounding error
+
+### Free Home Lab Tier — Specification
+
+| Parameter | Home (Free) | Starter (Paid) |
+|---|---|---|
+| Controllers | 1 | 1–5 |
+| Access | Invite-only (waitlist) | Open |
+| Use | Personal/home only (EULA) | Commercial |
+| Polling frequency | Every 60 minutes | Every 15 minutes |
+| Retention | 7 days | 90 days |
+| Alert channels | Slack only | Slack + email |
+| Alert severity | Critical only | Critical + warning |
+| Restore | Yes — endpoint restore | Yes — endpoint + object |
+| Compliance evidence packs | No | Yes |
+| Dashboard | Full (change history, diffs) | Full |
+
+**Keep restore in the free tier.** It is the most memorable experience in the product. A home user who restores a misconfigured SSID in 30 seconds will talk about it. Do not cripple the feature that creates the "holy shit" moment.
+
+**The natural upgrade triggers:**
+- "You have 2 days of retention remaining. Upgrade to Starter to keep 90 days of history."
+- "Add a second controller to monitor your friend's / client's network. Upgrade to Starter."
+- "Connect email alerts — upgrade to Starter."
+- "Your polling frequency is 60 minutes. Upgrade for 15-minute detection." (This one is concrete: "A firewall rule was added to your network. We detected it 53 minutes later. On Starter, you'd know in under 15 minutes.")
+
+### Invite Mechanic — Gmail Stealth Launch Style
+
+- **No public signup.** Waitlist form only. Email collected, invite codes dripped out manually.
+- **Each invite generates one spare invite.** The invited user can invite one person. Creates controlled word-of-mouth without a public flood.
+- **Waitlist positioning:** "RunState Home — free for personal UniFi setups. Limited access while we keep the service fast." No engineering justification needed — scarcity is honest and creates demand.
+- **Launch sequence:**
+  1. Post to r/homelab, r/Ubiquiti, r/selfhosted: genuine "I built a thing" post, no marketing language. Show a real screenshot of a config change alert. Include a waitlist link.
+  2. Drip 20–30 invites per week. Read their feedback. Fix problems before scaling.
+  3. Let the community posts accumulate. r/homelab posts with good screenshots get thousands of upvotes — one good post is worth months of SEO.
+- **EULA enforcement:** Self-reported on signup. Flag accounts that connect more than 1 controller or show controller hostnames that look like client sites (e.g. "ClientName-Site" patterns). Enforce on honour during home lab phase; add automated checks pre-commercial launch.
+
+### The PLG Growth Loop
+
+```
+Home user installs RunState
+        ↓
+Gets first change alert on personal UDM
+        ↓
+Restores a config without panic
+        ↓
+Tells r/homelab / r/Ubiquiti / a colleague
+        ↓
+That colleague is an MSP engineer
+        ↓
+MSP engineer wants it at work → design partner or paid signup
+        ↓
+MSP buys Starter/Growth/Pro
+        ↓
+Home user becomes internal champion, validates pricing, shortens sales cycle
+```
+
+The same loop generates SEO: community posts link to runstate.one. UniFi forums reference it. The product appears in search results for "UniFi config backup" and "UniFi change alert" organically.
+
+### Community & Reputation Building
+
+> The goal is to be known as **the** tool the UniFi community trusts — not the tool that showed up in their ads. Trust is built before RunState is ever mentioned. Be genuinely useful first.
+
+**Channels (in priority order):**
+
+1. **r/Ubiquiti** — largest English-language UniFi community (~500k members). Answer firewall questions, VLAN questions, config recovery questions. Never pitch RunState unless directly relevant ("I built a tool for this"). Link to it only in your profile or when directly asked.
+
+2. **r/homelab** — ~2.5M members. Skews toward infrastructure professionals. A good "I built this for my home lab" post with a real screenshot can hit the front page. Timing matters — Friday afternoon US time.
+
+3. **r/msp** — ~70k members, high signal. MSP owners and senior engineers. More commercial conversations acceptable here. "Built a config change alert tool for UniFi MSPs — looking for design partners" is appropriate after the product is solid.
+
+4. **r/selfhosted** — ~600k members. Technically sophisticated. Will stress-test the product and file detailed bug reports. Good early user base.
+
+5. **UniFi Community forums** (community.ui.com) — Ubiquiti's own platform. High risk, high reward. A tool that fills a gap they won't build themselves is usually well received. Tread carefully re: API ToS (LIC-02) — do not draw Ubiquiti's legal attention before OI-36/LIC-02 are resolved.
+
+6. **YouTube** — one well-produced "I built a config audit tool for UniFi" video with a real demo can drive sustained traffic. Not a priority until product is polished enough that the UX speaks for itself. Target: Month 6+.
+
+7. **GitHub presence** — even if RunState is not open source, a public GitHub org with a professional README signals legitimacy to technical buyers. MSP engineers check GitHub before signing up for anything.
+
+**What not to do:**
+- Do not post "check out my product" without context. Communities ban this.
+- Do not engage in comparison threads unless you have something genuinely useful to add.
+- Do not launch on Product Hunt until the product is polished and you have 10+ happy users ready to upvote on day one.
+
+**Reputation metric to track:** Unsolicited mentions. When someone posts "has anyone tried RunState?" in a community you didn't seed — that is the signal that organic reputation is working.
+
+---
+
 ## GTM Phases
+
+### Phase 0 — Home Lab Stealth (Concurrent with design partners)
+
+Goal: 50–100 home lab users on the free tier, actively using the product. Waitlist of 200+.
+Channel: r/homelab, r/Ubiquiti, r/selfhosted — genuine "I built this" posts.
+Timing: After invite-code gate (OI-25) is built and the product is stable enough that a non-technical home user can onboard in under 10 minutes without help.
+Success signal: Unsolicited community posts about RunState that Zac didn't write.
 
 ### Phase 1 — Design Partners (Now → Month 6)
 
@@ -78,9 +189,11 @@ Target: 5 conversations booked within 30 days of MVP being demoable.
 
 ### Phase 2 — Community + Consultant Channel (Month 6–18)
 
-- r/Ubiquiti, r/msp — answer questions, build credibility first
+- r/Ubiquiti, r/homelab, r/msp, r/selfhosted — answer questions, be genuinely useful before mentioning RunState
+- Home lab stealth launch enters public phase: open waitlist post, invite drip accelerated
 - Cyber consultants: CyberCX, Tesserent, Cliffside, Sekuro — get on their Essential Eight tooling recommendation list
 - SEO targets: "UniFi config backup", "UniFi change management MSP", "Essential Eight network backup"
+- YouTube demo video (only when UX is polished enough that the product sells itself on screen)
 
 ### Phase 3 — Leader Channel (Post 10 paying customers)
 
