@@ -35,3 +35,4 @@ next-env.d.ts
 # Dev utilities
 poll-once.mjs
 scripts/git-pull-sync.log
+*.code-workspace

@@ -70,6 +70,10 @@ A venture ontology is the formal specification of a venture's conceptual structu
 **Never write to** `/mnt/` paths — read-only mounts  
 **Always confirm** before any destructive operation
 
+**Reading docs:** use the GitHub web UI (github.com/PotatoFarmerBoat/unifi-config-guard). OneDrive is no longer a git clone — it holds Office files only. GitHub is always current.
+
+**VS Code workspace:** open VS Code → Remote-SSH → connect to `zac@192.168.10.108` → open folder `/home/zac/unifi-config-guard`. This gives full editor access to all project files directly on VM 108. To set up: install the Remote-SSH extension, add host `192.168.10.108` to `~/.ssh/config` on the Gaming PC (already configured — Claude Code uses this). Save as a workspace file if desired: File → Save Workspace As → `runstate.code-workspace` (gitignored — workspace files are machine-specific).
+
 > **Session note cleared 2026-05-08.** Dashboard scaffold verified on VM 108: `git pull` landed all 22 files cleanly, `npm install` succeeded, dev server starts in 1256ms. Sign-in flow verified end-to-end in browser (zachary@simandl.com.au authenticated, dashboard rendered). Next.js upgraded to 14.2.35. `.env.local` written to VM 108 (not committed — contains secrets). SSH tunnel required for local dev: `ssh -L 3000:localhost:3000 zac@192.168.10.108`.
 
 ---
