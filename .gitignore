@@ -31,3 +31,6 @@ local.settings.json
 # Next.js build output
 .next/
 next-env.d.ts
+
+# Dev utilities
+poll-once.mjs

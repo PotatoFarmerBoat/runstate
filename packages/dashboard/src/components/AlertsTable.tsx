@@ -37,7 +37,7 @@ export default function AlertsTable({ alerts }: { alerts: AlertRow[] }) {
           <tbody className="divide-y divide-gray-50">
             {alerts.map((a) => (
               <tr key={a.id}>
-                <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
+                <td className="px-6 py-4 text-gray-500 whitespace-nowrap" suppressHydrationWarning>
                   {new Date(a.detected_at).toLocaleString("en-AU")}
                 </td>
                 <td className="px-6 py-4 text-gray-700">{a.controller_display_name}</td>

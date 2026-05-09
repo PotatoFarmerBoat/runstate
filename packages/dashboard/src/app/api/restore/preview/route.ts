@@ -45,8 +45,15 @@ export async function GET(request: Request): Promise<NextResponse> {
     mspTenantId: row.msp_tenant_id,
   };
 
-  const preview = await previewEndpointRestore(config, snapshotId);
-  if (!preview) return NextResponse.json({ error: "Snapshot not found in storage" }, { status: 404 });
-
-  return NextResponse.json(preview);
+  try {
+    const preview = await previewEndpointRestore(config, snapshotId);
+    if (!preview) return NextResponse.json({ error: "Snapshot not found in storage" }, { status: 404 });
+    return NextResponse.json(preview);
+  } catch (err) {
+    console.error("[restore/preview]", err);
+    return NextResponse.json(
+      { error: String(err instanceof Error ? err.message : err) },
+      { status: 500 }
+    );
+  }
 }
