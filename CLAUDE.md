@@ -208,9 +208,9 @@ Read the relevant module before working in that area. Claude Code is responsible
   - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
   - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
 **Phase 2 Sprint 5 — Next:**
-- [ ] Deploy dashboard to Azure Static Web Apps (Free tier, $0) — required before any external user (Jason, design partners) can access the product. Neon PostgreSQL stays as-is for design partner phase — no migration to Azure PostgreSQL needed until a compliance-sensitive customer requires it.
+- [ ] Deploy dashboard to Azure Static Web Apps (Free tier, $0) — required before any external user (Jason, design partners) can access the product. Neon PostgreSQL stays as-is for design partner phase — no migration to Azure PostgreSQL needed until a compliance-sensitive customer requires it. `Spec: Technical/SOFTWARE.md §Azure Deployment Pipeline`
 
-- [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending)
+- [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending) `Spec: Technical/BACKUP.md §Restore Granularity`
 - [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
 
 ---
@@ -360,6 +360,15 @@ Every technical decision that incurs recurring cost must be declared before it i
 - When a cheaper alternative exists and the tradeoff is acceptable, prefer it and state why
 - All costs are recorded in `Finance/COSTS.md` — the authoritative register for every recurring cost in the platform
 - At the end of every session where a new cost was introduced, update `Finance/COSTS.md` before committing
+
+### Sprint Decomposition
+At the start of any sprint item with a `Spec:` field, run `/gw-discuss` before writing any code or plan. This reads the governing spec section, maps every requirement to in-scope or deferred, and produces a confirmed task list and draft OI entries. Do not begin implementation until the task list is confirmed.
+
+### Spec Sign-off
+Before ticking any sprint item complete, run `/gw-verify`. This checks every requirement in the governing spec section against what is built (completed sub-tasks) or logged (OI-IDs). Hard stop if any requirement is unaccounted for.
+
+### Sprint Close
+Before updating any sprint status to complete, run `/gw-close`. This reviews all spec sections referenced by sprint items, produces a gap list, and runs `/gw-defer` for any unlogged requirements. Sprint is not closed until the gap list is empty.
 
 ---
 
