@@ -120,6 +120,10 @@ Read the relevant module before working in that area. Claude Code is responsible
 ## Current Sprint
 
 > **Update this section at the start of every session.**
+>
+> **⚠️ STANDING FOLLOW-UPS — check every session:**
+> - OI-26: Liam Dougherty (ADITS) — has he responded re: intro to decision-maker? If not, follow up.
+> - OI-12: Ben Klason (Leader) — has he responded? Follow up if no reply by 2026-05-11 (Monday afternoon).
 
 **Phase:** Phase 2 Sprint 2 — Design partner onboarding  
 **Active task:** Complete
