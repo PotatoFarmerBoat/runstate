@@ -346,6 +346,15 @@ When debugging: (1) reproduce the problem first, (2) state the suspected root ca
 ### Verification
 Before ticking a sprint item as complete, state: what was tested, how it was tested, and that it meets the original requirement. "It runs" is not sufficient — confirm the behaviour matches what was asked.
 
+### Sprint Decomposition
+Before writing any code on a sprint item backed by a module spec, read the referenced spec section and extract every requirement. Each requirement must be either: (1) explicitly in scope for this sprint, or (2) explicitly deferred with an OI-ID and a reason. Nothing is allowed to be in the spec, not built, and not logged. Once /gw-discuss is available from Zac's Venture Groundwork, run it to enforce this step.
+
+### Spec Sign-off
+Before ticking a sprint item complete, re-read the relevant module spec section and confirm every requirement is either built or carries an OI-ID deferral. "It works" is not sufficient — the check is against the spec, not the happy path. Once /gw-verify is available, run it to enforce this step.
+
+### Sprint Close Gap Review
+At the end of every sprint, explicitly compare all active module specs against what was built and what is logged as OI entries. The sprint is not closed until the list of unbuilt, unlogged requirements is empty. Once /gw-close is available, run it to enforce this step.
+
 ### Cost Discipline
 Every technical decision that incurs recurring cost must be declared before it is made. This applies to: cloud services, database tiers, API call volumes, storage, auth MAUs, compute, and any third-party SaaS. The declaration format is:
 
