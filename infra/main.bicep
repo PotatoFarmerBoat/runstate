@@ -92,9 +92,10 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
   }
 }
 
+// SWA does not support australiaeast — eastasia is the closest supported region
 resource staticWebApp 'Microsoft.Web/staticSites@2023-01-01' = {
   name: staticWebAppName
-  location: location
+  location: 'eastasia'
   sku: {
     name: 'Free'
     tier: 'Free'
