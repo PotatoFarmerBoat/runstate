@@ -225,10 +225,11 @@ Key Vault deferred until first design partner credentials enter the environment 
 ## Session Protocol
 
 ### Start
-1. `git status` — see what's in progress
-2. Read CLAUDE.md — what's the sprint task?
-3. Read relevant Technical/ doc
-4. Tell Zac what you plan to do
+1. `git pull origin main` — sync OneDrive clone with GitHub before reading anything (three-way sync: OneDrive ↔ GitHub ↔ VM 108)
+2. `git status` — see what's in progress
+3. Read CLAUDE.md — what's the sprint task?
+4. Read relevant Technical/ doc
+5. Tell Zac what you plan to do
 
 ### End
 1. `npm test` — full suite
