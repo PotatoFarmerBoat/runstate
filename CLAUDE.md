@@ -196,8 +196,13 @@ Read the relevant module before working in that area. Claude Code is responsible
   - CREDENTIAL_ENCRYPTION_KEY set as GitHub Secret
   - 90 tests passing; all 3 functions verified registered (configPoller, restorePreview, restoreApply); CI triggered
 
-**Phase 2 Sprint 4 -- Queued:**
-- [ ] Restore UI in dashboard: browse snapshots per controller, show preview diff, confirm apply, show result
+**Phase 2 Sprint 4 -- Complete:**
+- [x] Restore UI in dashboard: alerts table "Restore to before" button → preview modal → confirm → result -- 2026-05-09
+  - RestoreModal.tsx: state machine (loading/preview/applying/done/error), shows toCreate/toUpdate/toDelete with coloured dots
+  - AlertsTable.tsx: "Restore to before" button wired to snapshot_before_id; renders RestoreModal
+  - dashboard/api/restore/preview (GET) + apply (POST): tenant-scoped, re-generates preview server-side, never trusts client data
+  - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
+  - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
 - [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending)
 - [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
 
