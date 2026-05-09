@@ -70,6 +70,32 @@ unifi-config-guard/
 
 ---
 
+## Three-Way Sync: OneDrive - GitHub - VM 108
+
+The codebase exists in three places with different roles:
+
+| Location | Role | Write? |
+|---|---|---|
+| VM 108 (`~/unifi-config-guard/`) | Primary dev node — all code is written and tested here | Yes |
+| GitHub (`PotatoFarmerBoat/unifi-config-guard`) | Source of truth — single authoritative history | Via VM 108 push |
+| OneDrive (`c:/Users/User/OneDrive - Simandl/UniFi Config Guard`) | Zac's reading copy — planning docs, CLAUDE.md accessible on Windows | Read-only (pull only) |
+
+**These are not automatically synced by OneDrive.** OneDrive syncs the folder contents to the cloud, but it does not understand git — it cannot pull new commits from GitHub. Sync only happens when `git pull origin main` is run in the OneDrive clone.
+
+### Auto-sync: Windows Task Scheduler
+
+A scheduled task (`RunState - GitHub Sync`) runs every 15 minutes on the Gaming PC:
+- Script: `scripts/git-pull-sync.ps1`
+- Pulls `origin/main` into the OneDrive clone
+- Skips pull if working tree has local changes (logs a warning to `scripts/git-pull-sync.log` instead of overwriting silently)
+- Runs only when network is available
+
+**If files in OneDrive appear stale or missing:** check `scripts/git-pull-sync.log`. If the log shows SKIPPED, there are uncommitted local changes in the OneDrive clone — run `git status` to inspect. If the task has not run, open Task Scheduler and verify `RunState - GitHub Sync` is enabled and its last run time is recent.
+
+**OneDrive should never have local commits.** All writes go through VM 108 -> GitHub -> OneDrive (pull). If you ever find yourself wanting to edit a file directly in the OneDrive clone, stop — SSH to VM 108 and edit it there instead.
+
+---
+
 ## Development Workflow
 
 **Zac has no Git experience. Claude Code must explain every Git operation before running it.**
