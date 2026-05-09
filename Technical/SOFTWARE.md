@@ -70,29 +70,17 @@ unifi-config-guard/
 
 ---
 
-## Three-Way Sync: OneDrive - GitHub - VM 108
+## Where Files Live
 
-The codebase exists in three places with different roles:
+| Location | Role |
+|---|---|
+| VM 108 (`~/unifi-config-guard/`) | Primary dev node — all code is written, tested, and committed here |
+| GitHub (`PotatoFarmerBoat/unifi-config-guard`) | Source of truth. Read docs here: github.com/PotatoFarmerBoat/unifi-config-guard |
+| OneDrive (`c:/Users/User/OneDrive - Simandl/UniFi Config Guard`) | Office files only (pitch decks, financial model, prospect tracker). Not a git repo. |
 
-| Location | Role | Write? |
-|---|---|---|
-| VM 108 (`~/unifi-config-guard/`) | Primary dev node — all code is written and tested here | Yes |
-| GitHub (`PotatoFarmerBoat/unifi-config-guard`) | Source of truth — single authoritative history | Via VM 108 push |
-| OneDrive (`c:/Users/User/OneDrive - Simandl/UniFi Config Guard`) | Zac's reading copy — planning docs, CLAUDE.md accessible on Windows | Read-only (pull only) |
+**Reading docs between sessions:** use the GitHub web UI. Markdown renders natively — CLAUDE.md, Technical/*.md, and Planning/*.md all display correctly in the browser. GitHub is always current; OneDrive is not a git clone and will not receive code updates.
 
-**These are not automatically synced by OneDrive.** OneDrive syncs the folder contents to the cloud, but it does not understand git — it cannot pull new commits from GitHub. Sync only happens when `git pull origin main` is run in the OneDrive clone.
-
-### Auto-sync: Windows Task Scheduler
-
-A scheduled task (`RunState - GitHub Sync`) runs every 15 minutes on the Gaming PC:
-- Script: `scripts/git-pull-sync.ps1`
-- Pulls `origin/main` into the OneDrive clone
-- Skips pull if working tree has local changes (logs a warning to `scripts/git-pull-sync.log` instead of overwriting silently)
-- Runs only when network is available
-
-**If files in OneDrive appear stale or missing:** check `scripts/git-pull-sync.log`. If the log shows SKIPPED, there are uncommitted local changes in the OneDrive clone — run `git status` to inspect. If the task has not run, open Task Scheduler and verify `RunState - GitHub Sync` is enabled and its last run time is recent.
-
-**OneDrive should never have local commits.** All writes go through VM 108 -> GitHub -> OneDrive (pull). If you ever find yourself wanting to edit a file directly in the OneDrive clone, stop — SSH to VM 108 and edit it there instead.
+**Never commit directly from OneDrive.** All writes go through VM 108.
 
 ---
 
@@ -251,11 +239,10 @@ Key Vault deferred until first design partner credentials enter the environment 
 ## Session Protocol
 
 ### Start
-1. `git pull origin main` — sync OneDrive clone with GitHub before reading anything (three-way sync: OneDrive ↔ GitHub ↔ VM 108)
-2. `git status` — see what's in progress
-3. Read CLAUDE.md — what's the sprint task?
-4. Read relevant Technical/ doc
-5. Tell Zac what you plan to do
+1. `git status` — see what's in progress
+2. Read CLAUDE.md — what's the sprint task?
+3. Read relevant Technical/ doc
+4. Tell Zac what you plan to do
 
 ### End
 1. `npm test` — full suite
