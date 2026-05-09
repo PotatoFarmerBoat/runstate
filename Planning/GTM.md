@@ -94,6 +94,70 @@ Do NOT approach until 10+ paying customers. Offer revenue share on referrals.
 3. Design partner offer: Free access for 6 weeks in exchange for weekly feedback
 4. Convert to paid: 30% founding customer discount at Phase 2 launch
 
+## Customer Pain Narrative
+
+> Use this section to inform all commercial conversations: design partner outreach, channel pitches, pricing justification, and marketing copy. These are working hypotheses — validate or contradict with design partner conversations and update accordingly.
+> Last updated: 2026-05-09
+> See `Planning/MSP-Conversations.md` for raw elicitation results behind these hypotheses.
+
+### Pain 1 — No Visibility Into Config Changes
+
+When a config change happens on a UniFi controller, nothing fires. No alert, no notification, no log that surfaces to the MSP. A firewall rule gets added or deleted — silence. A VLAN gets misconfigured, an SSID disappears, a port profile changes — silence.
+
+The MSP finds out one of three ways: a client calls complaining, they notice it during a site visit, or something breaks badly enough to generate a ticket. By that point the change has been live for hours or days. Root cause investigation starts from zero.
+
+In a multi-client MSP environment, no one is watching the controllers between incidents. They are set-and-forget until something goes wrong. The MSP is structurally reactive.
+
+**The business cost:** Every incident that could have been a 5-minute config rollback becomes a 2-hour investigation. The senior engineer gets pulled from billable work. The client loses confidence.
+
+> **Field calibration (2026-05-09 — ADITS):** L2 technician reported ~10 UniFi incidents/year. Initial read: low frequency = low pain. Reframe: low frequency means nobody is practiced. Every investigation starts cold with no muscle memory, no history to compare against, and no way to know if a config change is even the cause. The tool's value at lower-frequency MSPs is faster resolution of the rare incident — not reducing incident volume. *See MSP-Conversations.md #001.*
+
+---
+
+### Pain 2 — No Recovery Path
+
+When something does go wrong, there is no native version history in UniFi. A config backup exists — if it was taken — but it is a full site restore. All or nothing.
+
+If a junior tech fat-fingered one firewall rule three days ago and a client just noticed, the options are: manually hunt through the current config to find the change, or restore the entire site config and hope nothing else changed in the interim.
+
+Most small MSPs do not have a disciplined backup cadence for UniFi configs. It is not like VM backups where a tool enforces the schedule — it is manual, so it either does not happen or the backup is stale when needed.
+
+No audit trail means no accountability. If a client asks "who changed this and when?" there is no answer.
+
+---
+
+### Pain 3 — Operational Bottleneck at Scale (the Growth Ceiling)
+
+This is the deepest pain for the MSP as a business, not just as a technical team.
+
+Small MSPs run lean — one or two senior engineers who know every client environment. When something breaks, that person gets the call because they are the only one who knows what "normal" looks like. There is no documentation, no change history, no baseline to compare against. The knowledge lives in someone's head.
+
+This creates a hard ceiling on how the business can grow:
+
+**Key person dependency.** The engineer who built the client network is the only one who can safely touch it. You cannot hand a junior tech a ticket and say "investigate the firewall config on Client X" — there is no history to review, no safety net if they make it worse. The senior engineer stays trapped in operational work.
+
+**Onboarding new staff is slow and risky.** A new technician has no way to get up to speed on what a client's config should look like or what changed recently. Every site is tribal knowledge. Training takes longer, mistakes are more likely, and the cost of a config error on a live client site is real — UniFi has no undo button.
+
+> **Field calibration (2026-05-09 — ADITS):** At a structured multi-team MSP, config ownership sits with a dedicated projects team (provisioning), not the helpdesk (troubleshooting). The operational bottleneck manifests as a cold-start penalty: the troubleshooting team sees symptoms but has no visibility into what the projects team last changed. The two teams operate without a shared config history. *See MSP-Conversations.md #001.*
+
+**Adding clients increases risk, not just revenue.** Every new UniFi site added to the portfolio is another environment the senior engineer has to carry in their head. Growth stops feeling like opportunity and starts feeling like exposure. Rational MSPs either stop taking on UniFi clients or start cutting corners on the ones they have.
+
+**Manual processes accumulate, not compound.** A manual backup process for one client is fine. For 20 clients it is a chore. For 50 clients it either does not happen or it consumes meaningful time every week. The MSP does not get more efficient as they grow — they just do more of the same manual work with no leverage.
+
+**The channel implication:** Ubiquiti's natural market is exactly this segment — smaller MSPs, SMB deployments, price-sensitive clients. But the tooling gap caps Ubiquiti's own addressable market. MSPs hit the operational wall and stop growing their UniFi practice. The ones who scale migrate clients to Meraki — not because the hardware is better, but because the management platform reduces key person risk. A tool that removes the operational ceiling lets the same MSP manage 2–3x the UniFi sites with the same team. That is a channel multiplier for Ubiquiti hardware, not just a product feature.
+
+---
+
+### Pain 4 — Compliance and Client Accountability
+
+Regulated clients — healthcare, education, government — require evidence of change control on network infrastructure. Essential Eight, ACSC hardening guides, APRA CPS 234, and ISO 27001 all demand config audit trails. Without one, an MSP cannot put UniFi in front of a compliance-conscious client and credibly say "we have config governance." The deal goes to Cisco or Meraki instead, or the MSP avoids pitching Ubiquiti altogether.
+
+Even outside regulated sectors, enterprise procurement increasingly requires evidence packs: quarterly change logs, audit trails for internal reviews, incident reports with a clear timeline. No MSP can produce that from UniFi today without building it themselves.
+
+**Confidence rating:** WORKING — this is the compliance story. Validate with design partners whether their clients are UDM-as-firewall (strongest compliance angle) or mixed-stack (secondary angle). See ASSUMPTION-MKT-04.
+
+---
+
 ## Market Positioning — RunState in the Wider Network Management Toolchain
 
 > These are documented assumptions derived from market research (May 2026). Each carries a confidence rating. Update as design partner conversations validate or contradict them.
@@ -204,15 +268,18 @@ Primary — Compliance-Pressured MSP:
 - 2–10 staff, $500k–$3M revenue, 10–50 UniFi client sites
 - At least one healthcare/education/gov client
 - Has received Essential Eight assessment
-- Pain: "I need to prove configs are protected and auditable"
+- Pain: "I need to prove configs are protected and auditable" (see Pain 4)
 
 Secondary — Incident-Scarred MSP:
-- Had a config change cause outage or security event
-- Pain: "I need to know immediately when something changes"
+- Had a config change cause outage or security event — a client called them before they knew
+- Pain: "I need to know the moment something changes, not when a client tells me" (see Pain 1)
 
 Tertiary — Scale-Building MSP:
-- Adding 2–5 new UniFi clients per quarter
-- Pain: "I need tooling that scales without adding headcount"
+- 1–3 senior engineers carrying the knowledge of 10–30+ client UniFi environments in their heads
+- Adding new clients but feeling the operational weight compound, not amortise
+- Recognises that growing the team does not solve the problem — the problem is the absence of tooling
+- Pain: "My best engineer is trapped doing work a junior could do if we had the right systems" (see Pain 3)
+- This is the channel growth story for Leader — removing the operational ceiling extends how many UniFi sites a lean MSP team can competently manage
 
 ## Metrics
 
@@ -224,6 +291,33 @@ Tertiary — Scale-Building MSP:
 | MRR | $5,000 | $0 |
 | NPS (design partners) | >50 | N/A |
 | Churn rate | <5%/mo | N/A |
+
+## Brand Identity
+
+> Status: Not started — address via OI-35, OI-36, OI-37.
+> Sequence: brand feelings → differentiators → colour theory/symbology research → logo design/commission → trade mark registration.
+
+### Brand Feelings (to establish)
+
+What should an MSP feel when they encounter RunState? Draft prompts — validate before brief:
+- **Calm under pressure** — the product exists so the MSP never gets surprised
+- **Precision** — diffs are exact, restore is exact, evidence packs are exact
+- **Professional trust** — a peer tool built by someone who understands MSP work, not a Silicon Valley product
+
+### Differentiators to Encode in Visual Identity
+
+- MSP-native (not adapted from enterprise tooling)
+- Compliance-ready without being regulatory-heavy in tone
+- Dark-first UI aesthetic (UniFi-aligned — see [feedback-unifi-ux.md])
+- Restore confidence — the undo button that didn't exist
+
+### Open Actions
+
+- [ ] OI-35: Establish brand feelings → research colour theory/symbology → logo brief
+- [ ] OI-36: Confirm AI-generated content IP position before using any AI tool for commercial assets
+- [ ] OI-37: Register RunState, Config Alert, Config Recover with IP Australia (class 42)
+
+---
 
 ## PLACEHOLDER — Populate After Design Partner Conversations
 

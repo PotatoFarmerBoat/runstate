@@ -70,10 +70,6 @@ A venture ontology is the formal specification of a venture's conceptual structu
 **Never write to** `/mnt/` paths — read-only mounts  
 **Always confirm** before any destructive operation
 
-**Reading docs:** use the GitHub web UI (github.com/PotatoFarmerBoat/unifi-config-guard). OneDrive is no longer a git clone — it holds Office files only. GitHub is always current.
-
-**VS Code workspace:** open VS Code → Remote-SSH → connect to `zac@192.168.10.108` → open folder `/home/zac/unifi-config-guard`. This gives full editor access to all project files directly on VM 108. To set up: install the Remote-SSH extension, add host `192.168.10.108` to `~/.ssh/config` on the Gaming PC (already configured — Claude Code uses this). Save as a workspace file if desired: File → Save Workspace As → `runstate.code-workspace` (gitignored — workspace files are machine-specific).
-
 > **Session note cleared 2026-05-08.** Dashboard scaffold verified on VM 108: `git pull` landed all 22 files cleanly, `npm install` succeeded, dev server starts in 1256ms. Sign-in flow verified end-to-end in browser (zachary@simandl.com.au authenticated, dashboard rendered). Next.js upgraded to 14.2.35. `.env.local` written to VM 108 (not committed — contains secrets). SSH tunnel required for local dev: `ssh -L 3000:localhost:3000 zac@192.168.10.108`.
 
 ---
@@ -299,6 +295,9 @@ Read the relevant module before working in that area. Claude Code is responsible
 | OI-32 | Snapshot browser | 🟠 High | Claude Code | Backlog. Currently restore is only accessible via the alerts table (snapshot_before_id). MSPs have no way to browse all snapshots for a controller and pick an arbitrary restore point. Build a per-controller snapshot history view: list all snapshots with endpoint, captured_at, snapshot_type; click any to open RestoreModal. |
 | OI-33 | Azure Blob immutability policy | 🔴 Critical | Claude Code | Backlog. BACKUP.md compliance requirement. Blob containers must have an immutability policy set matching client_sites.retention_days. Without it, snapshots can be deleted — compliance evidence is not tamper-evident. Enable on container creation during onboarding. Blocks any compliance-sensitive customer. |
 | OI-34 | Retention period UI | 🟡 Medium | Claude Code | Backlog. retention_days column exists on client_sites table (default 90). No UI for MSPs to view or change it. Add to controller/site settings page. Tier minimums defined in BACKUP.md must be enforced (Starter=30, Growth/Pro=90, Scale=365). |
+| OI-35 | Brand identity — logo and colour scheme | 🟡 Medium | Zac + Claude Code | Backlog. Before any public-facing materials. Process: (1) Establish brand feelings and positioning — what RunState should convey emotionally (trust, precision, calm, control). (2) Research colour theory and symbology informed by those feelings and by RunState's differentiators (MSP-first, compliance-ready, restore confidence). (3) Design or commission logo using those inputs. Consider: network/config metaphors, dark-first aesthetic (UniFi-aligned), avoid clichés (shields, padlocks). Document rationale in GTM.md Brand section. |
+| OI-36 | AI-generated content IP — ToS review | 🔴 Critical | Zac | Backlog — resolve before using any AI-generated asset commercially. Review ownership terms for: (1) Anthropic/Claude ToS — who owns outputs produced by Claude Code (code, copy, design briefs); (2) image generation engines (Midjourney, DALL-E, Stable Diffusion, Adobe Firefly) — each has different commercial IP ownership rules, some require paid tiers for commercial use. Determine which tools are safe for commercial brand assets. Document findings in Legal/LICENSING.md and consolidate with LIC-01/LIC-02 legal engagement if timing aligns. |
+| OI-37 | Trade mark registration — RunState, Config Alert, Config Recover | 🟠 High | Zac | Backlog — after LIC-03 search clearance (done) and OI-36 IP review. Register all three marks with IP Australia (TM Headstart or standard application). Estimated cost: ~$250 AUD per class per mark. Three marks × one class (class 42, software services) = ~$750 AUD. Gate: consolidate with OI-01/LIC-01 external lawyer engagement — lawyer can lodge or advise on self-filing. Do not register before confirming no AI-generated logo IP issues (OI-36). |
 
 ---
 
@@ -349,15 +348,6 @@ When debugging: (1) reproduce the problem first, (2) state the suspected root ca
 
 ### Verification
 Before ticking a sprint item as complete, state: what was tested, how it was tested, and that it meets the original requirement. "It runs" is not sufficient — confirm the behaviour matches what was asked.
-
-### Sprint Decomposition
-Before writing any code on a sprint item backed by a module spec, read the referenced spec section and extract every requirement. Each requirement must be either: (1) explicitly in scope for this sprint, or (2) explicitly deferred with an OI-ID and a reason. Nothing is allowed to be in the spec, not built, and not logged. Once /gw-discuss is available from Zac's Venture Groundwork, run it to enforce this step.
-
-### Spec Sign-off
-Before ticking a sprint item complete, re-read the relevant module spec section and confirm every requirement is either built or carries an OI-ID deferral. "It works" is not sufficient — the check is against the spec, not the happy path. Once /gw-verify is available, run it to enforce this step.
-
-### Sprint Close Gap Review
-At the end of every sprint, explicitly compare all active module specs against what was built and what is logged as OI entries. The sprint is not closed until the list of unbuilt, unlogged requirements is empty. Once /gw-close is available, run it to enforce this step.
 
 ### Cost Discipline
 Every technical decision that incurs recurring cost must be declared before it is made. This applies to: cloud services, database tiers, API call volumes, storage, auth MAUs, compute, and any third-party SaaS. The declaration format is:
