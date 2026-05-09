@@ -203,6 +203,9 @@ Read the relevant module before working in that area. Claude Code is responsible
   - dashboard/api/restore/preview (GET) + apply (POST): tenant-scoped, re-generates preview server-side, never trusts client data
   - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
   - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
+**Phase 2 Sprint 5 — Next:**
+- [ ] Deploy dashboard to Azure Static Web Apps (Free tier, $0) — required before any external user (Jason, design partners) can access the product. Neon PostgreSQL stays as-is for design partner phase — no migration to Azure PostgreSQL needed until a compliance-sensitive customer requires it.
+
 - [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending)
 - [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
 
