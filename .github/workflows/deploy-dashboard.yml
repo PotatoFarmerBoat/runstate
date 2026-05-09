@@ -57,5 +57,4 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           app_location: "packages/dashboard"
-          output_location: ".next"
           skip_app_build: true

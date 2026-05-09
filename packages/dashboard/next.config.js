@@ -1,6 +1,4 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  transpilePackages: ['@unifi-config-guard/restore'],
-};
+const nextConfig = {};
 
 module.exports = nextConfig;
