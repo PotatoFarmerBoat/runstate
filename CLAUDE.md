@@ -207,18 +207,20 @@ Read the relevant module before working in that area. Claude Code is responsible
   - dashboard/api/restore/preview (GET) + apply (POST): tenant-scoped, re-generates preview server-side, never trusts client data
   - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
   - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
-**Phase 2 Sprint 5 — In Progress:**
-- [ ] Deploy dashboard to Azure Container Apps (scale-to-zero, ~$0) — SWA evaluated and rejected 2026-05-10 (managed Next.js functions timed out at 583s consistently). Container Apps runs `next start` directly via Docker — full Node.js control. `Spec: Technical/SOFTWARE.md §Dashboard Deployment`
+**Phase 2 Sprint 5 — Complete:**
+- [x] Deploy dashboard to Azure Container Apps (scale-to-zero, ~$0) — Complete 2026-05-10. Live: `https://ucg-dev-dashboard.gentlebush-a36b3acd.australiaeast.azurecontainerapps.io`
   - [x] Decision: Container Apps over SWA (warm up timeout) and Vercel (security breach May 2026) and App Service (Container Apps more cost-efficient at scale with on-demand warm-up for demos)
   - [x] Update SOFTWARE.md §Dashboard Deployment — replaced SWA spec with Container Apps
   - [x] Update COSTS.md — ACR Basic (~$8 AUD/mo) + Container Apps scale-to-zero (~$0)
-  - [ ] `next.config.js`: add `output: 'standalone'`
-  - [ ] `packages/dashboard/Dockerfile`: standalone build → `node server.js`
-  - [ ] `infra/main.bicep`: remove SWA resource; add ACR + Container Apps environment + Container App with all env vars
-  - [ ] `.github/workflows/deploy-dashboard.yml`: docker build → push to ACR → `az containerapp update`
-  - [ ] Register Container App URL as Entra redirect URI (after first deploy)
-  - [ ] Smoke test: app loads, sign-in works, dashboard renders, restore modal opens, onboarding reachable
+  - [x] `next.config.js`: `output: 'standalone'` + `outputFileTracingRoot` for monorepo dep tracing
+  - [x] `packages/dashboard/Dockerfile`: standalone build → `node packages/dashboard/server.js` (monorepo path mirrors in standalone output)
+  - [x] `infra/main.bicep`: SWA removed; ACR Basic + Container Apps env + Container App with all env vars + image-tag preservation across Bicep redeployments
+  - [x] `.github/workflows/deploy-dashboard.yml`: docker build → push to ACR → `az containerapp update`
+  - [x] Register Container App URL as Entra redirect URI; removed retired SWA redirect URI
+  - [x] Smoke test passed 2026-05-10: app loaded, sign-in with zachary@simandl.com.au succeeded, dashboard rendered with controllers + alerts, onboarding reachable
 
+
+**Phase 2 Sprint 6 — Next:**
 - [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending) `Spec: Technical/BACKUP.md §Restore Granularity`
 - [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
 
