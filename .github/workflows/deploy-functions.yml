@@ -126,6 +126,11 @@ jobs:
               azureAdClientSecret="${{ secrets.AZURE_AD_CLIENT_SECRET }}" \
               databaseUrl="${{ secrets.DATABASE_URL }}"
 
+      - name: Stage @azure/functions for deployment
+        run: |
+          mkdir -p packages/functions/node_modules/@azure
+          cp -r node_modules/@azure/functions packages/functions/node_modules/@azure/functions
+
       - name: Deploy function code
         uses: Azure/functions-action@v1
         with:
