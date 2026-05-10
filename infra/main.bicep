@@ -4,8 +4,14 @@ param location string = 'australiaeast'
 @description('Function App name')
 param functionAppName string = 'ucg-dev-functions'
 
-@description('Static Web App name')
-param staticWebAppName string = 'ucg-dev-dashboard'
+@description('Container App name')
+param containerAppName string = 'ucg-dev-dashboard'
+
+@description('Container Apps environment name')
+param containerAppsEnvName string = 'ucg-dev-env'
+
+@description('Dashboard image tag — "placeholder" uses MCR hello-world on first deploy')
+param dashboardImageTag string = 'placeholder'
 
 @description('PostgreSQL connection string (Functions)')
 @secure()
@@ -37,8 +43,13 @@ param azureAdClientSecret string
 @secure()
 param databaseUrl string
 
-// Globally unique, deterministic storage account name derived from resource group
 var storageAccountName = 'ucg${uniqueString(resourceGroup().id)}'
+var containerRegistryName = 'ucgacr${uniqueString(resourceGroup().id)}'
+
+// First deploy uses MCR hello-world (no image in ACR yet); subsequent deploys use the real image
+var dashboardImage = (dashboardImageTag == 'placeholder' || empty(dashboardImageTag))
+  ? 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
+  : '${containerRegistry.properties.loginServer}/${containerAppName}:${dashboardImageTag}'
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   name: storageAccountName
@@ -75,51 +86,101 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
     siteConfig: {
       linuxFxVersion: 'Node|22'
       appSettings: [
-        { name: 'AzureWebJobsStorage',                        value: storageConnectionString }
-        { name: 'WEBSITE_CONTENTAZUREFILECONNECTIONSTRING',    value: storageConnectionString }
-        { name: 'WEBSITE_CONTENTSHARE',                        value: toLower(functionAppName) }
-        { name: 'FUNCTIONS_EXTENSION_VERSION',                 value: '~4' }
-        { name: 'FUNCTIONS_WORKER_RUNTIME',                    value: 'node' }
-        { name: 'WEBSITE_NODE_DEFAULT_VERSION',                value: '~22' }
-        { name: 'WEBSITE_RUN_FROM_PACKAGE',                    value: '1' }
-        { name: 'AZURE_STORAGE_CONNECTION_STRING',             value: storageConnectionString }
-        { name: 'PG_CONNECTION_STRING',                        value: pgConnectionString }
-        { name: 'SLACK_WEBHOOK_URL',                           value: slackWebhookUrl }
-        { name: 'CREDENTIAL_ENCRYPTION_KEY',                   value: credentialEncryptionKey }
-        { name: 'NODE_TLS_REJECT_UNAUTHORIZED',                value: '0' }
+        { name: 'AzureWebJobsStorage',                      value: storageConnectionString }
+        { name: 'WEBSITE_CONTENTAZUREFILECONNECTIONSTRING',  value: storageConnectionString }
+        { name: 'WEBSITE_CONTENTSHARE',                      value: toLower(functionAppName) }
+        { name: 'FUNCTIONS_EXTENSION_VERSION',               value: '~4' }
+        { name: 'FUNCTIONS_WORKER_RUNTIME',                  value: 'node' }
+        { name: 'WEBSITE_NODE_DEFAULT_VERSION',              value: '~22' }
+        { name: 'WEBSITE_RUN_FROM_PACKAGE',                  value: '1' }
+        { name: 'AZURE_STORAGE_CONNECTION_STRING',           value: storageConnectionString }
+        { name: 'PG_CONNECTION_STRING',                      value: pgConnectionString }
+        { name: 'SLACK_WEBHOOK_URL',                         value: slackWebhookUrl }
+        { name: 'CREDENTIAL_ENCRYPTION_KEY',                 value: credentialEncryptionKey }
+        { name: 'NODE_TLS_REJECT_UNAUTHORIZED',              value: '0' }
       ]
     }
   }
 }
 
-// SWA does not support australiaeast — eastasia is the closest supported region
-resource staticWebApp 'Microsoft.Web/staticSites@2023-01-01' = {
-  name: staticWebAppName
-  location: 'eastasia'
-  sku: {
-    name: 'Free'
-    tier: 'Free'
+resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
+  name: containerRegistryName
+  location: location
+  sku: { name: 'Basic' }
+  properties: {
+    adminUserEnabled: true
   }
+}
+
+resource containerAppsEnv 'Microsoft.App/managedEnvironments@2023-05-01' = {
+  name: containerAppsEnvName
+  location: location
   properties: {}
 }
 
-resource staticWebAppSettings 'Microsoft.Web/staticSites/config@2023-01-01' = {
-  parent: staticWebApp
-  name: 'appsettings'
+resource containerApp 'Microsoft.App/containerApps@2023-05-01' = {
+  name: containerAppName
+  location: location
   properties: {
-    NEXTAUTH_URL: 'https://${staticWebApp.properties.defaultHostname}'
-    NEXTAUTH_SECRET: nextauthSecret
-    AZURE_AD_TENANT_ID: azureAdTenantId
-    AZURE_AD_CLIENT_ID: azureAdClientId
-    AZURE_AD_CLIENT_SECRET: azureAdClientSecret
-    DATABASE_URL: databaseUrl
-    CREDENTIAL_ENCRYPTION_KEY: credentialEncryptionKey
-    AZURE_STORAGE_CONNECTION_STRING: storageConnectionString
-    NODE_TLS_REJECT_UNAUTHORIZED: '0'
+    managedEnvironmentId: containerAppsEnv.id
+    configuration: {
+      ingress: {
+        external: true
+        targetPort: 3000
+        transport: 'auto'
+      }
+      registries: [
+        {
+          server: containerRegistry.properties.loginServer
+          username: containerRegistry.listCredentials().username
+          passwordSecretRef: 'registry-password'
+        }
+      ]
+      secrets: [
+        { name: 'registry-password',        value: containerRegistry.listCredentials().passwords[0].value }
+        { name: 'nextauth-secret',           value: nextauthSecret }
+        { name: 'azure-ad-client-secret',    value: azureAdClientSecret }
+        { name: 'database-url',             value: databaseUrl }
+        { name: 'credential-encryption-key', value: credentialEncryptionKey }
+        { name: 'storage-connection-string', value: storageConnectionString }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: 'dashboard'
+          image: dashboardImage
+          resources: {
+            cpu: json('0.25')
+            memory: '0.5Gi'
+          }
+          env: [
+            { name: 'NODE_ENV',                        value: 'production' }
+            { name: 'PORT',                            value: '3000' }
+            { name: 'HOSTNAME',                        value: '0.0.0.0' }
+            { name: 'NODE_TLS_REJECT_UNAUTHORIZED',    value: '0' }
+            { name: 'AZURE_AD_TENANT_ID',              value: azureAdTenantId }
+            { name: 'AZURE_AD_CLIENT_ID',              value: azureAdClientId }
+            { name: 'NEXTAUTH_URL',                    value: 'https://${containerAppName}.${containerAppsEnv.properties.defaultDomain}' }
+            { name: 'NEXTAUTH_SECRET',                 secretRef: 'nextauth-secret' }
+            { name: 'AZURE_AD_CLIENT_SECRET',          secretRef: 'azure-ad-client-secret' }
+            { name: 'DATABASE_URL',                    secretRef: 'database-url' }
+            { name: 'CREDENTIAL_ENCRYPTION_KEY',       secretRef: 'credential-encryption-key' }
+            { name: 'AZURE_STORAGE_CONNECTION_STRING', secretRef: 'storage-connection-string' }
+          ]
+        }
+      ]
+      scale: {
+        minReplicas: 0
+        maxReplicas: 1
+      }
+    }
   }
 }
 
 output functionAppName string = functionApp.name
 output storageAccountName string = storageAccount.name
-output staticWebAppHostname string = staticWebApp.properties.defaultHostname
-output staticWebAppName string = staticWebApp.name
+output containerRegistryLoginServer string = containerRegistry.properties.loginServer
+output containerRegistryName string = containerRegistry.name
+output containerAppFqdn string = containerApp.properties.configuration.ingress.fqdn
+output containerAppName string = containerApp.name

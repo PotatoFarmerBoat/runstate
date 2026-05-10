@@ -208,14 +208,16 @@ Read the relevant module before working in that area. Claude Code is responsible
   - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
   - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
 **Phase 2 Sprint 5 — In Progress:**
-- [ ] Deploy dashboard to Azure Static Web Apps (Free tier, $0) — required before any external user (Jason, design partners) can access the product. Neon PostgreSQL stays as-is for design partner phase — no migration to Azure PostgreSQL needed until a compliance-sensitive customer requires it. `Spec: Technical/SOFTWARE.md §Dashboard Deployment`
-  - [x] Provision SWA resource `ucg-dev-dashboard` in `infra/main.bicep` — SWA resource + app settings config child resource added; 4 outputs including `staticWebAppHostname`
-  - [x] Create `.github/workflows/deploy-dashboard.yml` — `workflow_run` trigger (fires after Test and Deploy succeeds on main); builds workspace deps + dashboard; gets SWA token dynamically via `az staticwebapp secrets list` (no manual token secret needed); deploys with `skip_app_build: true`
-  - [x] Wire all 9 dashboard env vars via Bicep app settings — `NEXTAUTH_URL` derived from SWA hostname; `AZURE_STORAGE_CONNECTION_STRING` from shared storage account; all other secrets as Bicep params
-  - [ ] **MANUAL — Zac:** Add 5 GitHub Secrets before pushing: `NEXTAUTH_SECRET` (value: `b6c785fbd1e73b0c955f03fc492a0d65c52c4b02a1efa671c415477943c0d749`), `AZURE_AD_TENANT_ID`, `AZURE_AD_CLIENT_ID`, `AZURE_AD_CLIENT_SECRET`, `DATABASE_URL` (same value as `PG_CONNECTION_STRING` for design partner phase). Values from 1Password RunState vault.
-  - [ ] **MANUAL — Zac:** After first push, get SWA URL from Azure portal → register `https://<swa-url>/api/auth/callback/azure-ad` as Web redirect URI in Entra External ID app registration (RunState Dashboard)
+- [ ] Deploy dashboard to Azure Container Apps (scale-to-zero, ~$0) — SWA evaluated and rejected 2026-05-10 (managed Next.js functions timed out at 583s consistently). Container Apps runs `next start` directly via Docker — full Node.js control. `Spec: Technical/SOFTWARE.md §Dashboard Deployment`
+  - [x] Decision: Container Apps over SWA (warm up timeout) and Vercel (security breach May 2026) and App Service (Container Apps more cost-efficient at scale with on-demand warm-up for demos)
+  - [x] Update SOFTWARE.md §Dashboard Deployment — replaced SWA spec with Container Apps
+  - [x] Update COSTS.md — ACR Basic (~$8 AUD/mo) + Container Apps scale-to-zero (~$0)
+  - [ ] `next.config.js`: add `output: 'standalone'`
+  - [ ] `packages/dashboard/Dockerfile`: standalone build → `node server.js`
+  - [ ] `infra/main.bicep`: remove SWA resource; add ACR + Container Apps environment + Container App with all env vars
+  - [ ] `.github/workflows/deploy-dashboard.yml`: docker build → push to ACR → `az containerapp update`
+  - [ ] Register Container App URL as Entra redirect URI (after first deploy)
   - [ ] Smoke test: app loads, sign-in works, dashboard renders, restore modal opens, onboarding reachable
-  - [x] Update COSTS.md with SWA resource entry ($0/month, Free tier)
 
 - [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Jason outreach pending) `Spec: Technical/BACKUP.md §Restore Granularity`
 - [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
@@ -246,6 +248,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 | May 2026 | Licensing review consolidated into OI-01 lawyer conversation | Employment IP clause + Ubiquiti API ToS to be addressed in the same legal engagement to avoid duplicating legal spend |
 | 2026-05-04 | Pure TypeScript connector — no third-party connector library | Architecture is TypeScript throughout (fixed). aiounifi (Python) and go-unifi (Go) both require a language sidecar, violating Simplicity First. Raw HTTP client against UniFi REST API — auth already proven in TypeScript. Eliminates all connector-layer licence complexity. |
 | 2026-05-06 | Company name: RunState. Products: Config Alert + Config Recover, sold separately and bundled | Config Alert = detection and alerting (Phase 1). Config Recover = versioned history and restore (Phase 2). Separate pricing allows MSPs to adopt incrementally; bundle discount incentivises full platform adoption. "UniFi Config Guard" retired — "UniFi" in product name violates Ubiquiti trademark guidelines. |
+| 2026-05-10 | Azure Container Apps for dashboard hosting over SWA, Vercel, and App Service | SWA: managed Next.js functions timed out at 583s consistently. Vercel: security breach disclosed May 2026. App Service: ~$13/month flat. Container Apps: ~$0 scale-to-zero, ~$1.50/day when warmed for demos. |
 | 2026-05-06 | Neon (serverless PostgreSQL) for dev deployment, Azure PostgreSQL deferred to production | Azure PostgreSQL Flexible Server (~$65 AUD/month) deferred until first design partner onboarding. Neon free tier (0.5GB, scales to zero) used for dev Azure deployment — fully PostgreSQL-compatible, no code changes required. Data residency (Neon runs on AWS, not Azure AUS East) is acceptable for dev; production must use Azure PostgreSQL AUS East for IRAP/compliance. Egress cost from Azure to Neon is negligible (~$0.0003/month at current poll volume). |
 | 2026-05-06 | App Settings for secrets in dev, Key Vault deferred to first real MSP credentials | Azure Key Vault adds managed identity + vault setup with no product value at dev scale. App Settings (encrypted at rest) are adequate until real MSP controller credentials enter the environment. Key Vault to be introduced at first design partner onboarding. |
 | 2026-05-06 | Slack alert hardcoded to critical + warning; per-channel severity routing deferred | Info severity suppressed from alerts — too noisy. Future OI-16: per-controller config in DB for severity filter and channel routing (Slack/email/Teams/PagerDuty). Build when second alert channel is added. |

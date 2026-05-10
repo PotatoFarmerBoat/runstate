@@ -92,6 +92,20 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      - name: Get current dashboard image tag
+        id: dashboard
+        run: |
+          CURRENT_IMAGE=$(az containerapp show \
+            --name ucg-dev-dashboard \
+            --resource-group ucg-dev \
+            --query "properties.template.containers[0].image" \
+            --output tsv 2>/dev/null || echo "")
+          if [ -z "$CURRENT_IMAGE" ] || [[ "$CURRENT_IMAGE" == *"containerapps-helloworld"* ]]; then
+            echo "tag=placeholder" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${CURRENT_IMAGE##*:}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy infrastructure (Bicep)
         run: |
           az deployment group create \
@@ -100,7 +114,9 @@ jobs:
             --parameters \
               location=australiaeast \
               functionAppName=ucg-dev-functions \
-              staticWebAppName=ucg-dev-dashboard \
+              containerAppName=ucg-dev-dashboard \
+              containerAppsEnvName=ucg-dev-env \
+              dashboardImageTag="${{ steps.dashboard.outputs.tag }}" \
               pgConnectionString="${{ secrets.PG_CONNECTION_STRING }}" \
               slackWebhookUrl="${{ secrets.SLACK_WEBHOOK_URL }}" \
               credentialEncryptionKey="${{ secrets.CREDENTIAL_ENCRYPTION_KEY }}" \
