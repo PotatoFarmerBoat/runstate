@@ -1,0 +1,23 @@
+{
+  "name": "@runstate/agent",
+  "version": "0.1.0",
+  "description": "RunState agent — polls a local UniFi controller and ships data to RunState cloud",
+  "type": "module",
+  "bin": {
+    "runstate-agent": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "commander": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

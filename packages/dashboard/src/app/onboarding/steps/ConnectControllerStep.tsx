@@ -266,7 +266,7 @@ export default function ConnectControllerStep({ onComplete }: Props) {
             <div className="space-y-4">
               <div className="border border-[#1E2D3D] rounded p-4 space-y-2">
                 <p className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">Run on your local machine</p>
-                <pre className="text-xs text-white bg-[#0A0F1A] rounded p-3 overflow-x-auto whitespace-pre-wrap break-all">{`npm install -g @runstate/agent\nsudo runstate-agent install \\\n  --token ${agentToken} \\\n  --controller ${agentControllerUrl}`}</pre>
+                <pre className="text-xs text-white bg-[#0A0F1A] rounded p-3 overflow-x-auto whitespace-pre-wrap break-all">{`npm install -g @runstate/agent\nsudo runstate-agent install \\\n  --token ${agentToken} \\\n  --controller ${agentControllerUrl} \\\n  --username <controller_username> \\\n  --password <controller_password>`}</pre>
                 <p className="text-xs text-[#4A5568]">This token is shown once. Copy it now — it cannot be retrieved later.</p>
               </div>
               <div className="border border-[#1E2D3D] rounded p-4">
