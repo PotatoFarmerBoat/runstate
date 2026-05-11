@@ -8,7 +8,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
-> Last updated: 2026-05-09 | Update this file at the end of every session.
+> Last updated: 2026-05-11 | Update this file at the end of every session.
 
 ---
 
@@ -223,10 +223,13 @@ Read the relevant module before working in that area. Claude Code is responsible
   - [x] Confirmed agent model is prerequisite for design partner connectivity — all target MSPs use Dream Machines behind NAT (OI-20 resolved)
 
 
-**Phase 2 Sprint 6 — Next:**
-- [ ] Agent model — lightweight process installed on MSP network, polls controller locally, ships snapshots/diffs outbound to Azure. Prerequisite for all design partner connections (Jason + Antony — all use Dream Machines behind NAT). PRD required before build. `Spec: Technical/AGENT.md`
-- [ ] Invite-code gate on onboarding (OI-25) -- before any public-facing marketing
-- [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification -- Antony, Jason unavailable until ~2026-05-18) `Spec: Technical/BACKUP.md §Restore Granularity`
+**Phase 2 Sprint 6 — Complete:**
+- [x] Agent model — lightweight process installed on MSP network, polls controller locally, ships snapshots/diffs outbound to Azure. Prerequisite for all design partner connections (Jason + Antony — all use Dream Machines behind NAT). Built 2026-05-11. `Spec: Technical/AGENT.md`
+
+**Phase 2 Sprint 7 — Next:**
+- [ ] Invite-code gate on onboarding (OI-25) — before any public-facing marketing
+- [ ] Confirm routing/portconf restore write path on a controller with those objects configured (design partner qualification) `Spec: Technical/BACKUP.md §Restore Granularity`
+- [ ] Onboard first design partner (Jason / Antony) — test full agent install flow end-to-end on a real MSP network
 
 ---
 
