@@ -267,9 +267,11 @@ No `npm install` required at runtime — the container is fully self-contained.
 
 ### Dockerfile
 
-`packages/dashboard/Dockerfile` copies the standalone build output and runs `node server.js`.
-Build context is `packages/dashboard/`. The CI builds with `next build` first, then
-`docker build` packages the output.
+`packages/dashboard/Dockerfile` copies the standalone build output and runs `node packages/dashboard/server.js`.
+Build context is `.` (repo root) — the Dockerfile COPYs from `packages/dashboard/.next/standalone/`
+which is relative to the repo root. The CI runs `next build` first, then `docker build`.
+The Next.js standalone output mirrors the monorepo directory structure, so the server entry point
+is at `packages/dashboard/server.js` inside the container, not at the root.
 
 ### GitHub Actions workflow
 
