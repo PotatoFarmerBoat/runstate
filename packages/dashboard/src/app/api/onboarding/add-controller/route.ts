@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { getUserByEntraId, createClientSiteAndController } from "@/lib/db";
 import { encrypt } from "@/lib/crypto";
 import { NextResponse } from "next/server";
+import { randomBytes, createHash } from "crypto";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -20,14 +21,14 @@ export async function POST(req: Request) {
     host?: string;
     username?: string;
     password?: string;
+    connectionType?: string;
   };
 
-  const { displayName, host, username, password } = body;
-  if (!displayName?.trim() || !host?.trim() || !username?.trim() || !password?.trim()) {
-    return NextResponse.json({ error: "All fields are required" }, { status: 400 });
+  const { displayName, host, connectionType = "direct" } = body;
+  if (!displayName?.trim() || !host?.trim()) {
+    return NextResponse.json({ error: "Display name and host are required" }, { status: 400 });
   }
 
-  // Fetch company name for blob container / site name
   const { Pool } = (await import("pg")).default;
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
@@ -38,10 +39,57 @@ export async function POST(req: Request) {
     [user.msp_tenant_id]
   );
   await pool.end();
-
   const companyName = tenantRow.rows[0]?.name ?? "My Company";
-  const passwordEnc = encrypt(password.trim());
 
+  if (connectionType === "agent") {
+    const agentToken = randomBytes(32).toString("hex");
+    const agentTokenHash = createHash("sha256").update(agentToken).digest("hex");
+
+    const db = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+    });
+    const client = await db.connect();
+    let controllerId: string;
+    try {
+      await client.query("BEGIN");
+
+      const blobContainer = `client-${user.msp_tenant_id}`;
+      const siteResult = await client.query<{ id: string }>(
+        `INSERT INTO client_sites (msp_tenant_id, name, retention_days, poll_interval_minutes, blob_container)
+         VALUES ($1, $2, 90, 15, $3)
+         RETURNING id`,
+        [user.msp_tenant_id, companyName, blobContainer]
+      );
+      const clientSiteId = siteResult.rows[0]!.id;
+
+      const ctrlResult = await client.query<{ id: string }>(
+        `INSERT INTO controllers (client_site_id, msp_tenant_id, display_name, host, connection_type, agent_token_hash)
+         VALUES ($1, $2, $3, $4, 'agent', $5)
+         RETURNING id`,
+        [clientSiteId, user.msp_tenant_id, displayName.trim(), host.trim().replace(/\/$/, ""), agentTokenHash]
+      );
+      controllerId = ctrlResult.rows[0]!.id;
+
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+      await db.end();
+    }
+
+    return NextResponse.json({ agentToken, controllerId });
+  }
+
+  // Direct path
+  const { username, password } = body;
+  if (!username?.trim() || !password?.trim()) {
+    return NextResponse.json({ error: "Username and password are required" }, { status: 400 });
+  }
+
+  const passwordEnc = encrypt(password.trim());
   const { controllerId, clientSiteId } = await createClientSiteAndController({
     mspTenantId: user.msp_tenant_id,
     companyName,

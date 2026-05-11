@@ -44,7 +44,8 @@ export async function getActiveControllers(): Promise<ActiveController[]> {
             cs.blob_container, cs.retention_days
      FROM controllers c
      JOIN client_sites cs ON cs.id = c.client_site_id
-     WHERE c.username IS NOT NULL AND c.password_enc IS NOT NULL`
+     WHERE c.username IS NOT NULL AND c.password_enc IS NOT NULL
+       AND c.connection_type = 'cloud'`
   );
   return result.rows.map((row) => ({
     controllerId: row.controller_id,

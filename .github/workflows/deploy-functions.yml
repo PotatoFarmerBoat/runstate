@@ -55,6 +55,7 @@ jobs:
         run: |
           psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate.sql
           psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-002.sql
+          psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-003.sql
 
       - name: Run tests
         run: npm test --workspaces --if-present

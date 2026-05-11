@@ -6,9 +6,14 @@ interface Props {
   onComplete: () => void;
 }
 
+type ConnectionType = "direct" | "agent";
 type TestState = "idle" | "testing" | "success" | "failed";
+type AgentState = "idle" | "generating" | "ready" | "error";
 
 export default function ConnectControllerStep({ onComplete }: Props) {
+  const [connectionType, setConnectionType] = useState<ConnectionType>("direct");
+
+  // Direct path state
   const [displayName, setDisplayName] = useState("");
   const [host, setHost] = useState("");
   const [username, setUsername] = useState("");
@@ -17,6 +22,14 @@ export default function ConnectControllerStep({ onComplete }: Props) {
   const [testError, setTestError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Agent path state
+  const [agentDisplayName, setAgentDisplayName] = useState("");
+  const [agentControllerUrl, setAgentControllerUrl] = useState("");
+  const [agentState, setAgentState] = useState<AgentState>("idle");
+  const [agentToken, setAgentToken] = useState<string | null>(null);
+  const [agentError, setAgentError] = useState<string | null>(null);
+  const [agentPolling, setAgentPolling] = useState(false);
 
   async function handleTest() {
     setTestState("testing");
@@ -40,7 +53,7 @@ export default function ConnectControllerStep({ onComplete }: Props) {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleDirectSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (testState !== "success") return;
     setSaveError(null);
@@ -49,7 +62,7 @@ export default function ConnectControllerStep({ onComplete }: Props) {
       const res = await fetch("/api/onboarding/add-controller", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ displayName, host, username, password }),
+        body: JSON.stringify({ displayName, host, username, password, connectionType: "direct" }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
@@ -64,126 +77,214 @@ export default function ConnectControllerStep({ onComplete }: Props) {
     }
   }
 
-  const fieldsComplete = host.trim() && username.trim() && password.trim();
+  async function handleGenerateToken() {
+    setAgentState("generating");
+    setAgentError(null);
+    try {
+      const res = await fetch("/api/onboarding/add-controller", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: agentDisplayName,
+          host: agentControllerUrl,
+          connectionType: "agent",
+        }),
+      });
+      const data = (await res.json()) as { agentToken?: string; controllerId?: string; error?: string };
+      if (!res.ok || !data.agentToken || !data.controllerId) {
+        setAgentState("error");
+        setAgentError(data.error ?? "Failed to generate token");
+        return;
+      }
+      setAgentToken(data.agentToken);
+      setAgentState("ready");
+      startAgentPolling(data.controllerId);
+    } catch {
+      setAgentState("error");
+      setAgentError("Network error — please try again");
+    }
+  }
+
+  function startAgentPolling(cid: string) {
+    setAgentPolling(true);
+    const deadline = Date.now() + 5 * 60 * 1000;
+    const interval = setInterval(async () => {
+      if (Date.now() > deadline) {
+        clearInterval(interval);
+        setAgentPolling(false);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/onboarding/agent-status?controllerId=${cid}`);
+        const data = (await res.json()) as { connected: boolean };
+        if (data.connected) {
+          clearInterval(interval);
+          setAgentPolling(false);
+          onComplete();
+        }
+      } catch {
+        // ignore transient errors, keep polling
+      }
+    }, 5000);
+  }
+
+  const agentFieldsComplete = agentDisplayName.trim() && agentControllerUrl.trim();
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div>
-        <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">
-          Controller name
-        </label>
-        <input
-          type="text"
-          value={displayName}
-          onChange={(e) => { setDisplayName(e.target.value); setTestState("idle"); }}
-          placeholder="Production — Sydney"
-          required
-          className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
-        />
-      </div>
-      <div>
-        <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">
-          Controller URL
-        </label>
-        <input
-          type="url"
-          value={host}
-          onChange={(e) => { setHost(e.target.value); setTestState("idle"); }}
-          placeholder="https://unifi.yourdomain.com"
-          required
-          className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
-        />
-        <p className="text-xs text-[#4A5568] mt-1">
-          Self-hosted UniFi Network Application on a public server. UDM behind NAT is not supported in this version.
-        </p>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">
-            Username
-          </label>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => { setUsername(e.target.value); setTestState("idle"); }}
-            placeholder="admin"
-            required
-            autoComplete="off"
-            className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">
-            Password
-          </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => { setPassword(e.target.value); setTestState("idle"); }}
-            placeholder="••••••••"
-            required
-            autoComplete="new-password"
-            className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
-          />
-        </div>
+    <div>
+      <div className="flex rounded border border-[#1E2D3D] mb-6 overflow-hidden">
+        {(["direct", "agent"] as ConnectionType[]).map((type) => (
+          <button
+            key={type}
+            type="button"
+            onClick={() => setConnectionType(type)}
+            className={`flex-1 py-2 text-sm font-medium transition-colors ${
+              connectionType === type
+                ? "bg-[#006FFF] text-white"
+                : "bg-transparent text-[#8B9AAB] hover:text-white"
+            }`}
+          >
+            {type === "direct" ? "Direct (public URL)" : "Agent (behind NAT)"}
+          </button>
+        ))}
       </div>
 
-      {/* Connection test */}
-      <div className="border border-[#1E2D3D] rounded p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">
-            Connection test
-          </span>
-          {testState === "success" && (
-            <span className="flex items-center gap-1.5 text-xs text-green-400">
-              <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />
-              Connected
-            </span>
+      {connectionType === "direct" && (
+        <form onSubmit={handleDirectSubmit} className="space-y-5">
+          <div>
+            <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">
+              Controller name
+            </label>
+            <input type="text" value={displayName}
+              onChange={(e) => { setDisplayName(e.target.value); setTestState("idle"); }}
+              placeholder="Production — Sydney" required
+              className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">
+              Controller URL
+            </label>
+            <input type="url" value={host}
+              onChange={(e) => { setHost(e.target.value); setTestState("idle"); }}
+              placeholder="https://unifi.yourdomain.com" required
+              className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
+            />
+            <p className="text-xs text-[#4A5568] mt-1">Self-hosted UniFi Network Application on a public server.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">Username</label>
+              <input type="text" value={username}
+                onChange={(e) => { setUsername(e.target.value); setTestState("idle"); }}
+                placeholder="admin" required autoComplete="off"
+                className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">Password</label>
+              <input type="password" value={password}
+                onChange={(e) => { setPassword(e.target.value); setTestState("idle"); }}
+                placeholder="••••••••" required autoComplete="new-password"
+                className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
+              />
+            </div>
+          </div>
+          <div className="border border-[#1E2D3D] rounded p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">Connection test</span>
+              {testState === "success" && (
+                <span className="flex items-center gap-1.5 text-xs text-green-400">
+                  <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />Connected
+                </span>
+              )}
+              {testState === "failed" && (
+                <span className="flex items-center gap-1.5 text-xs text-red-400">
+                  <span className="w-2 h-2 rounded-full bg-red-400 inline-block" />Failed
+                </span>
+              )}
+              {testState === "testing" && (
+                <span className="flex items-center gap-1.5 text-xs text-[#8B9AAB]">
+                  <span className="w-2 h-2 rounded-full bg-yellow-400 inline-block animate-pulse" />Testing…
+                </span>
+              )}
+            </div>
+            {testError && <p className="text-xs text-red-400">{testError}</p>}
+            <button type="button" onClick={handleTest}
+              disabled={!(host.trim() && username.trim() && password.trim()) || testState === "testing"}
+              className="w-full border border-[#006FFF] text-[#006FFF] hover:bg-[#006FFF]/10 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium py-2 rounded transition-colors">
+              {testState === "testing" ? "Testing connection…" : "Test connection"}
+            </button>
+          </div>
+          {saveError && (
+            <p className="text-xs text-red-400 bg-red-900/20 border border-red-800/40 rounded px-3 py-2">{saveError}</p>
           )}
-          {testState === "failed" && (
-            <span className="flex items-center gap-1.5 text-xs text-red-400">
-              <span className="w-2 h-2 rounded-full bg-red-400 inline-block" />
-              Failed
-            </span>
+          <button type="submit" disabled={testState !== "success" || !displayName.trim() || saving}
+            className="w-full bg-[#006FFF] hover:bg-[#0060E0] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium py-2.5 rounded transition-colors">
+            {saving ? "Saving…" : "Add controller"}
+          </button>
+          {testState !== "success" && (
+            <p className="text-xs text-center text-[#4A5568]">Test connection before adding</p>
           )}
-          {testState === "testing" && (
-            <span className="flex items-center gap-1.5 text-xs text-[#8B9AAB]">
-              <span className="w-2 h-2 rounded-full bg-yellow-400 inline-block animate-pulse" />
-              Testing…
-            </span>
-          )}
-        </div>
-        {testError && (
-          <p className="text-xs text-red-400">{testError}</p>
-        )}
-        <button
-          type="button"
-          onClick={handleTest}
-          disabled={!fieldsComplete || testState === "testing"}
-          className="w-full border border-[#006FFF] text-[#006FFF] hover:bg-[#006FFF]/10 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium py-2 rounded transition-colors"
-        >
-          {testState === "testing" ? "Testing connection…" : "Test connection"}
-        </button>
-      </div>
-
-      {saveError && (
-        <p className="text-xs text-red-400 bg-red-900/20 border border-red-800/40 rounded px-3 py-2">
-          {saveError}
-        </p>
+        </form>
       )}
 
-      <button
-        type="submit"
-        disabled={testState !== "success" || !displayName.trim() || saving}
-        className="w-full bg-[#006FFF] hover:bg-[#0060E0] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium py-2.5 rounded transition-colors"
-      >
-        {saving ? "Saving…" : "Add controller"}
-      </button>
-      {testState !== "success" && (
-        <p className="text-xs text-center text-[#4A5568]">
-          Test connection before adding
-        </p>
+      {connectionType === "agent" && (
+        <div className="space-y-5">
+          <p className="text-xs text-[#8B9AAB]">
+            Install a lightweight agent on your local network. It polls the controller and ships data outbound — no inbound firewall rules required.
+          </p>
+          {agentState === "idle" && (
+            <>
+              <div>
+                <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">Controller name</label>
+                <input type="text" value={agentDisplayName} onChange={(e) => setAgentDisplayName(e.target.value)}
+                  placeholder="Client Site — Melbourne"
+                  className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#8B9AAB] uppercase tracking-wider mb-1.5">Controller local IP or URL</label>
+                <input type="text" value={agentControllerUrl} onChange={(e) => setAgentControllerUrl(e.target.value)}
+                  placeholder="https://192.168.1.1"
+                  className="w-full bg-[#0D1117] border border-[#1E2D3D] rounded text-sm text-white placeholder-[#4A5568] px-3 py-2.5 focus:outline-none focus:border-[#006FFF] transition-colors"
+                />
+              </div>
+              {agentError && (
+                <p className="text-xs text-red-400 bg-red-900/20 border border-red-800/40 rounded px-3 py-2">{agentError}</p>
+              )}
+              <button type="button" onClick={handleGenerateToken} disabled={!agentFieldsComplete}
+                className="w-full bg-[#006FFF] hover:bg-[#0060E0] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium py-2.5 rounded transition-colors">
+                Generate install command
+              </button>
+            </>
+          )}
+          {agentState === "generating" && (
+            <p className="text-sm text-[#8B9AAB] text-center py-4">Generating agent token…</p>
+          )}
+          {agentState === "ready" && agentToken && (
+            <div className="space-y-4">
+              <div className="border border-[#1E2D3D] rounded p-4 space-y-2">
+                <p className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">Run on your local machine</p>
+                <pre className="text-xs text-white bg-[#0A0F1A] rounded p-3 overflow-x-auto whitespace-pre-wrap break-all">{`npm install -g @runstate/agent\nsudo runstate-agent install \\\n  --token ${agentToken} \\\n  --controller ${agentControllerUrl}`}</pre>
+                <p className="text-xs text-[#4A5568]">This token is shown once. Copy it now — it cannot be retrieved later.</p>
+              </div>
+              <div className="border border-[#1E2D3D] rounded p-4">
+                <div className="flex items-center gap-2">
+                  {agentPolling ? (
+                    <><span className="w-2 h-2 rounded-full bg-yellow-400 inline-block animate-pulse" /><span className="text-xs text-[#8B9AAB]">Waiting for agent to connect…</span></>
+                  ) : (
+                    <><span className="w-2 h-2 rounded-full bg-[#4A5568] inline-block" /><span className="text-xs text-[#4A5568]">Polling timed out — install the agent and it will connect on its next poll.</span></>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          {agentState === "error" && (
+            <p className="text-xs text-red-400 bg-red-900/20 border border-red-800/40 rounded px-3 py-2">{agentError}</p>
+          )}
+        </div>
       )}
-    </form>
+    </div>
   );
 }
