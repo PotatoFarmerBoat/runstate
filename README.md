@@ -6,7 +6,7 @@ Network configuration management for MSPs running UniFi infrastructure.
 
 **Config Recover** versions complete configuration history and enables rapid restore to any previous state.
 
-> Design partner access: [app.runstate.one](https://ucg-dev-dashboard.gentlebush-a36b3acd.australiaeast.azurecontainerapps.io) — invite only.
+> **Azure dev environment is currently offline.** Rebuild by pushing to main — GitHub Actions redeploys the full stack in ~5 minutes.
 
 ---
 

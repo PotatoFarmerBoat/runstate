@@ -138,7 +138,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 - [x] Semantic diff layer — per-endpoint schemas, severity model (critical/warning/info), sensitive field masking, /stat/device noise suppression. 32 tests. — 2026-05-06
 - [x] Snapshot storage — `packages/storage/` with Azurite blob + PostgreSQL. 10 integration tests passing. Full poller loop verified: 8 endpoints polled, blobs written to Azurite, metadata rows in DB, diff path fires "No changes detected" on second poll. — 2026-05-05
 - [x] Slack alert dispatch — `packages/alerts/` with Block Kit format (red=critical, yellow=warning). Verified end-to-end: added firewall rule detected as critical, Slack alert delivered, `alert_sent=true` in DB. — 2026-05-06
-- [x] Azure deployment (dev environment) — 2026-05-06. Function App: ucg-dev-functions.azurewebsites.net (Australia East). Storage: ucgcxinnkab22zly. CI/CD: GitHub Actions green. Neon schema migrated. All tests passing (63 tests across connector/diff-engine/storage/alerts).
+- [x] Azure deployment (dev environment) — 2026-05-06. Function App: ucg-dev-functions.azurewebsites.net (Australia East). Storage: ucgcxinnkab22zly. CI/CD: GitHub Actions green. Neon schema migrated. All tests passing (63 tests across connector/diff-engine/storage/alerts). **Torn down 2026-05-13 — no active design partners yet. Rebuild: `git push origin main`.**
 - [x] Basic MSP dashboard (Next.js) — 2026-05-08
   - [x] Auth vendor decision: Entra External ID selected — 2026-05-07
   - [x] Entra External ID tenant created: RunState (`runstate.onmicrosoft.com`), Australia East, Go-Local data residency enabled — 2026-05-07
@@ -208,7 +208,7 @@ Read the relevant module before working in that area. Claude Code is responsible
   - Bugs fixed: NODE_TLS_REJECT_UNAUTHORIZED=0 in .env.local; suppressHydrationWarning on date cell; try/catch surfaces real error in modal
   - End-to-end verified: "RESTORE UI TEST" rule detected as critical alert → Restore to before → preview showed Will remove (1) → Confirm → Restore complete, auto-snapshot saved (264cfcaa)
 **Phase 2 Sprint 5 — Complete:**
-- [x] Deploy dashboard to Azure Container Apps (scale-to-zero, ~$0) — Complete 2026-05-10. Live: `https://ucg-dev-dashboard.gentlebush-a36b3acd.australiaeast.azurecontainerapps.io`
+- [x] Deploy dashboard to Azure Container Apps (scale-to-zero, ~$0) — Complete 2026-05-10. **Azure torn down 2026-05-13 to eliminate costs — rebuild via `git push origin main`.**
   - [x] Decision: Container Apps over SWA (warm up timeout) and Vercel (security breach May 2026) and App Service (Container Apps more cost-efficient at scale with on-demand warm-up for demos)
   - [x] Update SOFTWARE.md §Dashboard Deployment — replaced SWA spec with Container Apps
   - [x] Update COSTS.md — ACR Basic (~$8 AUD/mo) + Container Apps scale-to-zero (~$0)

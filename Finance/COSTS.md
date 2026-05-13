@@ -239,3 +239,17 @@ These are known upcoming costs that have not yet been incurred.
 | Second alert channel (email/Teams/PagerDuty) | Azure Service Bus | ~$0.10 AUD/mo | Standard tier. 13M messages/month included. |
 | NAT traversal for UDM-behind-NAT scenario | Azure Functions Premium plan | ~$150 AUD/mo | Only if OI-20 scenario 2 is validated by design partners — do not incur speculatively. |
 | Static Web Apps (dashboard hosting) | Azure Static Web Apps | $0 (Free tier) or ~$13 AUD/mo (Standard) | Free tier: 100GB bandwidth, custom domains. Standard adds SLA + staging environments. |
+
+---
+
+## Azure Dev Environment Status
+
+**Torn down: 2026-05-13.** All `ucg-dev` resource group resources deleted to eliminate ~$10-12 AUD/month in standing costs while no design partners are active.
+
+| What was deleted | Monthly saving |
+|---|---|
+| ACR Basic (ucgacrcxinnkab22zly) | ~$8 AUD |
+| Container Apps Environment (ucg-dev-env) | ~$2-4 AUD |
+| Storage Account, Function App, App Service Plan | ~$0.50 AUD |
+
+**Rebuild:** `git push origin main` — GitHub Actions recreates full infrastructure via Bicep and redeploys all services in ~5 minutes. Neon DB is unaffected (not in Azure).

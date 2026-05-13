@@ -229,6 +229,8 @@ Local (VM 108) → git push → GitHub Actions → tests → deploy to Azure (de
 
 **Function App URL:** ucg-dev-functions.azurewebsites.net
 
+> **Status: OFFLINE** — Azure dev environment torn down 2026-05-13 to eliminate running costs. No active design partners. Rebuild: push any commit to main branch — GitHub Actions redeploys full stack (Bicep infra + Functions + dashboard) in ~5 minutes.
+
 ### Secrets
 All secrets in GitHub Secrets → Azure App Settings. Never in code or parameter files.
 Storage connection string is wired automatically from Bicep (`listKeys()`).
@@ -257,7 +259,9 @@ with full control over the Node.js runtime.
 All provisioned via `infra/main.bicep`. ACR admin user enabled for registry auth.
 
 **Production URL format:** `https://ucg-dev-dashboard.<env-domain>.australiaeast.azurecontainerapps.io`
-URL is stable — does not change between deployments.
+URL is stable after first deployment — does not change between redeployments.
+
+> **Status: OFFLINE** — torn down 2026-05-13. See Functions section above.
 
 ### Next.js configuration
 

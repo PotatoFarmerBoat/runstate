@@ -78,7 +78,7 @@ A successful install looks like:
 
 RunState agent installed successfully.
 Controller: https://192.168.1.1
-Ingest:     https://ucg-dev-functions.azurewebsites.net/api/agent/ingest
+Ingest:     https://ucg-dev-functions.azurewebsites.net/api/agent/ingest  ← offline until Azure redeployed
 
 Check status with: systemctl status runstate-agent
 ```
