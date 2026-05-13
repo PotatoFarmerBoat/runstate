@@ -9,36 +9,49 @@ Use this path when your controller is a **Dream Machine, UDM-Pro, or any control
 ## Prerequisites
 
 - A Linux machine with network access to your UniFi controller (Ubuntu 20.04+ or Debian 11+ recommended)
-- Node.js 18 or later — [install guide](https://nodejs.org/en/download/package-manager)
+- Node.js 18 or later
 - `systemd` (standard on Ubuntu/Debian)
 - Root or sudo access
 
-To check Node.js is installed:
+**Installing Node.js:**
 ```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
 node --version   # should print v18.x or higher
 ```
 
 ---
 
-## Step 1 — Get your token from the RunState dashboard
+## Step 1 — Get your install package and token from RunState
 
-1. Sign in at [RunState dashboard](https://ucg-dev-dashboard.gentlebush-a36b3acd.australiaeast.azurecontainerapps.io)
-2. Go through the onboarding wizard and select **Agent (behind NAT)**
-3. Enter your controller's local IP or URL (e.g. `https://192.168.1.1`)
-4. Click **Generate install command**
-5. Copy the full install command — the token is shown **once only** and cannot be retrieved again
+RunState will provide you with:
+- A `.tgz` install package (e.g. `runstate-agent-0.1.0.tgz`)
+- An agent token, generated specifically for your controller — **shown once only**
+
+> **Note:** Once the agent is available on the public npm registry, Step 2 will simplify to a single `npm install -g @runstate/agent` command. For now, install from the provided `.tgz` file.
 
 ---
 
-## Step 2 — Run the install command
+## Step 2 — Install the agent
 
-On your local machine (the one with LAN access to the controller), run:
+Copy the `.tgz` file to your local machine, then run:
 
 ```bash
-npm install -g @runstate/agent
+sudo npm install -g ./runstate-agent-0.1.0.tgz
+```
 
+Verify the install worked:
+```bash
+runstate-agent --version
+```
+
+---
+
+## Step 3 — Run the install command
+
+```bash
 sudo runstate-agent install \
-  --token <your-token-from-dashboard> \
+  --token <your-token-from-runstate> \
   --controller https://192.168.1.1 \
   --username <unifi-username> \
   --password <unifi-password>
@@ -64,17 +77,21 @@ A successful install looks like:
      First poll complete.
 
 RunState agent installed successfully.
+Controller: https://192.168.1.1
+Ingest:     https://ucg-dev-functions.azurewebsites.net/api/agent/ingest
+
+Check status with: systemctl status runstate-agent
 ```
 
 ---
 
-## Step 3 — Verify it's running
+## Step 4 — Verify it's running
 
 ```bash
 systemctl status runstate-agent
 ```
 
-You should see `Active: active (running)`. The dashboard will also show the controller as connected within 30 seconds of the first poll completing.
+You should see `Active: active (running)`. The RunState dashboard will show the controller as connected within 30 seconds of the first poll completing.
 
 ---
 
@@ -98,13 +115,13 @@ The agent logs each poll cycle and any errors. A healthy agent looks like:
 Check your username and password. The account needs at least read-only access to the controller.
 
 **"UniFi login failed: HTTP 500 / connection refused"**
-The `--controller` URL can't be reached from this machine. Check the IP and that the machine is on the same network as the controller. Try `curl -k https://192.168.1.1` to confirm connectivity.
+The `--controller` URL can't be reached from this machine. Check the IP and confirm the machine is on the same network as the controller. Try `curl -k https://192.168.1.1` to test connectivity.
 
 **Service shows "failed" in systemctl**
 Run `journalctl -u runstate-agent --no-pager -n 50` to see the full error. The most common cause is a credentials problem — re-run the install command with corrected credentials.
 
 **Token already used / invalid token**
-Each token is single-use for setup but permanent for polling. If you see a 401 error in logs after a previously working install, contact RunState — the token may need rotation.
+Each token is permanent for polling once installed. If you see a 401 error in logs after a previously working install, contact RunState — the token may need rotation.
 
 ---
 
@@ -112,7 +129,7 @@ Each token is single-use for setup but permanent for polling. If you see a 401 e
 
 - Your controller credentials are encrypted at rest using AES-256-GCM. The encryption key is derived from your agent token — the token is the only secret you handle.
 - The config file at `/etc/runstate-agent/config.json` is readable by root only (mode 600).
-- The agent only makes outbound HTTPS connections. No inbound ports are opened.
+- The agent only makes outbound HTTPS connections. No inbound ports are opened on your network.
 - Each agent token is scoped to a single controller — compromising one token affects only that controller's data.
 
 ---
@@ -124,15 +141,16 @@ sudo systemctl disable --now runstate-agent
 sudo rm /etc/systemd/system/runstate-agent.service
 sudo rm -rf /etc/runstate-agent
 sudo systemctl daemon-reload
-npm uninstall -g @runstate/agent
+sudo npm uninstall -g @runstate/agent
 ```
 
 ---
 
 ## Updating
 
+When RunState provides a new version:
 ```bash
-sudo npm update -g @runstate/agent
+sudo npm install -g ./runstate-agent-<new-version>.tgz
 sudo systemctl restart runstate-agent
 ```
 
@@ -142,13 +160,15 @@ sudo systemctl restart runstate-agent
 
 The agent polls these UniFi configuration endpoints every 15 minutes:
 
-- Firewall rules
-- Network configuration
-- Wireless networks (SSIDs)
-- Port forwarding rules
-- Static routes
-- Switch port profiles
-- SMTP settings
-- Device status
+| Endpoint | What it covers |
+|---|---|
+| Firewall rules | All LAN/WAN firewall rules |
+| Network configuration | VLANs, DHCP, routing |
+| Wireless networks | SSIDs, security settings |
+| Port forwarding | NAT rules |
+| Static routes | Custom routing entries |
+| Switch port profiles | Port configurations |
+| SMTP settings | Email relay configuration |
+| Device status | Connected device inventory |
 
-All raw data is sent to RunState cloud where diffs, alerts, and snapshots are processed. The agent itself does not compute diffs or store data locally.
+All data is sent to RunState cloud where diffs, alerts, and snapshots are processed. The agent does not compute diffs or store data locally.
