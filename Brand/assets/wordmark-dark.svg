@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 60" role="img" aria-label="RunState logotype">
+  <title>RunState</title>
+  <desc>RunState wordmark for use on dark surfaces</desc>
+  <text
+    x="0"
+    y="46"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-size="48"
+    letter-spacing="-1.68"
+  >
+    <tspan font-weight="400" fill="#E8ECF1">Run</tspan><tspan font-weight="700" fill="#006FFF">State</tspan>
+  </text>
+</svg>

@@ -6,6 +6,40 @@
 
 ---
 
+## [2026-05-17] — Session 9: Brand identity, marketing website v1 shipped to staging
+
+### What was built
+- **Brand foundation** — `Brand/BRAND-BRIEF.md` v1.0 (positioning, audience map, voice rules, competitive frame, north-star feelings); `Brand/IDENTITY.md` v1.1 (dark dashboard palette + light marketing palette, Inter + JetBrains Mono type stack, 4px spacing, Lucide icons, "theme by audience" principle); `Brand/WEBSITE-COPY.md` v1.0 (full marketing copy with Voice Checklist self-QA); `Brand/COWORK.md` workflow for claude.ai brand-asset generation
+- **Logo assets** — 4 SVGs generated via claude.ai (mark, mark-bare, wordmark-light, wordmark-dark) per `Brand/logos/` prompts (Direction A "state stack" + Direction E "wordmark + accent")
+- **Marketing website v1 — live at `https://stage.runstate.one`** — Astro 6 + Tailwind 4 + TypeScript scaffold, design tokens via `@theme` in CSS, 8 section components (Hero, HowItWorks, ConfigAlert with live alerts demo, ConfigRecover, Compliance, Pricing, CustomerQuote, FooterCTA), Layout with sticky nav + announcement bar + footer, Access Request page with Web3Forms-wired form. Verified end-to-end including real browser submission delivering to `accounts@runstate.one`. Trademark disclaimer in footer per `Legal/UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md` §3.
+- **Hosting + DNS** — Cloudflare Pages free tier, `runstate-one/marketing-site` GitHub repo (private), `stage.runstate.one` custom domain with Cloudflare Universal SSL; per-surface deviation from CLAUDE.md §Architecture Azure SWA lock (logged in Key Decisions 2026-05-17)
+- **VM 108 infrastructure fixes** — RAM bumped 1.5GB → 4GB (was supposed to be 4GB per 2026-05-08 note but reverted); CPU type bumped `kvm64` → `host` to expose Ryzen 7 5700G flags (SSE4.2/AVX/AVX2) needed by sharp and native-binary npm packages; ImageMagick installed for SVG → ICO conversion
+- **Rebrand cleanup planning** — `Planning/PLAN-rebrand-rename.md` written covering 6-phase rebrand (GitHub repo, VM 108 path, npm packages, Azure resources, docs, agent config); 5 decisions (D1–D5) pending sign-off before execution
+- **Operational hygiene** — `Finance/COSTS.md` updated (marketing-site stack $0/mo); 6 new OIs (OI-54..OI-59); CHANGELOG.md, OPS.md, LICENSING.md, SOFTWARE.md and OI-19 corrected for the `accounts@runstate.com` typo discovery (stranger's domain) and the `runstate-one` GitHub org name (bare `RunState` is taken by Zac's personal GitHub user account)
+
+### What this means
+**First externally-shareable surface for RunState is live.** Design-partner conversations can now point at `stage.runstate.one` instead of a deck or a verbal pitch. Form submissions go straight to `accounts@runstate.one`. The Sprint 5 branding push is half done — item 1 (marketing website) ticked complete; item 2 (rebrand cleanup) ready when Zac is. Production launch at apex `runstate.one` is held back behind v2 blockers (Privacy/ToS, OG image, real customer quote, contact endpoint, pricing decision per OI-06).
+
+### Plan deviations recorded
+- **Astro 6 / Tailwind 4** instead of plan-stated Astro 4 / Tailwind 3 — current stable; Tailwind 4 abandoned `tailwind.config.mjs` in favour of `@theme` in CSS
+- **Cloudflare Pages** instead of plan-stated Azure SWA for marketing site — per-surface deviation; product dashboard remains on Azure
+- **Web3Forms** form backend instead of Azure Function — browser-direct POST, no backend code
+- **Inline SVG icons** instead of Lucide library install — 4 icons total, library overhead not justified
+- **`stage.runstate.one`** kept (not promoted to apex `runstate.one`) — v2 blockers above pending
+
+### Documentation updated
+- CLAUDE.md — sprint item 1 ticked, Key Decisions Log entry added for per-surface hosting, OI-19 corrected (org is `runstate-one` not bare `RunState`), 6 new OIs (54–59), "Last updated" stamp bumped
+- Planning/PLAN-marketing-site-v1.md — all 8 tasks ticked with deviation notes
+- Planning/PLAN-rebrand-rename.md — new file
+- Brand/BRAND-BRIEF.md, Brand/IDENTITY.md, Brand/WEBSITE-COPY.md, Brand/COWORK.md — new files
+- Brand/logos/ — README + 2 prompt files + 4 SVG assets
+- Finance/COSTS.md — marketing-site stack added ($0/mo)
+- Legal/LICENSING.md — trademark section updated to "Resolved" with rebrand note
+- Operations/OPS.md — GitHub row corrected, admin checklist updated for `runstate-one` org
+- CHANGELOG.md — this entry
+
+---
+
 ## [2026-05-08] — Session 8: Dashboard verified end-to-end, Phase 1 complete
 
 ### What was built
@@ -34,7 +68,7 @@
 ### What was built
 - Company name finalised: **RunState**. Products: **Config Alert** (Phase 1) and **Config Recover** (Phase 2). "UniFi Config Guard" retired — "UniFi" in product name violates Ubiquiti trademark guidelines.
 - Domain registered: RunState.one
-- GitHub org created: github.com/RunState (via accounts@runstate.one)
+- ~~GitHub org created: github.com/RunState (via accounts@runstate.one)~~ — **Corrected 2026-05-16:** this was misreported; the bare `RunState` name on GitHub was already held by an unrelated party. Org `github.com/runstate-one` created 2026-05-16 instead. See OI-19.
 - Azure subscription created under runstate.one tenancy (separate from simandl.com.au)
 - Entra External ID tenant provisioned: RunState (`runstate.onmicrosoft.com`), Australia East, Go-Local data residency enabled
 - App registration created: RunState Dashboard. Tenant ID + Client ID + Secret in 1Password RunState vault

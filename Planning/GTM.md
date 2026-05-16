@@ -2,7 +2,7 @@
 
 > Status: Wireframe — populate as design partner conversations happen
 > Last updated: May 2026
-> Source for market sizing: UCG-Financial-Assumptions-Register-v1.0 (Reference/). Confidence ratings per that document.
+> Source for market sizing: Financial-Assumptions-Register-v1.0 (Reference/). Confidence ratings per that document.
 
 ## Market Sizing — Australian and Global
 
@@ -12,9 +12,9 @@
 |---|---|---|---|---|
 | UniFi — Australia | ~300–500 MSPs | ~$536k | ESTIMATED | MSP count is weakest assumption — needs Leader validation |
 | UniFi — Global | 5k–15k MSPs | $15–30M | ESTIMATED | 100k–300k business deployments globally |
-| Meraki — Australia (Phase 3) | ~500–1,500 MSPs | $2.2–7.2M | ESTIMATED | More mature, more competitive channel than UniFi |
-| Meraki — Global (Phase 3) | ~40k–80k MSPs | $18–57M | ESTIMATED | 5M confirmed networks (Cisco, Sept 2024) |
-| Combined platform (Phase 4) | ~65k MSPs total | $80–200M+ | DIRECTIONAL | Requires Phase 3 validation first |
+| ~~Meraki — Australia (Phase 3)~~ | ~~500–1,500 MSPs~~ | ~~$2.2–7.2M~~ | **CANCELLED** | **2026-05-13: Meraki declining (→ Cisco Catalyst). Config managed natively by Cisco — no MSP tooling gap. Source: Sunny Arora, ex-Country Manager Meraki India.** |
+| ~~Meraki — Global (Phase 3)~~ | ~~40k–80k MSPs~~ | ~~$18–57M~~ | **CANCELLED** | **Same rationale as above. Removed from TAM model.** |
+| ~~Combined platform (Phase 4)~~ | ~~65k MSPs total~~ | ~~$80–200M+~~ | **CANCELLED** | **Dependent on Meraki Phase 3 which is cancelled. Multi-vendor expansion, if pursued, requires a different platform.** |
 
 ### The Critical Unvalidated Assumption
 
@@ -194,6 +194,34 @@ Target: 5 conversations booked within 30 days of MVP being demoable.
 - Cyber consultants: CyberCX, Tesserent, Cliffside, Sekuro — get on their Essential Eight tooling recommendation list
 - SEO targets: "UniFi config backup", "UniFi change management MSP", "Essential Eight network backup"
 - YouTube demo video (only when UX is polished enough that the product sells itself on screen)
+
+#### Phase 2 — International Beachhead (Month 12–18, concurrent)
+
+> **This lane is required for the $500k ARR Phase 3 gate.** The AUS SAM
+> ceiling is ~$485k ARR at full penetration — international expansion is
+> not a stretch goal, it is a structural necessity. Added 2026-05-11
+> following Finance/FEASIBILITY.md PROCEED decision.
+
+**Target markets (priority order):**
+1. **New Zealand** — same language, same Essential Eight compliance framework
+   (NCSC NZ aligns closely with ACSC ASD), same UniFi MSP dynamics, no
+   additional localisation required. Lowest-friction international market.
+2. **United Kingdom** — large MSP market, Cyber Essentials compliance angle
+   (analog to Essential Eight), strong UniFi adoption in SMB. Language match.
+3. **Canada** — similar compliance landscape (CCCS), large MSP market, time
+   zone advantage for US-adjacent future expansion.
+
+**Gate:** Validate AUS product-market fit with first 5 paying AUS customers
+before investing GTM time in international markets. Do not begin international
+outreach before this gate — the product story must be proven locally first.
+
+**GTM motion (international):** Same as AUS Phase 1. Zac's professional
+network (Veeam Presidents Club contacts are global). r/msp is international
+and already in the community plan. No localisation required for Phase 1
+international markets — product, dashboard, and billing are already
+English-only.
+
+**Success signal:** First paying non-AUS customer by Month 18.
 
 ### Phase 3 — Leader Channel (Post 10 paying customers)
 

@@ -47,7 +47,7 @@ Each board pack must include (one page max):
 
 ## Finance Model
 
-> Source: UCG-Financial-Assumptions-Register-v1.0 (Reference/). Confidence ratings per that document.
+> Source: Financial-Assumptions-Register-v1.0 (Reference/). Confidence ratings per that document.
 
 ### Startup Capital Requirements — Solo Path
 
@@ -111,7 +111,7 @@ Zac's time is sweat equity — not a cash cost. Pre-revenue monthly burn is ~$60
 | Month 24 | $50k MRR | ~330–1,000 MSPs | Requires community or Leader channel activating |
 | Month 36 | $100k MRR | ~670–2,000 MSPs | Phase 3 territory — Meraki connector likely needed |
 
-These milestones require customer acquisition rate, conversion rate, and churn assumptions before they can be validated. See gap register (Reference/UCG-Financial-Assumptions-Register-v1.0.docx).
+These milestones require customer acquisition rate, conversion rate, and churn assumptions before they can be validated. See gap register (Reference/Financial-Assumptions-Register-v1.0.docx).
 
 ### Key Modelling Gaps (Critical)
 
@@ -121,13 +121,13 @@ These milestones require customer acquisition rate, conversion rate, and churn a
 | Customer acquisition rate | Revenue milestones cannot be validated without this | Design partner conversations + Leader call |
 | Churn rate assumption | Zero churn assumed implicitly — 3% monthly at $10k MRR = $300/month lost | Use 2–5% industry benchmark until validated |
 
-Full gap register: `Reference/UCG-Financial-Assumptions-Register-v1.0.docx`
+Full gap register: `Reference/Financial-Assumptions-Register-v1.0.docx`
 
 ## Tooling Stack
 
 | Tool | Purpose | Cost | Status |
 |---|---|---|---|
-| GitHub | Code hosting + CI/CD | Free | ✅ Active — org: github.com/RunState (migrate repo from PotatoFarmerBoat before design partner onboarding) |
+| GitHub | Code hosting + CI/CD | Free | 🟠 Org being created 2026-05-16 — github.com/runstate-one (corrected from earlier `RunState` claim which was held by an unrelated party — see OI-19). Existing repo at github.com/PotatoFarmerBoat/unifi-config-guard to migrate as part of Sprint 5 rebrand cleanup. |
 | Azure | Infrastructure | Pay-as-you-go | ✅ Active — ucg-dev resource group, Australia East. Function App deployed. CI/CD green. |
 | Entra External ID | Authentication | Free to 50k MAU | ✅ Active — tenant: runstate.onmicrosoft.com. App registration: RunState Dashboard. MFA CA policy enabled. |
 | Neon | Dev PostgreSQL | Free tier (0.5GB) | ✅ Active — project: runstate-dev. Replace with Azure PostgreSQL AUS East at first design partner. |
@@ -144,7 +144,7 @@ Full gap register: `Reference/UCG-Financial-Assumptions-Register-v1.0.docx`
 - [ ] Open business bank account (separate from personal)
 - [x] Register domain — RunState.one registered 2026-05-06
 - [x] Business email — accounts@runstate.one (shared mailbox in simandl.com.au M365). Migrate to dedicated runstate.one tenancy before first paying customer (OI-17).
-- [x] Set up GitHub organisation — github.com/RunState created 2026-05-06 via accounts@runstate.one
+- [x] Set up GitHub organisation — github.com/runstate-one created 2026-05-16 under PotatoFarmerBoat (corrected from the earlier `RunState` claim which was held by an unrelated party — see OI-19)
 - [x] Create Azure subscription — ucg-dev, Australia East, runstate.one tenancy 2026-05-07
 - [x] Configure auth tenant — Entra External ID, runstate.onmicrosoft.com, MFA enabled 2026-05-07
 - [ ] Set up Stripe account

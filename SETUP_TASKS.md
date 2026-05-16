@@ -64,5 +64,5 @@
 
 - **Active working copy:** `zac@192.168.10.108:~/unifi-config-guard`
 - **GitHub remote:** `git@github.com:PotatoFarmerBoat/unifi-config-guard.git`
-- **OneDrive folder** (`C:\Users\User\OneDrive - Simandl\UniFi Config Guard\`) — initial source only. Do not use for active editing going forward.
+- **OneDrive folder** (`C:\Users\User\OneDrive - Simandl\RunState\`) — initial source only. Do not use for active editing going forward.
 - All future sessions should open via VSCode SSH → VM 108 → `~/unifi-config-guard`

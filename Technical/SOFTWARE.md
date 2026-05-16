@@ -70,17 +70,29 @@ unifi-config-guard/
 
 ---
 
-## Where Files Live
+## Three-Way Sync: OneDrive - GitHub - VM 108
 
-| Location | Role |
-|---|---|
-| VM 108 (`~/unifi-config-guard/`) | Primary dev node — all code is written, tested, and committed here |
-| GitHub (`PotatoFarmerBoat/unifi-config-guard`) | Source of truth. Read docs here: github.com/PotatoFarmerBoat/unifi-config-guard |
-| OneDrive (`c:/Users/User/OneDrive - Simandl/UniFi Config Guard`) | Office files only (pitch decks, financial model, prospect tracker). Not a git repo. |
+The codebase exists in three places with different roles:
 
-**Reading docs between sessions:** use the GitHub web UI. Markdown renders natively — CLAUDE.md, Technical/*.md, and Planning/*.md all display correctly in the browser. GitHub is always current; OneDrive is not a git clone and will not receive code updates.
+| Location | Role | Write? |
+|---|---|---|
+| VM 108 (`~/unifi-config-guard/`) | Primary dev node — all code is written and tested here | Yes |
+| GitHub (`PotatoFarmerBoat/unifi-config-guard`) | Source of truth — single authoritative history | Via VM 108 push |
+| OneDrive (`c:/Users/User/OneDrive - Simandl/RunState`) | Zac's reading copy — planning docs, CLAUDE.md accessible on Windows | Read-only (pull only) |
 
-**Never commit directly from OneDrive.** All writes go through VM 108.
+**These are not automatically synced by OneDrive.** OneDrive syncs the folder contents to the cloud, but it does not understand git — it cannot pull new commits from GitHub. Sync only happens when `git pull origin main` is run in the OneDrive clone.
+
+### Auto-sync: Windows Task Scheduler
+
+A scheduled task (`RunState - GitHub Sync`) runs every 15 minutes on the Gaming PC:
+- Script: `scripts/git-pull-sync.ps1`
+- Pulls `origin/main` into the OneDrive clone
+- Skips pull if working tree has local changes (logs a warning to `scripts/git-pull-sync.log` instead of overwriting silently)
+- Runs only when network is available
+
+**If files in OneDrive appear stale or missing:** check `scripts/git-pull-sync.log`. If the log shows SKIPPED, there are uncommitted local changes in the OneDrive clone — run `git status` to inspect. If the task has not run, open Task Scheduler and verify `RunState - GitHub Sync` is enabled and its last run time is recent.
+
+**OneDrive should never have local commits.** All writes go through VM 108 -> GitHub -> OneDrive (pull). If you ever find yourself wanting to edit a file directly in the OneDrive clone, stop — SSH to VM 108 and edit it there instead.
 
 ---
 
@@ -229,8 +241,6 @@ Local (VM 108) → git push → GitHub Actions → tests → deploy to Azure (de
 
 **Function App URL:** ucg-dev-functions.azurewebsites.net
 
-> **Status: OFFLINE** — Azure dev environment torn down 2026-05-13 to eliminate running costs. No active design partners. Rebuild: push any commit to main branch — GitHub Actions redeploys full stack (Bicep infra + Functions + dashboard) in ~5 minutes.
-
 ### Secrets
 All secrets in GitHub Secrets → Azure App Settings. Never in code or parameter files.
 Storage connection string is wired automatically from Bicep (`listKeys()`).
@@ -238,114 +248,14 @@ Key Vault deferred until first design partner credentials enter the environment 
 
 ---
 
-## Dashboard Deployment (Azure Container Apps)
-
-The Next.js dashboard is deployed as a Docker container to Azure Container Apps with
-scale-to-zero. Cost is ~$0 at design partner volume (pay per request, not per hour).
-Minimum instances can be temporarily set to 1 (~$1.50 AUD/day) for demos.
-
-SWA was evaluated and rejected — managed Next.js functions timed out on warm up
-consistently regardless of configuration. Container Apps runs `next start` directly
-with full control over the Node.js runtime.
-
-### Resources
-
-| Resource | Name | Type | Cost |
-|---|---|---|---|
-| Container Registry | `ucgacr<hash>` | ACR Basic | ~$8 AUD/month |
-| Container Apps Environment | `ucg-dev-env` | Managed | $0 (shared) |
-| Container App | `ucg-dev-dashboard` | Container App | ~$0 (scale to zero) |
-
-All provisioned via `infra/main.bicep`. ACR admin user enabled for registry auth.
-
-**Production URL format:** `https://ucg-dev-dashboard.<env-domain>.australiaeast.azurecontainerapps.io`
-URL is stable after first deployment — does not change between redeployments.
-
-> **Status: OFFLINE** — torn down 2026-05-13. See Functions section above.
-
-### Next.js configuration
-
-`packages/dashboard/next.config.js` uses `output: 'standalone'`. This produces a
-self-contained Node.js server in `.next/standalone/` that includes all dependencies.
-No `npm install` required at runtime — the container is fully self-contained.
-
-### Dockerfile
-
-`packages/dashboard/Dockerfile` copies the standalone build output and runs `node packages/dashboard/server.js`.
-Build context is `.` (repo root) — the Dockerfile COPYs from `packages/dashboard/.next/standalone/`
-which is relative to the repo root. The CI runs `next build` first, then `docker build`.
-The Next.js standalone output mirrors the monorepo directory structure, so the server entry point
-is at `packages/dashboard/server.js` inside the container, not at the root.
-
-### GitHub Actions workflow
-
-`.github/workflows/deploy-dashboard.yml` — triggers via `workflow_run` after
-"Test and Deploy" succeeds on main:
-
-1. Build workspace deps + dashboard (`next build` with `output: standalone`)
-2. Login to ACR using admin credentials from Bicep outputs
-3. `docker build` → `docker push` with commit SHA tag + `latest`
-4. `az containerapp update` to deploy the new image
-
-### Environment variables
-
-Set as Container App secrets and env vars in Bicep. Never hardcoded.
-
-| Variable | Source | Notes |
-|---|---|---|
-| `NEXTAUTH_URL` | Computed in Bicep | `https://<appname>.<envDomain>` — derived at deploy time |
-| `NEXTAUTH_SECRET` | Bicep param → secret | Random 32-byte hex string |
-| `AZURE_AD_TENANT_ID` | Bicep param | Entra External ID tenant |
-| `AZURE_AD_CLIENT_ID` | Bicep param | RunState Dashboard app registration |
-| `AZURE_AD_CLIENT_SECRET` | Bicep param → secret | Rotates — update 1Password and GitHub Secret together |
-| `DATABASE_URL` | Bicep param → secret | Neon connection string (design partner phase) |
-| `CREDENTIAL_ENCRYPTION_KEY` | Bicep param → secret | Shared AES-256-GCM key with Functions |
-| `AZURE_STORAGE_CONNECTION_STRING` | Derived from storage account | Same account as Functions |
-| `NODE_TLS_REJECT_UNAUTHORIZED` | Hardcoded `0` | Self-signed cert support — remove at mTLS/cert pinning |
-| `PORT` | Hardcoded `3000` | Next.js standalone server port |
-| `HOSTNAME` | Hardcoded `0.0.0.0` | Required for container networking |
-
-### Entra External ID redirect URI
-
-Register after first deployment:
-Azure Portal → Entra External ID → App registrations → RunState Dashboard →
-Authentication → Web → Redirect URIs → Add `https://<container-app-url>/api/auth/callback/azure-ad`
-
-### Scaling
-
-| Setting | Value | Notes |
-|---|---|---|
-| Min replicas | 0 | Scale to zero when idle |
-| Max replicas | 1 | Single instance sufficient for design partner phase |
-| CPU | 0.25 vCPU | Adequate for Next.js SSR at low concurrency |
-| Memory | 0.5 GiB | Adequate for design partner phase |
-
-To warm up for a demo: `az containerapp update --name ucg-dev-dashboard --resource-group ucg-dev --min-replicas 1`
-To release after: `az containerapp update --name ucg-dev-dashboard --resource-group ucg-dev --min-replicas 0`
-
-### Smoke test checklist (required before marking complete)
-
-1. Navigate to production Container App URL — app loads (allow 5 sec cold start)
-2. Sign in with `zachary@simandl.com.au` — MFA prompt appears, auth succeeds
-3. Dashboard renders — controller visible, alerts panel loads
-4. "Restore to before" button opens modal (if alerts exist)
-5. Onboarding flow reachable at `/onboarding` for a new account
-
-### Known limitations (design partner phase)
-
-- Scale-to-zero causes 2-5 second cold start — warm up before demos (see Scaling above)
-- `NODE_TLS_REJECT_UNAUTHORIZED=0` is a temporary measure for self-signed certs
-- Neon PostgreSQL (AWS US East 1) is not data-residency compliant — acceptable until first compliance-sensitive customer (see CLAUDE.md OI-18)
-
----
-
 ## Session Protocol
 
 ### Start
-1. `git status` — see what's in progress
-2. Read CLAUDE.md — what's the sprint task?
-3. Read relevant Technical/ doc
-4. Tell Zac what you plan to do
+1. `git pull origin main` — sync OneDrive clone with GitHub before reading anything (three-way sync: OneDrive ↔ GitHub ↔ VM 108)
+2. `git status` — see what's in progress
+3. Read CLAUDE.md — what's the sprint task?
+4. Read relevant Technical/ doc
+5. Tell Zac what you plan to do
 
 ### End
 1. `npm test` — full suite

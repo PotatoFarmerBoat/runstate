@@ -36,3 +36,13 @@ next-env.d.ts
 poll-once.mjs
 scripts/git-pull-sync.log
 *.code-workspace
+
+# ----- Privacy-sensitive content — pending OI-60 ground-rules session -----
+# These exist on OneDrive (primary store) but are not committed to GitHub
+# until the data-location ground rules session decides PII handling policy.
+# See Operations/MEMO-data-location-ground-rules-2026-05-17.md
+Planning/Contacts.md
+Planning/MSP-Conversations.md
+Planning/Outreach/
+Planning/Discovery/
+Planning/Collateral/

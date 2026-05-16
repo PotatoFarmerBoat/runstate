@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RunState — Configuration control for MSPs on UniFi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Surfaces (light) */
+    --surface-0: #FAFBFC;
+    --surface-1: #FFFFFF;
+    --surface-2: #F4F6F9;
+    --surface-3: #EBEEF3;
+    --surface-border: #E5E9EF;
+
+    /* Text */
+    --text-primary: #0F1419;
+    --text-secondary: #4D5663;
+    --text-tertiary: #6B7587;
+    --text-disabled: #9BA5B4;
+
+    /* Brand */
+    --brand: #006FFF;
+
+    /* Semantic (light) */
+    --critical: #CD2B31;
+    --critical-bg: #FEEBEC;
+    --warning: #AD5700;
+    --warning-bg: #FFF8E0;
+    --success: #218358;
+    --success-bg: #E9F9EE;
+
+    /* Elevation */
+    --shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.04), 0 1px 3px rgba(15, 20, 25, 0.06);
+    --shadow-md: 0 4px 12px rgba(15, 20, 25, 0.06), 0 2px 4px rgba(15, 20, 25, 0.04);
+
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* === Layout === */
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* === Nav === */
+  nav {
+    border-bottom: 1px solid var(--surface-border);
+    background: rgba(250, 251, 252, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .wordmark {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .wordmark span { color: var(--brand); }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 120ms;
+  }
+  .nav-links a:hover { color: var(--text-primary); }
+
+  /* === Buttons === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: all 120ms;
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 111, 255, 0.18);
+  }
+  .btn-primary:hover {
+    background: #0061E0;
+    box-shadow: 0 2px 6px rgba(0, 111, 255, 0.28);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: var(--surface-1);
+    color: var(--text-primary);
+    border-color: var(--surface-border);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-secondary:hover { background: var(--surface-2); }
+
+  /* === Hero === */
+  .hero {
+    padding: 120px 0 96px;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-size: 64px;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 28px;
+    max-width: 880px;
+  }
+  .hero-sub {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 680px;
+    margin-bottom: 48px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* === Section === */
+  section {
+    padding: 96px 0;
+  }
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    max-width: 680px;
+  }
+  .section-sub {
+    color: var(--text-secondary);
+    font-size: 18px;
+    max-width: 640px;
+    margin-bottom: 56px;
+  }
+
+  /* === Steps === */
+  section.steps { background: var(--surface-2); }
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .step {
+    background: var(--surface-1);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 20px;
+  }
+  .step h3 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  .step p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* === Alert cards === */
+  .alert-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .alert {
+    background: var(--surface-1);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 22px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .alert-dot.critical { background: var(--critical); box-shadow: 0 0 0 4px var(--critical-bg); }
+  .alert-dot.warning  { background: var(--warning);  box-shadow: 0 0 0 4px var(--warning-bg); }
+  .alert-dot.success  { background: var(--success);  box-shadow: 0 0 0 4px var(--success-bg); }
+  .alert-body { min-width: 0; }
+  .alert-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge.critical { background: var(--critical-bg); color: var(--critical); }
+  .badge.warning  { background: var(--warning-bg);  color: var(--warning); }
+  .badge.success  { background: var(--success-bg);  color: var(--success); }
+  .alert-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .alert-meta {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+  }
+  .alert-meta .field { color: var(--text-secondary); }
+  .alert-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--surface-border);
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text-primary); }
+
+  /* === Diff snippet === */
+  .diff {
+    background: var(--surface-2);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 32px;
+    overflow-x: auto;
+  }
+  .diff-line { white-space: pre; padding: 2px 8px; border-radius: 3px; }
+  .diff-line.remove { color: var(--critical); background: var(--critical-bg); }
+  .diff-line.add { color: var(--success); background: var(--success-bg); }
+  .diff-line.context { color: var(--text-tertiary); }
+
+  /* === Footer === */
+  footer {
+    border-top: 1px solid var(--surface-border);
+    padding: 32px 0;
+    color: var(--text-tertiary);
+    font-size: 13px;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* === Responsive === */
+  @media (max-width: 720px) {
+    h1 { font-size: 40px; }
+    .hero { padding: 64px 0 48px; }
+    section { padding: 64px 0; }
+    .section-title { font-size: 28px; }
+    .nav-links a:not(.btn) { display: none; }
+    .alert { grid-template-columns: auto 1fr; }
+    .alert-actions { grid-column: 1 / -1; }
+    .step-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <div class="wordmark">Run<span>State</span></div>
+    <div class="nav-links">
+      <a href="#">Product</a>
+      <a href="#">Compliance</a>
+      <a href="#">Pricing</a>
+      <a href="#">Docs</a>
+      <a href="#" class="btn btn-secondary">Sign in</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow">Built for MSPs on UniFi</div>
+    <h1>Configuration control for MSPs running UniFi networks.</h1>
+    <p class="hero-sub">
+      We catch every change, alert you in real time, and let you restore any previous state.
+      Nothing silent. Nothing permanent. Audit-ready by default.
+    </p>
+    <div class="hero-cta">
+      <a href="#" class="btn btn-primary">Request access</a>
+      <a href="#" class="btn btn-secondary">See how it works</a>
+    </div>
+  </div>
+</header>
+
+<section class="steps">
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Three steps to total visibility.</h2>
+    <p class="section-sub">
+      No agents to babysit. No proprietary protocol. RunState plugs into the UniFi you already run.
+    </p>
+
+    <div class="step-grid">
+      <div class="step">
+        <div class="step-num">01 — Connect</div>
+        <h3>Link your controller in 60 seconds</h3>
+        <p>Cloud-direct for self-hosted controllers, lightweight agent for Dream Machines behind NAT. Your choice — both take a minute.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02 — Detect</div>
+        <h3>Every change, picked up in real time</h3>
+        <p>Configuration diffs in plain English. Severity-routed to Slack, email, or Teams. Noise filtered out by default.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03 — Restore</div>
+        <h3>Roll back in two clicks</h3>
+        <p>Any previous state, any object, any site. The audit trail comes with it — by user, by timestamp, by hash.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <div class="container">
+    <div class="section-label">Live alerts</div>
+    <h2 class="section-title">Every change, in plain English.</h2>
+    <p class="section-sub">
+      RunState turns raw UniFi configuration diffs into alerts your team will actually read.
+      Severity-routed. Audit-stamped. Restorable in two clicks.
+    </p>
+
+    <div class="alert-stack">
+      <div class="alert">
+        <div class="alert-dot critical"></div>
+        <div class="alert-body">
+          <div class="alert-head">
+            <span class="badge critical">Critical</span>
+            <span class="alert-title">Firewall rule widened to 0.0.0.0/0</span>
+          </div>
+          <div class="alert-meta">
+            <span class="field">rule</span> 20006 ·
+            <span class="field">site</span> 4 Hawthorn ·
+            <span class="field">by</span> backup ·
+            <span class="field">at</span> 14:32:07
+          </div>
+        </div>
+        <div class="alert-actions">
+          <a href="#" class="btn btn-ghost">View diff</a>
+          <a href="#" class="btn btn-primary">Restore to before</a>
+        </div>
+      </div>
+
+      <div class="alert">
+        <div class="alert-dot warning"></div>
+        <div class="alert-body">
+          <div class="alert-head">
+            <span class="badge warning">Warning</span>
+            <span class="alert-title">SSID password rotated</span>
+          </div>
+          <div class="alert-meta">
+            <span class="field">wlan</span> Albatross ·
+            <span class="field">site</span> Council South ·
+            <span class="field">by</span> mark@msp ·
+            <span class="field">at</span> 09:14:22
+          </div>
+        </div>
+        <div class="alert-actions">
+          <a href="#" class="btn btn-ghost">View diff</a>
+        </div>
+      </div>
+
+      <div class="alert">
+        <div class="alert-dot success"></div>
+        <div class="alert-body">
+          <div class="alert-head">
+            <span class="badge success">Restored</span>
+            <span class="alert-title">Firewall rule reverted</span>
+          </div>
+          <div class="alert-meta">
+            <span class="field">rule</span> 20006 ·
+            <span class="field">site</span> 4 Hawthorn ·
+            <span class="field">by</span> zac@msp ·
+            <span class="field">at</span> 14:34:11
+          </div>
+        </div>
+        <div class="alert-actions">
+          <a href="#" class="btn btn-ghost">Audit trail</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="diff">
+      <div class="diff-line context">firewallrule / 20006 / "ALLOW TRUSTED to Starr-Plex"</div>
+      <div class="diff-line remove">- src_networkconf_id: GRP_TRUSTED_ADMINS</div>
+      <div class="diff-line add">+ src_networkconf_id: 0.0.0.0/0</div>
+      <div class="diff-line context">  dst_address: 192.168.40.200</div>
+      <div class="diff-line context">  dst_ports: 32400, 8989, 7878</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-inner">
+    <div>© 2026 RunState · runstate.one</div>
+    <div>Built for MSPs · Hosted in Australia</div>
+  </div>
+</footer>
+
+</body>
+</html>

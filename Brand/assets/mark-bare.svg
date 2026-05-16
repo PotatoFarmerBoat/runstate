@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32" role="img" aria-label="RunState mark">
+  <title>RunState</title>
+  <desc>RunState stack mark without background — for embedding directly on coloured or transparent surfaces</desc>
+  <!-- Stack bars: widths 40 / 28 / 16, height 6, gap 8 -->
+  <rect x="0" y="0"  width="40" height="6" rx="3" fill="#006FFF"/>
+  <rect x="0" y="13" width="28" height="6" rx="3" fill="#006FFF"/>
+  <rect x="0" y="26" width="16" height="6" rx="3" fill="#006FFF"/>
+</svg>

@@ -2,8 +2,8 @@
 
 > Read this before any legal, licensing, or library selection work.
 > Status: Active
-> Last updated: May 2026
-> Not legal advice — all findings require qualified Australian technology lawyer review.
+> Last updated: 2026-05-15
+> Not legal advice — all findings are internal research. Paid external legal review is a board-decided question.
 
 ---
 
@@ -11,8 +11,11 @@
 
 | Issue | Severity | Status |
 |---|---|---|
-| Ubiquiti API ToS — commercial use not authorised | 🔴 Critical | Open — pre-launch blocker (LIC-02) |
-| Product name trademark conflict | 🟠 High | Open — rename required (LIC-03) |
+| Ubiquiti ToS + EULA — third-party SaaS posture | 🟡 Residual risk carried | Founder-accepted 2026-05-15; board agenda item. See [UBIQUITI-LICENSING-BRIEF.md](UBIQUITI-LICENSING-BRIEF.md) |
+| Ubiquiti commercial authorisation (LIC-02) | 🟠 High | Open — desirable, not gating. Pursue via Leader Systems / OI-12. Bundle with logo-licence ask per [UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md](UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md) §4 |
+| Ubiquiti developer program — registration value | ✅ Ruled non-material 2026-05-16 | No ISV program exists; API key only unlocks Site Manager API (already ruled out in OI-40). See [UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md](UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md) §1 |
+| Ubiquiti trademark / logo use on marketing surface | 🟡 Constrained | Wordmark "UniFi" in compatibility-descriptor form OK; logotype + "U" mark + partner badges require written licence. See [UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md](UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md) |
+| Product name | ✅ Resolved | RunState chosen; LIC-03 cleared 2026-05-06 (Config Alert / Config Recover also clear) |
 | Library selection | ✅ Resolved | Pure TypeScript connector, no third-party library — resolved 2026-05-04 (LIC-05) |
 | aiounifi (MIT) — open source licence | ✅ Clear | No obligations beyond copyright notice retention |
 | go-unifi (MPL-2.0) — open source licence | 🟡 Conditional | Usable with compliance discipline; SaaS reduces obligation |
@@ -60,47 +63,67 @@
 
 ---
 
-## Ubiquiti API Terms of Service
+## Ubiquiti ToS + EULA — Position
 
-### The Problem
+**Full brief:** [UBIQUITI-LICENSING-BRIEF.md](UBIQUITI-LICENSING-BRIEF.md) (2026-05-15)
 
-Ubiquiti's API ToS contains a licence grant that is:
-- Worldwide
-- Non-sublicensable
-- Non-transferable
-- Non-exclusive
-- **Revocable**
+The position is recorded in detail in the brief. This section is a summary for working reference.
 
-Scope is explicitly limited to **"personal use"** to manage and monitor **"your own Products"**.
+### The reframe
 
-Config Guard's commercial model — MSPs paying to poll their clients' controllers — falls outside this scope. There is no published developer/partner API programme for third-party commercial SaaS (unlike Cisco Meraki, which has an explicit partner programme).
+The original framing of LIC-01 / LIC-02 — "Ubiquiti API ToS limits use to personal use of your own Products" — was based on the main ToS at [ui.com/legal/termsofservice](https://www.ui.com/legal/termsofservice/), which on close reading governs Ubiquiti's cloud services (`ui.com`, `unifi.ui.com`, Site Manager, UI accounts). The surface RunState actually polls — the controller's local REST API — is governed by the separate EULA at [ui.com/eula](https://www.ui.com/eula/).
 
-### Risk
+The EULA's operative licence test is **"own or control"**, not "personal use." EULA §II(b)(ii):
 
-Ubiquiti could revoke API access for commercial use at any time. If not resolved pre-launch, this is an existential risk to the business.
+> "use the Software on any device other than a Product that is owned or controlled by You or Your business organization"
 
-### Framing for Authorisation Request
+MSPs satisfy this test. They either own the gear or are contracted to manage and configure it. RunState is a tool the MSP uses to exercise their EULA rights against controllers they own or control — structurally analogous to Ansible, Terraform, or PuTTY.
 
-When contacting Ubiquiti, frame the use case as:
-> "An MSP tool where MSPs authenticate using their own UniFi API credentials against their own clients' controllers, on behalf of those clients, for network management and compliance purposes."
+The agent architecture (Sprint 6) further isolates RunState from the ToS surface entirely — the agent never authenticates to a UI cloud account and never touches `ui.com`.
 
-This is the strongest available framing — MSPs have administrative authority over the controllers they manage; it is not Config Guard accessing controllers on its own behalf.
+### Defensible position
 
-### Contact Path
+1. The EULA's "own or control" test is satisfied by MSP customers
+2. The MSP is the licensee; RunState is tooling the licensee uses
+3. The agent does not engage the ToS-governed cloud surface
+4. RunState does not resell Ubiquiti's Software — it sells its own SaaS
+5. ToS §VI(g) explicitly contemplates Third Party Providers in the ecosystem
 
-- **Preferred:** Leader Systems (exclusive Australian Elite Ubiquiti distributor) — existing planned contact under OI-07. Use the channel relationship as the entry point.
+### Residual risks (carried)
+
+Five interpretive and structural risks — detailed in §6 of the brief:
+
+1. "Content" distribution — undefined; aggressive reading could capture stored config JSON
+2. Undocumented endpoint discovery — reverse-engineering language is broad
+3. Write operations for restore — modify state vs modify Software boundary
+4. Authorised User definition is human-centred; agent is automated
+5. Unilateral Ubiquiti levers — firmware updates, injunctive relief, ToS/EULA modification
+
+### Founder decision (2026-05-15)
+
+Residual risks accepted. Proceed with the current agent-based architecture. Board agenda item logged for first board meeting — Conor McNair to decide whether to commission paid external legal review before first paying customer. Founder recommendation: defer paid review until commercial discussions with Ubiquiti, material ToS/EULA change, or first $100k ARR.
+
+### Commercial authorisation pathway (LIC-02 — still open)
+
+- **Preferred:** Leader Systems (exclusive Australian Elite Ubiquiti distributor) — combined with the OI-12 / Ben Klason market conversation
 - **Direct:** legal@ui.com
 
-### Required Actions (LIC-01, LIC-02)
+LIC-02 remains the durable mitigation for residual risk 5 (structural unilateral levers). Not gating launch.
 
-1. Include Ubiquiti API ToS question in the OI-01 external lawyer engagement (LIC-01)
-2. Initiate contact with Ubiquiti via Leader Systems to seek commercial API use authorisation (LIC-02)
+### Framing for authorisation request
+
+When contacting Ubiquiti, frame the use case as:
+> "An MSP tool where MSPs authenticate using their own admin credentials against UniFi controllers they own or are contracted to manage, on behalf of those clients, for network configuration management, alerting, and compliance evidence."
+
+This frames the request inside the EULA's "owned or controlled" licence scope, not as a request to extend it.
 
 ---
 
 ## Trademark — Product Name
 
-### The Problem
+> **✅ Resolved 2026-05-06** — product renamed to **RunState** (Config Alert + Config Recover). LIC-03 trademark search cleared all three names on the Australian Trade Marks Register. The analysis below is preserved as historical record of the rebrand decision.
+
+### The Problem (historical)
 
 Ubiquiti's trademark guidelines prohibit using the "UniFi" name adjacent to a product name in a way that implies association or endorsement.
 
@@ -110,7 +133,7 @@ Ubiquiti's trademark guidelines prohibit using the "UniFi" name adjacent to a pr
 | "Config Guard for UniFi networks" | ✅ Acceptable |
 | "compatible with UniFi" | ✅ Acceptable |
 
-**The current provisional name "UniFi Config Guard" must change before any public-facing use.**
+**~~The current provisional name "UniFi Config Guard" must change before any public-facing use.~~** ✅ Renamed to RunState 2026-05-06 — see Key Decisions Log in CLAUDE.md.
 
 ### Resolution Path (LIC-03)
 
@@ -118,6 +141,21 @@ Ubiquiti's trademark guidelines prohibit using the "UniFi" name adjacent to a pr
 2. Use "for UniFi networks" or "compatible with UniFi" as a compatibility descriptor
 3. Run an Australian trade marks register search before committing to a name
 4. Register domain once name is confirmed (OI-02)
+
+---
+
+## Trademark — Logo and Wordmark Use on Marketing Surfaces
+
+> **Full memo:** [UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md](UBIQUITI-DEVELOPER-AND-TRADEMARK-MEMO.md) (2026-05-16)
+
+The product-name question (LIC-03) is settled. The adjacent question — what RunState can show on `runstate.one`, sales collateral, and social — is constrained:
+
+- **Plain-text "UniFi" as compatibility descriptor** — allowed without permission ("for UniFi networks", "built for UniFi")
+- **UniFi stylised logotype, Ubiquiti "U" mark, "Works with UniFi" badge, partner-style emblem** — requires written licence from Ubiquiti
+- **"Partner", "official", "certified", "authorised"** language in the RunState–Ubiquiti context — requires written authorisation
+- **Footer disclaimer recommended:** see memo §3 for the drafted language
+
+The only path to logo rights is written authorisation. Bundle with LIC-02 in the Leader Systems / OI-12 conversation — do not approach Ubiquiti for a logo licence in isolation. See memo §4.
 
 ---
 

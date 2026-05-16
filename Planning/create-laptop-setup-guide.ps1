@@ -88,7 +88,7 @@ Add-Gap
 # STEP 1
 Add-Heading1 "Step 1 -- Verify OneDrive Is Syncing the Project"
 Add-Body "The RunState project lives at:"
-Add-Code "C:\Users\User\OneDrive - Simandl\UniFi Config Guard\"
+Add-Code "C:\Users\User\OneDrive - Simandl\RunState\"
 Add-Body "Open File Explorer and confirm that folder exists and is synced (green tick icon). If it is still downloading, wait for it to finish before continuing."
 Add-Gap
 Add-Note "Note: The project CLAUDE.md inside that folder is already available on your laptop -- no action needed for it."
@@ -175,7 +175,7 @@ Add-Gap
 Add-Heading1 "Step 6 -- Open the Project in VSCode"
 Add-Body "The project folder is already on OneDrive. Open it in VSCode:"
 Add-Bullet "File > Open Folder"
-Add-Bullet "Navigate to: C:\Users\User\OneDrive - Simandl\UniFi Config Guard"
+Add-Bullet "Navigate to: C:\Users\User\OneDrive - Simandl\RunState"
 Add-Bullet "VSCode will load the workspace with the RunState CLAUDE.md in scope"
 Add-Gap
 Add-Body "To work directly inside VM 108 from VSCode (recommended):"
@@ -204,7 +204,7 @@ Add-Gap
 Add-Heading1 "Step 8 -- Claude Code"
 Add-Body "Claude Code should work automatically once Steps 2 and 3 are done. Open the project in VSCode and start Claude Code. It will load:"
 Add-Bullet "C:\Users\User\CLAUDE.md -- homelab infrastructure context (via symlink to OneDrive)"
-Add-Bullet "C:\Users\User\OneDrive - Simandl\UniFi Config Guard\CLAUDE.md -- RunState venture ontology"
+Add-Bullet "C:\Users\User\OneDrive - Simandl\RunState\CLAUDE.md -- RunState venture ontology"
 Add-Bullet "C:\Users\User\.claude\projects\...\memory\ -- your persisted project memory (via symlink to OneDrive)"
 Add-Gap
 Add-Body "Claude can SSH directly to VM 108 using the same patterns as on the Gaming PC."
@@ -216,7 +216,7 @@ Add-Body "Run through these before declaring the laptop fully set up:"
 Add-Bullet "[ ] C:\Users\User\CLAUDE.md exists on laptop and shows homelab content"
 Add-Bullet "[ ] C:\Users\User\.claude\ exists on laptop and memory files are visible"
 Add-Bullet "[ ] ssh zac@192.168.10.108 connects without a password prompt"
-Add-Bullet "[ ] VSCode opens the UniFi Config Guard folder from OneDrive"
+Add-Bullet "[ ] VSCode opens the RunState folder from OneDrive"
 Add-Bullet "[ ] Claude Code loads in VSCode and can read both CLAUDE.md files"
 Add-Bullet "[ ] SSH tunnel to port 3000 works and dev server is reachable in browser"
 Add-Bullet "[ ] Sign-in flow works (zachary@simandl.com.au via Entra)"

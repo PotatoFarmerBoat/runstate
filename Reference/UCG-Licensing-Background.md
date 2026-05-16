@@ -4,6 +4,8 @@
 > Purpose: Background context on how the licensing issues were identified and why they matter.
 > Not legal advice.
 
+> ⚠️ **SUPERSEDED IN PART — 2026-05-15.** The Ubiquiti ToS section below was written before the EULA had been read. Its core thesis (that the ToS's "personal use" clause governs RunState's polling architecture) has been revised. The EULA at [ui.com/eula](https://www.ui.com/eula/) — not the ToS — governs the controller-local REST API, and its operative test is "own or control" not "personal use." Founder has accepted the residual risk and proceeded; board agenda item logged. The authoritative artefact is [../Legal/UBIQUITI-LICENSING-BRIEF.md](../Legal/UBIQUITI-LICENSING-BRIEF.md). The narrative below is retained as a historical record of how the issue was first identified.
+
 ---
 
 ## How This Issue Was Identified

@@ -3,7 +3,7 @@
 > Authoritative register of every recurring cost in the RunState platform.
 > Updated at the end of every session where a new billable resource is introduced.
 > All figures in AUD unless noted. Exchange rate assumption: 1 USD = 1.55 AUD.
-> Last updated: 2026-05-07 (OI-21 cost audit complete; OI-22 COGS model added)
+> Last updated: 2026-05-16 (marketing-site v1 stack added: Cloudflare Pages + Web3Forms — both $0)
 
 ---
 
@@ -31,8 +31,14 @@ Every entry answers three questions:
 | Azure Service Bus | (not yet provisioned) | — | — | Messages | Deferred — alert dispatch currently uses direct Slack webhook. |
 | Entra External ID | runstate.onmicrosoft.com | External tenant | ~$0 | MAU (base) + MAU (Go-Local premium) | 50,000 MAU free. Base: $0.00325 USD/MAU beyond. Go-Local (AUS data residency): +$0.02 USD/MAU (~$0.031 AUD). At 100 users: ~$3 AUD/mo. At 500 users: ~$15 AUD/mo. Enabled for IRAP compliance. |
 | Slack (alert channel) | Slack API | Free (webhook) | $0 | — | No cost for outbound webhooks. |
+| Domain — RunState.one | Registrar | Annual | ~$2 | Fixed (annualised) | ~$20–35 AUD/yr. Annualised to monthly for register. |
+| Application Insights / Log Analytics | Azure Monitor | Free tier (5GB/mo) | $0 | Ingestion above 5GB → $2.30 AUD/GB | Verify resource exists. Free tier sufficient at dev scale. |
+| GitHub org | GitHub | Free plan | $0 | — | Confirm plan remains free. Actions minutes may apply if CI usage grows. |
+| Azure egress to Neon | Azure Networking | N/A | ~$0 | GB transferred | Negligible at current poll volume (~$0.0003/mo). Moot when Neon migrates to Azure PostgreSQL. |
+| Cloudflare Pages (marketing-site) | Cloudflare Pages | Free | $0 | Bandwidth + builds | `marketing-site-ark.pages.dev` + `stage.runstate.one`. Free tier: unlimited bandwidth, 500 builds/mo, 100 custom domains. Astro static site, no SSR. Per-surface deviation from CLAUDE.md §Architecture (locked Azure SWA applies to the dashboard, not the marketing site). Added 2026-05-16. |
+| Web3Forms (access-request form) | Web3Forms SaaS | Free | $0 | Submissions | Unlimited submissions per access key on free tier. Browser-only POST (server-side blocked on free tier). Submissions delivered to accounts@runstate.one. Added 2026-05-16. Upgrade trigger: only if free tier limits change; otherwise stays $0. |
 
-**Total dev spend: ~$0.03 AUD/month**
+**Total dev spend: ~$2.03 AUD/month** (marketing-site additions are zero-cost — no impact on total)
 
 ---
 
@@ -222,9 +228,6 @@ Every session that introduces a new billable resource records it here.
 | 2026-05-06 | Azure Blob Storage Standard LRS | ucgcxinnkab22zly | ~$0.03/mo dev | Cheapest durable object storage in AUS East. LRS sufficient for dev; consider GRS for production compliance. |
 | 2026-05-06 | Neon serverless PostgreSQL | runstate-dev project | $0 | Free tier sufficient for dev. Not data-residency compliant — must migrate to Azure PostgreSQL Flexible Server (~$65 AUD/mo B2s) before design partner onboarding. |
 | 2026-05-07 | Entra External ID | runstate.one tenant | $0 to 50k MAU | IRAP PROTECTED confirmed. Free tier covers all foreseeable MSP headcount. $0.005 AUD/MAU beyond 50k. |
-| 2026-05-10 | Azure Container Registry | ucgacr<hash> (Basic) | ~$8 AUD/month | Stores dashboard Docker images. Basic tier: 10GB storage, 2 webhooks. Sufficient for design partner phase. |
-| 2026-05-10 | Azure Container Apps | ucg-dev-dashboard | ~$0 (scale to zero) | Dashboard hosting. Charges per vCPU-second and GB-second consumed. At design partner volume (~10 page loads/day/MSP) stays within Azure free grant. Temporarily set min-replicas=1 (~$44 AUD/mo) for demos, release after. Azure Container Apps Environment (ucg-dev-env) is shared infrastructure at $0. |
-| 2026-05-10 | Azure Static Web Apps (RETIRED) | ucg-dev-dashboard | $0 | SWA evaluated and retired 2026-05-10. Managed Next.js functions timed out on warm up consistently — incompatible with our App Router + workspace monorepo configuration. Replaced by Container Apps. |
 
 ---
 
@@ -238,18 +241,5 @@ These are known upcoming costs that have not yet been incurred.
 | First design partner onboarding | Azure Key Vault | ~$0.05 AUD/mo | $0.003 USD per 10k operations. Effectively free but required before real MSP credentials enter the environment (OI-13). |
 | Second alert channel (email/Teams/PagerDuty) | Azure Service Bus | ~$0.10 AUD/mo | Standard tier. 13M messages/month included. |
 | NAT traversal for UDM-behind-NAT scenario | Azure Functions Premium plan | ~$150 AUD/mo | Only if OI-20 scenario 2 is validated by design partners — do not incur speculatively. |
-| Static Web Apps (dashboard hosting) | Azure Static Web Apps | $0 (Free tier) or ~$13 AUD/mo (Standard) | Free tier: 100GB bandwidth, custom domains. Standard adds SLA + staging environments. |
-
----
-
-## Azure Dev Environment Status
-
-**Torn down: 2026-05-13.** All `ucg-dev` resource group resources deleted to eliminate ~$10-12 AUD/month in standing costs while no design partners are active.
-
-| What was deleted | Monthly saving |
-|---|---|
-| ACR Basic (ucgacrcxinnkab22zly) | ~$8 AUD |
-| Container Apps Environment (ucg-dev-env) | ~$2-4 AUD |
-| Storage Account, Function App, App Service Plan | ~$0.50 AUD |
-
-**Rebuild:** `git push origin main` — GitHub Actions recreates full infrastructure via Bicep and redeploys all services in ~5 minutes. Neon DB is unaffected (not in Azure).
+| Static Web Apps (dashboard hosting) | Azure Static Web Apps | $0 (Free tier) or ~$13 AUD/mo (Standard) | Free tier: 100GB bandwidth/mo cap, custom domains. Standard adds SLA + staging environments. Trigger: sustained traffic above 100GB/mo. |
+| Blob GRS (compliance upgrade) | Azure Blob Storage GRS | ~+$13/mo at 100 controllers | Compliance trigger — first regulated client (IRAP, Essential Eight ML3). GRS doubles storage pricing vs LRS ($0.053 vs $0.040 AUD/GB). Variable cost rises from $0.38 to ~$0.51/controller/mo. |

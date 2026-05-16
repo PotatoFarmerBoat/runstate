@@ -2,7 +2,7 @@
 
 > Read this before building any compliance-related features.
 > Status: Framework mappings defined. Implementation follows Phase 2/3.
-> Last updated: 2026-05-04
+> Last updated: 2026-05-16
 
 ---
 
@@ -10,7 +10,9 @@
 
 Australian MSPs serving healthcare, education, and government face mandatory compliance obligations that explicitly require configuration backup. Shipping pre-built evidence packs — doing the compliance mapping work for the customer — is the positioning decision that gets the product recommended by GRC consultants and specified in tender responses.
 
-**Compliance target frameworks (as of 2026-05-04):** Essential Eight, SOCI, APRA CPS 234, ISO/IEC 27001:2022, SOC2 Type II, IRAP (PROTECTED level). The platform must be designed so that compliance with all six is achievable — even if formal audits are Phase 3+ milestones.
+**Compliance target frameworks (as of 2026-05-16):** Essential Eight, SOCI, APRA CPS 234, ISO/IEC 27001:2022, SOC2 Type II, IRAP (PROTECTED level), **PCI-DSS v4.0**. The platform must be designed so that alignment with all seven is achievable — even if formal audits are Phase 3+ milestones.
+
+> **Scope note for PCI-DSS:** RunState is positioned as a **supporting tool** for the MSP's PCI-DSS program, not as a PCI service provider in its own right. We poll network configuration, not cardholder data. As long as snapshot payloads never contain PAN, CVV, or track data (and the UniFi config API never exposes such data — verified), RunState stays outside the merchant's CDE. Sensitive authentication values that do appear in configs (RADIUS shared secrets, VPN PSKs) are masked by the semantic diff layer before alerting/display.
 
 ---
 
@@ -110,6 +112,33 @@ ISO 27001 certification requires an accredited external audit plus ongoing surve
 
 ---
 
+### PCI-DSS v4.0 — Retail Merchants and the MSPs Who Serve Them
+
+**What it is:** Payment Card Industry Data Security Standard, governed by the PCI Security Standards Council. Mandatory for any organisation that stores, processes, or transmits cardholder data. Current version: v4.0 (effective March 2024; v4.0.1 mandatory from 31 March 2025).
+
+**Why it matters for this product:** UniFi is widely deployed across retail — restaurants, cafes, gyms, retail chains, hospitality groups. In a typical small-merchant deployment, the Dream Machine or Cloud Gateway sitting in the back office *is* the Network Security Control (NSC) under PCI-DSS Requirement 1 — the boundary between the cardholder data environment (CDE) and untrusted networks. Every firewall rule, VLAN, and SSID configuration on that device is in PCI-DSS scope. Most retail merchants are Level 4 (lowest transaction volume) and self-attest via a Self-Assessment Questionnaire (SAQ) — they depend on their MSP to make the supporting evidence collectable. RunState is the tool that makes the evidence collectable.
+
+**Architectural alignment:**
+
+| Requirement | What it says | RunState mapping |
+|---|---|---|
+| 1.2.2 | All changes to network connections and to configurations of NSCs are approved and managed | Every change captured, attributed, time-stamped, alertable, reversible. The change record IS the management evidence. |
+| 1.2.7 | Configurations of NSCs are reviewed at least once every six months | Snapshot history + semantic diff turns the six-monthly review into a UI walkthrough instead of a manual audit. |
+| 2.2.1 | Configuration standards address known security vulnerabilities and are consistent with industry-accepted hardening standards | Baseline detection — drift from a known-good snapshot is visible and alertable. |
+| 10.2.1 | Audit logs capture all individual user actions and changes to system components | `change_events` table is the audit log. User attribution carried via Entra `oid`. |
+| 10.5.1 | Retain audit log history for at least 12 months, with at least the most recent 3 months readily available | Per-client-site retention configurable; Scale tier minimum 365 days (see [BACKUP.md](BACKUP.md)). |
+| 11.5.1 | A change-detection mechanism (e.g., file integrity monitoring tools) is deployed to alert personnel to unauthorised modifications | **This is RunState's core function.** 15-min polling = near-real-time detection. Alerts include the diff, severity, and source. |
+| 12.10.1 | Have an incident response plan to respond to a suspected or confirmed compromise | Pre-incident config state available for forensic comparison and rapid rollback. |
+
+**Scope boundary — must be explicit in marketing and MSA:** Using RunState does not make a merchant PCI compliant. PCI compliance is the merchant's responsibility, assisted by the MSP. RunState supplies *evidence and tooling*; it does not substitute for the program. This boundary needs to land in the standard Master Services Agreement (OI-01 lawyer engagement) and on the marketing site's compliance page.
+
+**Estimated timeline:**
+- PCI-DSS positioning in retail-MSP outreach: **available now** (the existing change-detection + audit-trail features already map to Req 11.5.1, 1.2.2, 10.5.1).
+- PCI-DSS evidence pack export (Phase 3): formatted artefact for SAQ submission, alongside SOCI / APRA exports.
+- Becoming a PCI service provider (out of scope): would require SAQ-D or full ROC for RunState itself. Not pursued unless a customer-segment shift demands it.
+
+---
+
 ## Architectural Compliance Requirements
 
 > Hard requirements identified 2026-05-04. Must be reflected in every design decision. Do not defer without updating this document.
@@ -178,6 +207,7 @@ ISO 27001 certification requires an accredited external audit plus ongoing surve
 | Automated restore test | Phase 2 |
 | SOCI/CIRMP change log export | Phase 3 |
 | APRA CPS 234 report | Phase 3 |
+| PCI-DSS evidence pack (SAQ-aligned change log + retention statement) | Phase 3 |
 | Customer-managed encryption keys | Phase 3 |
 | Auditor read-only dashboard link | Phase 3 |
 | SOC2 Type II audit readiness | Phase 3 — engage readiness consultant before first enterprise deal |
