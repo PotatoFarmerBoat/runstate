@@ -6,6 +6,42 @@
 
 ---
 
+## [2026-05-17] — Session 10: GitHub migration to `RunState` org + CI cleanup
+
+### What was done
+- **GitHub rename-swap executed** — `RunState` user account → `runstate-accounts` (kept dormant); `runstate-one` org → `RunState`; `PotatoFarmerBoat/unifi-config-guard` repo transferred + renamed to `RunState/runstate` in a single GitHub operation. Path chosen because GitHub has removed the self-service "Transform user account into organization" feature. Same end state as conversion would have produced, entirely self-service, reversible at every step.
+- **VM 108 working tree migrated** — `/home/zac/unifi-config-guard/` → `/home/zac/runstate/`; git remote updated to `git@github.com:RunState/runstate.git`; `git pull` verified clean.
+- **Cloudflare Pages survived org rename** — GitHub integration keyed by repo ID, not URL. Verified via empty test commit `7de24bb` on `marketing-site`; deploy triggered cleanly to `stage.runstate.one`.
+- **CI healed** — `Test and Deploy` workflow had been failing on every push since 2026-05-15 because the Azure CI service principal couldn't see any subscriptions (Azure dev torn down 2026-05-13). Disabled `Deploy to Azure` job and `Deploy Dashboard` workflow with `if: false` and TODO comments pointing at Sprint 5 item 6. Test job continues to run on every push. Latest commit shows green CI — `Test and Deploy: success`, `Deploy Dashboard: skipped`.
+- **Actions upgraded to Node.js 24** — `actions/checkout@v4` → `@v5` and `actions/setup-node@v4` → `@v5` across both workflow files. Ahead of GitHub's 2026-06-02 forced default. No deprecation warnings in latest run.
+- **Cloudflare AI bots unblocked** — diagnosed via UA test (Chrome 200, Claude-Web/anthropic-ai/ClaudeBot 403). Zac flipped the Cloudflare "Block AI bots, scrapers and crawlers" setting; re-test confirmed all six UAs (including GPTBot) return 200 with identical 36,653-byte body. Stage marketing surface is now readable by all major LLM web tools.
+- **Doc updates** — CLAUDE.md (Development Environment paths, OI-19 + OI-59 closed, Key Decisions Log entry for migration, Sprint 5 item 2 status, "Last updated" stamp); Planning/PLAN-rebrand-rename.md (Phase 1 marked complete, D1 + D4 resolved).
+
+### What this means
+**Sprint 5 item 2 Phase 1 (GitHub + VM 108) is complete.** End state: `github.com/RunState/runstate` is the canonical monorepo; `github.com/RunState/marketing-site` is the marketing surface; `PotatoFarmerBoat` retains personal repos and is a non-dormant Owner of `RunState` org. CI is green on every push. Cloudflare doesn't block LLM agents from reading marketing copy. Phases 2–6 of the rebrand plan (Azure resources, npm package scope, broader CI/CD references, doc sweep, agent ingest URL) remain pending, naturally paired with Sprint 5 item 6 (Azure Container Apps re-stand-up).
+
+### Mistake captured as memory
+SCP'd a stale OneDrive copy of `deploy-functions.yml` to VM 108, clobbering 32 lines of dashboard container app deployment steps that had been added directly on VM 108 since OneDrive's last touch. Reverted via `git revert HEAD`, redid the targeted edit, pushed cleanly. Saved as `feedback-onedrive-vm108-sync.md` memory — pattern from now on is "pull VM 108 → OneDrive first, then edit, then push back" or "edit directly on VM 108 via SSH+sed."
+
+### Decisions logged
+- **GitHub migration via rename-swap** (2026-05-17 Key Decisions Log) — full migration narrative, end state, what was traded off, what survived.
+- **Marketing surfaces allow AI bots** — implicit decision: RunState marketing wants to be readable by Claude/ChatGPT/Perplexity/etc. for indexing and quoting. Product dashboard (when re-stood-up) will get separate stricter protections at the zone or per-route level.
+
+### Open items not closed today
+- OI-47 (agent deployment UX) — still 🔴 Critical for design partner onboarding
+- OI-12 (Ben Klason follow-up) — follow up after 2026-05-19 if no reply
+- Sprint 5 item 2 Phases 2–6 — Azure resource rename, npm scope rename, CI/CD broader refs, broader doc sweep, agent ingest URL
+
+### Documentation updated
+- CLAUDE.md — OI-19 + OI-59 resolved, Key Decisions Log entry, Sprint 5 item 2 marked partial, Development Environment paths bumped, "Last updated" note bumped
+- Planning/PLAN-rebrand-rename.md — Phase 1 marked complete, decision table reflects resolved D1 + D4
+- `.github/workflows/deploy-functions.yml` — Deploy to Azure job gated; checkout + setup-node bumped to v5
+- `.github/workflows/deploy-dashboard.yml` — entire deploy job gated; checkout + setup-node bumped to v5
+- Memory: `feedback-onedrive-vm108-sync.md` + `MEMORY.md` index updated
+- CHANGELOG.md — this entry
+
+---
+
 ## [2026-05-17] — Session 9: Brand identity, marketing website v1 shipped to staging
 
 ### What was built
