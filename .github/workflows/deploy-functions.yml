@@ -64,7 +64,11 @@ jobs:
     name: Deploy to Azure
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # DISABLED 2026-05-17 — Azure dev environment torn down 2026-05-13 to save cost
+    # (see CLAUDE.md Current Sprint platform-status note + Sprint 5 item 6).
+    # Re-enable when Azure dev is re-stood-up; will also need Phase 2 of
+    # Planning/PLAN-rebrand-rename.md to update ucg-* resource names to rs-*.
+    if: false && github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
       - uses: actions/checkout@v4
@@ -93,20 +97,6 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Get current dashboard image tag
-        id: dashboard
-        run: |
-          CURRENT_IMAGE=$(az containerapp show \
-            --name ucg-dev-dashboard \
-            --resource-group ucg-dev \
-            --query "properties.template.containers[0].image" \
-            --output tsv 2>/dev/null || echo "")
-          if [ -z "$CURRENT_IMAGE" ] || [[ "$CURRENT_IMAGE" == *"containerapps-helloworld"* ]]; then
-            echo "tag=placeholder" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${CURRENT_IMAGE##*:}" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Deploy infrastructure (Bicep)
         run: |
           az deployment group create \
@@ -115,25 +105,9 @@ jobs:
             --parameters \
               location=australiaeast \
               functionAppName=ucg-dev-functions \
-              containerAppName=ucg-dev-dashboard \
-              containerAppsEnvName=ucg-dev-env \
-              dashboardImageTag="${{ steps.dashboard.outputs.tag }}" \
               pgConnectionString="${{ secrets.PG_CONNECTION_STRING }}" \
               slackWebhookUrl="${{ secrets.SLACK_WEBHOOK_URL }}" \
-              credentialEncryptionKey="${{ secrets.CREDENTIAL_ENCRYPTION_KEY }}" \
-              nextauthSecret="${{ secrets.NEXTAUTH_SECRET }}" \
-              azureAdTenantId="${{ secrets.AZURE_AD_TENANT_ID }}" \
-              azureAdClientId="${{ secrets.AZURE_AD_CLIENT_ID }}" \
-              azureAdClientSecret="${{ secrets.AZURE_AD_CLIENT_SECRET }}" \
-              databaseUrl="${{ secrets.DATABASE_URL }}"
-
-      - name: Stage @azure/functions and dependencies for deployment
-        run: |
-          mkdir -p packages/functions/node_modules/@azure
-          cp -r node_modules/@azure/functions packages/functions/node_modules/@azure/functions
-          cp -r node_modules/@azure/functions-extensions-base packages/functions/node_modules/@azure/functions-extensions-base
-          mkdir -p packages/functions/node_modules/cookie
-          cp -r node_modules/cookie/. packages/functions/node_modules/cookie/
+              credentialEncryptionKey="${{ secrets.CREDENTIAL_ENCRYPTION_KEY }}"
 
       - name: Deploy function code
         uses: Azure/functions-action@v1
