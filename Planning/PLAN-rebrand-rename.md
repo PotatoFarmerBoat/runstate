@@ -3,32 +3,39 @@
 > **Trigger:** Platform is in maintenance mode (no live customers, no in-flight deployments) — minimal blast radius for breaking renames. Last chance to do this cheaply before design partner onboarding adds traffic and dependencies.
 >
 > **Closes:** Scopes 2 and 3 from the rebrand audit on 2026-05-16. Aligns the underlying infrastructure with the "RunState" brand already established in product copy, brand brief, and visual identity.
+>
+> **Status update 2026-05-17:** **Phase 1 done** (GitHub + VM 108, executed via rename-swap rather than the original "user→org conversion" approach because GitHub removed self-service Transform Account). End-state target org changed from `runstate-one` to `RunState` (the bare brand name). See Key Decisions Log 2026-05-17 in [CLAUDE.md](../CLAUDE.md) for the migration narrative. **Phases 2–6 (Azure, npm scope, CI/CD, broader doc sweep, agent config) still pending** — defer until next coherent work block.
 
 ## Objective
 Every piece of infrastructure, code, and documentation referencing "UniFi Config Guard" / `unifi-config-guard` / `ucg-*` is renamed to RunState equivalents. The system continues to function end-to-end (poller + dashboard + agent ingest + restore) under the new names, with zero functional regressions.
 
-## Decisions needed before starting
+## Decisions
 
-These are the decisions Zac needs to lock before execution. Recommended defaults provided.
-
-| # | Decision | Recommended | Other options |
+| # | Decision | Status | Resolved value |
 |---|---|---|---|
-| D1 | New GitHub repo name (app monorepo) | `runstate` | `app`, `runstate-app`, `runstate-platform` |
-| D2 | Azure resource naming convention | `rs-{env}-{purpose}` (e.g. `rs-dev-functions`) — short, scales to multi-env | `runstate-{env}-*` (clearer but longer) |
-| D3 | Azure subscription display name | `RunState` | `runstate`, `RunState (dev)` |
-| D4 | New VM 108 working path | `/home/zac/runstate/` | `/home/zac/app/`, `/home/zac/runstate-app/` |
-| D5 | npm package scope | `@runstate/` (already used by `@runstate/agent`) | (no real alternative — keep consistent) |
+| D1 | New GitHub repo name (app monorepo) | ✅ Resolved 2026-05-17 | `runstate` (repo now at `github.com/RunState/runstate`) |
+| D2 | Azure resource naming convention | ⏳ Pending (Phase 2) | Recommended: `rs-{env}-{purpose}` (e.g. `rs-dev-functions`) |
+| D3 | Azure subscription display name | ⏳ Pending (Phase 2) | Recommended: `RunState` |
+| D4 | New VM 108 working path | ✅ Resolved 2026-05-17 | `/home/zac/runstate/` |
+| D5 | npm package scope | ⏳ Pending (Phase 3) | `@runstate/` (no real alternative) |
 
 ## Sequence
 
 Six phases, executed in order. Phases 1 and 2 can run in parallel; the rest are gated by what came before.
 
-### Phase 1 — GitHub + VM 108 (paired)
-1. **GitHub:** rename `github.com/PotatoFarmerBoat/unifi-config-guard` → `github.com/runstate-one/{D1}`. GitHub keeps a redirect from the old URL, but update remotes explicitly.
-2. **VM 108:** `cd /home/zac && mv unifi-config-guard {D4}`
-3. **Update git remote on VM 108:** `cd /home/zac/{D4} && git remote set-url origin git@github.com:runstate-one/{D1}.git`
-4. **Verify:** `git status` clean; `git pull` succeeds against new remote; existing branches intact.
-5. **Update any other clones** (Zac's laptop if applicable) — easiest is delete + re-clone from new URL.
+### Phase 1 — GitHub + VM 108 (paired) — ✅ Complete 2026-05-17
+
+Executed via **rename-swap** (GitHub removed self-service "Transform user account into organization" — see Key Decisions Log 2026-05-17 in CLAUDE.md). Final ordering as executed:
+
+1. ✅ Promoted `PotatoFarmerBoat` to Owner of `runstate-one` org (gave the org a non-`RunState` Owner before freeing the `RunState` user name).
+2. ✅ Renamed `RunState` user account → `runstate-accounts` (freed the bare `RunState` name).
+3. ✅ Renamed `runstate-one` org → `RunState` (claimed the freed name).
+4. ✅ Verified Cloudflare Pages survived the org rename — empty test commit `7de24bb` deployed cleanly to `stage.runstate.one` (GitHub integration keyed by repo ID, not URL).
+5. ✅ Combined transfer + rename: `PotatoFarmerBoat/unifi-config-guard` → `RunState/runstate` (one GitHub operation).
+6. ✅ VM 108: `cd /home/zac && mv unifi-config-guard runstate`.
+7. ✅ Updated git remote on VM 108: `git remote set-url origin git@github.com:RunState/runstate.git`. Verified pull works.
+
+> **Other clones:** Zac's laptop (last touched 2026-05-08) — easiest to delete + re-clone if/when reused. OneDrive working copy (Gaming PC) — not a git repo on that machine, but file paths reference the old name in some places (covered in Phase 5 doc sweep).
 
 ### Phase 2 — Azure resources (parallel to Phase 1)
 1. **Rename subscription:** Azure Portal → `unifi-config-guard` subscription → rename to `{D3}`. Cosmetic; no IDs change; no breakage.
