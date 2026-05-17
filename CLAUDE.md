@@ -8,7 +8,7 @@ A venture ontology is the formal specification of a venture's conceptual structu
 
 > **READ THIS FILE FIRST. Every session. No exceptions.**
 > Then read the module file(s) relevant to today's work before touching anything.
-> Last updated: 2026-05-17 (Sprint 7 task list locked via /gw-discuss + /gw-plan; cloud→agent command channel planned at [Planning/PLAN-agent-side-execute.md](Planning/PLAN-agent-side-execute.md); OI-67 + OI-68 logged. Earlier today: Sprint 5 closed → Sprint 7 opens, "Onboard Antony as first design partner"; Sprint 8 queued; OI-66 logged for staging/UAT deferral; GitHub migration to `RunState/runstate` org+repo, VM 108 path renamed, CI healed) | Update this file at the end of every session.
+> Last updated: 2026-05-17 (Sprint 7 item 1 scope expanded — rebrand Phases 2/3/4/6 folded into Azure re-stand-up at [Planning/PLAN-azure-re-stand-up.md](Planning/PLAN-azure-re-stand-up.md); Sprint 8 item 3 reduced to Phase 5 only. Earlier today: Sprint 7 task list locked via /gw-discuss + /gw-plan; agent-side execute plan at [Planning/PLAN-agent-side-execute.md](Planning/PLAN-agent-side-execute.md); OI-67/OI-68 logged. Sprint 5 closed → Sprint 7 opens; Sprint 8 queued; OI-66 logged; GitHub migration to `RunState/runstate`; VM 108 path renamed; CI healed) | Update this file at the end of every session.
 
 ---
 
@@ -220,7 +220,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 > Antony is a friendly first tester — serious home user with rich UniFi config, not a commercial MSP. Scope: agent deployment UX (OI-47), cloud→agent command channel ([Planning/PLAN-agent-side-execute.md](Planning/PLAN-agent-side-execute.md)), and Antony's first feature exercise (restore on routing + portconf, OI-64). Sprint closes when Antony has the agent running, alerts fire on his real config changes, AND a restore against a real routing/portconf object completes successfully. /gw-discuss + /gw-plan run 2026-05-17 — full task lists locked in below + in plan file.
 
-1. [ ] **Azure re-stand-up (prereq)** — Spec proxy: **OI-65**. Lifecycle: up for pilot week, down after Antony's tests complete.
+1. [ ] **Azure re-stand-up + rebrand Phases 2-3-4-6** — Spec: [Planning/PLAN-azure-re-stand-up.md](Planning/PLAN-azure-re-stand-up.md). Spec proxy: **OI-65** (lifecycle). Scope expanded 2026-05-17: folds rebrand Phases 2 (Azure resource names `ucg-*` → `rs-*`), 3 (npm package scope `@unifi-config-guard/*` → `@runstate/*`), 4 (CI/CD workflow refs), and 6 (agent default ingest URL) into the Azure greenfield re-stand-up. Subscription renamed to `RunState`. Lifecycle: up for pilot week, down after Antony's tests complete. Sub-tasks fully enumerated in the plan; high-level: preflight → Phase 3 npm rename (biggest blast radius first) → Phase 2+4 Azure + CI → Phase 6 agent → provision rs-dev RG → deploy → smoke test → write teardown script → docs.
 2. [ ] **Agent deployment UX for Antony** — Spec proxy: **OI-47**.
    - [ ] Publish `runstate-agent-0.1.0.tgz` to GitHub Releases under `RunState/runstate`
    - [ ] Write `scripts/install-agent.sh` (curl-pipe-bash) — Node.js install if missing, .tgz install, invoke `runstate-agent install`
@@ -239,7 +239,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 1. [ ] **Invite-code gate on onboarding** — Spec proxy: **OI-25**. Required before any public marketing or self-serve signup. Doesn't affect invited partners like Antony.
 2. [ ] **Re-stand-up Azure dev environment** — Spec proxy: **OI-65**. Triggered when a commercial design partner is ready to log into the dashboard. Pair with rebrand Phases 2–6 below so post-rebrand Azure names land cleanly.
-3. [ ] **Rebrand cleanup Phases 2–6** — Spec: [Planning/PLAN-rebrand-rename.md](Planning/PLAN-rebrand-rename.md) §Phase 2–6. npm package scope (`@unifi-config-guard/*` → `@runstate/*`), Azure resource naming (`ucg-*` → `rs-*`), CI/CD workflow refs, broader doc sweep (Technical/SOFTWARE.md, Operations/OPS.md, SETUP_TASKS.md, scripts/), agent ingest URL update. Natural to pair with item 2 above.
+3. [ ] **Rebrand cleanup — Phase 5 only** — Spec: [Planning/PLAN-rebrand-rename.md](Planning/PLAN-rebrand-rename.md) §Phase 5. Scope reduced 2026-05-17: Phases 2, 3, 4, 6 folded into Sprint 7 item 1. Remaining: broader doc sweep — `Technical/SOFTWARE.md`, `Operations/OPS.md`, `SETUP_TASKS.md`, `scripts/git-pull-sync.ps1`, `Planning/PLAN-azure-deployment.md` historical content. Estimated 30 min of search-replace.
 
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
