@@ -39,20 +39,20 @@ Azure dev environment is live in Australia East under **post-rebrand naming** (`
 - [x] `npm test --workspaces` — all 90 tests must pass (regression check)
 - [x] `npm run build --workspaces` — zero compile errors
 - [x] `grep -rn "@unifi-config-guard" packages/` returns nothing
-- [ ] **Single atomic commit:** "refactor: rename @unifi-config-guard/* → @runstate/* across all packages"
+- [x] **Single atomic commit:** "refactor: rename @unifi-config-guard/* → @runstate/* across all packages"
 
 ### Phase 2 + 4 — Azure resource names + CI/CD refs
-- [ ] Update `infra/main.bicep` param defaults:
+- [x] Update `infra/main.bicep` param defaults:
   - `functionAppName: 'ucg-dev-functions'` → `'rs-dev-functions'`
   - `containerAppName: 'ucg-dev-dashboard'` → `'rs-dev-dashboard'`
   - `containerAppsEnvName: 'ucg-dev-env'` → `'rs-dev-env'`
   - Verify Storage Account naming (currently uses unique suffix logic — should still work; Storage Account names are globally unique so we accept whatever name is generated)
-- [ ] Update `infra/parameters.dev.bicepparam` — set new defaults, clean up stale `unifiSite` param while we're in there
-- [ ] Update `.github/workflows/deploy-functions.yml`:
+- [x] Update `infra/parameters.dev.bicepparam` — set new defaults, clean up stale `unifiSite` param while we're in there
+- [x] Update `.github/workflows/deploy-functions.yml`:
   - `--resource-group ucg-dev` → `--resource-group rs-dev`
   - All `ucg-dev-*` resource references → `rs-dev-*`
   - **Re-enable the deploy job:** remove `false && ` from `if:` condition; update comment to "re-enabled 2026-05-17 for Sprint 7 pilot"
-- [ ] Update `.github/workflows/deploy-dashboard.yml`:
+- [x] Update `.github/workflows/deploy-dashboard.yml`:
   - Same RG + container app name updates
   - ACR image references `ucg-dev-dashboard` → `rs-dev-dashboard`
   - **Re-enable the deploy job:** same `false && ` removal

@@ -2,13 +2,13 @@
 param location string = 'australiaeast'
 
 @description('Function App name')
-param functionAppName string = 'ucg-dev-functions'
+param functionAppName string = 'rs-dev-functions'
 
 @description('Container App name')
-param containerAppName string = 'ucg-dev-dashboard'
+param containerAppName string = 'rs-dev-dashboard'
 
 @description('Container Apps environment name')
-param containerAppsEnvName string = 'ucg-dev-env'
+param containerAppsEnvName string = 'rs-dev-env'
 
 @description('Dashboard image tag — "placeholder" uses MCR hello-world on first deploy')
 param dashboardImageTag string = 'placeholder'

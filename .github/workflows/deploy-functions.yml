@@ -64,11 +64,8 @@ jobs:
     name: Deploy to Azure
     needs: test
     runs-on: ubuntu-latest
-    # DISABLED 2026-05-17 — Azure dev environment torn down 2026-05-13 to save cost
-    # (see CLAUDE.md Current Sprint platform-status note + Sprint 5 item 6).
-    # Re-enable when Azure dev is re-stood-up; will also need Phase 2 of
-    # Planning/PLAN-rebrand-rename.md to update ucg-* resource names to rs-*.
-    if: false && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Re-enabled 2026-05-17 for Sprint 7 pilot (Antony onboarding); RG = rs-dev.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
       - uses: actions/checkout@v5
@@ -101,8 +98,8 @@ jobs:
         id: dashboard
         run: |
           CURRENT_IMAGE=$(az containerapp show \
-            --name ucg-dev-dashboard \
-            --resource-group ucg-dev \
+            --name rs-dev-dashboard \
+            --resource-group rs-dev \
             --query "properties.template.containers[0].image" \
             --output tsv 2>/dev/null || echo "")
           if [ -z "$CURRENT_IMAGE" ] || [[ "$CURRENT_IMAGE" == *"containerapps-helloworld"* ]]; then
@@ -114,13 +111,13 @@ jobs:
       - name: Deploy infrastructure (Bicep)
         run: |
           az deployment group create \
-            --resource-group ucg-dev \
+            --resource-group rs-dev \
             --template-file infra/main.bicep \
             --parameters \
               location=australiaeast \
-              functionAppName=ucg-dev-functions \
-              containerAppName=ucg-dev-dashboard \
-              containerAppsEnvName=ucg-dev-env \
+              functionAppName=rs-dev-functions \
+              containerAppName=rs-dev-dashboard \
+              containerAppsEnvName=rs-dev-env \
               dashboardImageTag="${{ steps.dashboard.outputs.tag }}" \
               pgConnectionString="${{ secrets.PG_CONNECTION_STRING }}" \
               slackWebhookUrl="${{ secrets.SLACK_WEBHOOK_URL }}" \
@@ -142,6 +139,6 @@ jobs:
       - name: Deploy function code
         uses: Azure/functions-action@v1
         with:
-          app-name: ucg-dev-functions
+          app-name: rs-dev-functions
           package: packages/functions
           scm-do-build-during-deployment: false

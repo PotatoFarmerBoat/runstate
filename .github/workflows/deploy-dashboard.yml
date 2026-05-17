@@ -10,11 +10,8 @@ jobs:
   deploy:
     name: Deploy to Azure Container Apps
     runs-on: ubuntu-latest
-    # DISABLED 2026-05-17 — Azure dev environment torn down 2026-05-13 to save cost
-    # (see CLAUDE.md Current Sprint platform-status note + Sprint 5 item 6).
-    # Re-enable when Azure dev is re-stood-up; will also need Phase 2 of
-    # Planning/PLAN-rebrand-rename.md to update ucg-* resource names to rs-*.
-    if: false && github.event.workflow_run.conclusion == 'success'
+    # Re-enabled 2026-05-17 for Sprint 7 pilot (Antony onboarding); RG = rs-dev.
+    if: github.event.workflow_run.conclusion == 'success'
 
     steps:
       - uses: actions/checkout@v5
@@ -47,7 +44,7 @@ jobs:
       - name: Get ACR credentials
         id: acr
         run: |
-          ACR_NAME=$(az acr list --resource-group ucg-dev --query "[0].name" --output tsv)
+          ACR_NAME=$(az acr list --resource-group rs-dev --query "[0].name" --output tsv)
           ACR_SERVER=$(az acr show --name "$ACR_NAME" --query "loginServer" --output tsv)
           ACR_PASSWORD=$(az acr credential show --name "$ACR_NAME" --query "passwords[0].value" --output tsv)
           echo "name=$ACR_NAME" >> "$GITHUB_OUTPUT"
@@ -62,17 +59,17 @@ jobs:
             --username "${{ steps.acr.outputs.name }}" --password-stdin
           docker build \
             -f packages/dashboard/Dockerfile \
-            -t "${{ steps.acr.outputs.server }}/ucg-dev-dashboard:${IMAGE_TAG}" \
-            -t "${{ steps.acr.outputs.server }}/ucg-dev-dashboard:latest" \
+            -t "${{ steps.acr.outputs.server }}/rs-dev-dashboard:${IMAGE_TAG}" \
+            -t "${{ steps.acr.outputs.server }}/rs-dev-dashboard:latest" \
             .
-          docker push "${{ steps.acr.outputs.server }}/ucg-dev-dashboard:${IMAGE_TAG}"
-          docker push "${{ steps.acr.outputs.server }}/ucg-dev-dashboard:latest"
+          docker push "${{ steps.acr.outputs.server }}/rs-dev-dashboard:${IMAGE_TAG}"
+          docker push "${{ steps.acr.outputs.server }}/rs-dev-dashboard:latest"
 
       - name: Deploy to Container Apps
         env:
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
         run: |
           az containerapp update \
-            --name ucg-dev-dashboard \
-            --resource-group ucg-dev \
-            --image "${{ steps.acr.outputs.server }}/ucg-dev-dashboard:${IMAGE_TAG}"
+            --name rs-dev-dashboard \
+            --resource-group rs-dev \
+            --image "${{ steps.acr.outputs.server }}/rs-dev-dashboard:${IMAGE_TAG}"
