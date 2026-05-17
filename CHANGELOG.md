@@ -32,6 +32,13 @@ SCP'd a stale OneDrive copy of `deploy-functions.yml` to VM 108, clobbering 32 l
 - OI-12 (Ben Klason follow-up) — follow up after 2026-05-19 if no reply
 - Sprint 5 item 2 Phases 2–6 — Azure resource rename, npm scope rename, CI/CD broader refs, broader doc sweep, agent ingest URL
 
+### Sprint review (/gw-close) addendum
+Ran /gw-close partial gap review on completed work. Clean for PLAN-rebrand-rename.md Phase 1 (all 7 tasks built). Two gaps surfaced on PLAN-marketing-site-v1.md §Deferred which had been ticked complete in Session 9 without proper OI tracking:
+- **OI-62** — Marketing site OG image (1200×630) — 🟡 Medium
+- **OI-63** — Marketing site Privacy policy + Terms of Service — 🟠 High; bundle into next external-lawyer engagement
+
+Process gap noted: Sprint 5 items 5 and 6 ("Confirm routing/portconf restore write path", "Re-stand-up Azure dev environment") have no Spec field or OI reference. Worth tightening at next sprint planning.
+
 ### Documentation updated
 - CLAUDE.md — OI-19 + OI-59 resolved, Key Decisions Log entry, Sprint 5 item 2 marked partial, Development Environment paths bumped, "Last updated" note bumped
 - Planning/PLAN-rebrand-rename.md — Phase 1 marked complete, decision table reflects resolved D1 + D4
