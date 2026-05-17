@@ -10,7 +10,11 @@ jobs:
   deploy:
     name: Deploy to Azure Container Apps
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'success'
+    # DISABLED 2026-05-17 — Azure dev environment torn down 2026-05-13 to save cost
+    # (see CLAUDE.md Current Sprint platform-status note + Sprint 5 item 6).
+    # Re-enable when Azure dev is re-stood-up; will also need Phase 2 of
+    # Planning/PLAN-rebrand-rename.md to update ucg-* resource names to rs-*.
+    if: false && github.event.workflow_run.conclusion == 'success'
 
     steps:
       - uses: actions/checkout@v4
