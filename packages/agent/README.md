@@ -1,72 +1,55 @@
 # RunState Agent — Installation Guide
 
-The RunState agent is a lightweight process you install on your local network. It polls your UniFi controller locally and sends data outbound to RunState cloud — no inbound firewall rules required on your network.
+The RunState agent is a lightweight process you install on your local network. It polls your UniFi controller locally and sends data outbound to RunState cloud — no inbound firewall rules required.
 
 Use this path when your controller is a **Dream Machine, UDM-Pro, or any controller on a private IP** with no public URL.
 
 ---
 
-## Prerequisites
+## Pre-install: Create a dedicated UniFi user
 
-- A Linux machine with network access to your UniFi controller (Ubuntu 20.04+ or Debian 11+ recommended)
-- Node.js 18 or later
-- `systemd` (standard on Ubuntu/Debian)
-- Root or sudo access
+Create a read-only service account on your UniFi controller for the agent. Do not use your personal admin credentials.
 
-**Installing Node.js:**
-```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs
-node --version   # should print v18.x or higher
-```
+1. Log in to your UniFi controller
+2. Go to **Settings → Admins & Users → Add Admin**
+3. Set **Role: Site Admin** (required for config API access)
+4. Note the username and password — you will enter them during installation
 
 ---
 
-## Step 1 — Get your install package and token from RunState
+## Install (one-liner)
 
-RunState will provide you with:
-- A `.tgz` install package (e.g. `runstate-agent-0.1.0.tgz`)
-- An agent token, generated specifically for your controller — **shown once only**
-
-> **Note:** Once the agent is available on the public npm registry, Step 2 will simplify to a single `npm install -g @runstate/agent` command. For now, install from the provided `.tgz` file.
-
----
-
-## Step 2 — Install the agent
-
-Copy the `.tgz` file to your local machine, then run:
+Run this on a Linux machine that has network access to your UniFi controller (Ubuntu 20.04+ or Debian 11+ recommended). You will need the agent token from the RunState dashboard.
 
 ```bash
-sudo npm install -g ./runstate-agent-0.1.0.tgz
-```
-
-Verify the install worked:
-```bash
-runstate-agent --version
-```
-
----
-
-## Step 3 — Run the install command
-
-```bash
-sudo runstate-agent install \
+curl -fsSL https://stage.runstate.one/install.sh | sudo bash -s -- \
   --token <your-token-from-runstate> \
-  --controller https://192.168.1.1 \
-  --username <unifi-username> \
-  --password <unifi-password>
+  --controller https://192.168.1.1
 ```
 
-Replace `192.168.1.1` with your controller's actual local IP or hostname, and use your UniFi controller login credentials.
+Replace `192.168.1.1` with your controller's local IP or hostname. The installer will prompt for your UniFi username and password — they are entered interactively and never stored in your shell history.
 
-The install command will:
-1. Connect to your UniFi controller and verify credentials
-2. Write an encrypted config file to `/etc/runstate-agent/config.json` (readable by root only)
-3. Register a systemd service that starts automatically on boot
-4. Perform an initial poll and send your first snapshot to RunState
+**What the installer does:**
+1. Checks for Node.js 18+; installs it if absent (via NodeSource)
+2. Downloads and installs the agent package globally
+3. Prompts for your UniFi username and password
+4. Verifies the connection to your controller
+5. Writes an encrypted config file to `/etc/runstate-agent/config.json` (root-only, mode 600)
+6. Registers a systemd service that starts automatically on boot
+7. Runs a first poll and sends your initial snapshot to RunState
 
 A successful install looks like:
+
 ```
+UniFi username: backup
+UniFi password:
+
+==> Installing RunState Agent v0.1.0
+
+==> Node.js v22.x.x ready.
+==> Downloading runstate-agent-0.1.0.tgz...
+==> Installing agent globally...
+==> Configuring agent...
 1/4  Verifying controller connection…
      Connected to UniFi controller.
 2/4  Writing config to /etc/runstate-agent/config.json…
@@ -78,20 +61,20 @@ A successful install looks like:
 
 RunState agent installed successfully.
 Controller: https://192.168.1.1
-Ingest:     https://rs-dev-functions.azurewebsites.net/api/agent/ingest  ← offline until Azure redeployed
+Ingest:     https://rs-dev-functions.azurewebsites.net/api/agent/ingest
 
 Check status with: systemctl status runstate-agent
 ```
 
 ---
 
-## Step 4 — Verify it's running
+## Verify it's running
 
 ```bash
 systemctl status runstate-agent
 ```
 
-You should see `Active: active (running)`. The RunState dashboard will show the controller as connected within 30 seconds of the first poll completing.
+You should see `Active: active (running)`. The RunState dashboard will show the controller as **connected** within 30 seconds of the first poll completing.
 
 ---
 
@@ -101,7 +84,8 @@ You should see `Active: active (running)`. The RunState dashboard will show the 
 journalctl -u runstate-agent -f
 ```
 
-The agent logs each poll cycle and any errors. A healthy agent looks like:
+A healthy agent looks like:
+
 ```
 [runstate-agent] Starting poll loop — interval 900s
 [runstate-agent] Poll complete — changeCount: 0
@@ -112,25 +96,25 @@ The agent logs each poll cycle and any errors. A healthy agent looks like:
 ## Troubleshooting
 
 **"UniFi login failed: HTTP 400 / 401"**
-Check your username and password. The account needs at least read-only access to the controller.
+Check your username and password. The account needs at least Site Admin access.
 
 **"UniFi login failed: HTTP 500 / connection refused"**
-The `--controller` URL can't be reached from this machine. Check the IP and confirm the machine is on the same network as the controller. Try `curl -k https://192.168.1.1` to test connectivity.
+The `--controller` URL can't be reached from this machine. Check the IP and confirm the machine is on the same network as the controller. Try `curl -k https://192.168.1.1` to test reachability.
 
 **Service shows "failed" in systemctl**
-Run `journalctl -u runstate-agent --no-pager -n 50` to see the full error. The most common cause is a credentials problem — re-run the install command with corrected credentials.
+Run `journalctl -u runstate-agent --no-pager -n 50` to see the full error. The most common cause is a credentials problem — re-run the installer with corrected credentials.
 
 **Token already used / invalid token**
-Each token is permanent for polling once installed. If you see a 401 error in logs after a previously working install, contact RunState — the token may need rotation.
+Each token is permanent once installed. If you see a 401 error in logs after a previously working install, contact RunState — the token may need rotation.
 
 ---
 
 ## Security notes
 
-- Your controller credentials are encrypted at rest using AES-256-GCM. The encryption key is derived from your agent token — the token is the only secret you handle.
+- Controller credentials are encrypted at rest using AES-256-GCM. The encryption key is derived from your agent token.
 - The config file at `/etc/runstate-agent/config.json` is readable by root only (mode 600).
-- The agent only makes outbound HTTPS connections. No inbound ports are opened on your network.
-- Each agent token is scoped to a single controller — compromising one token affects only that controller's data.
+- The agent only makes outbound HTTPS connections — no inbound ports are opened.
+- Each token is scoped to a single controller.
 
 ---
 
@@ -149,9 +133,33 @@ sudo npm uninstall -g @runstate/agent
 ## Updating
 
 When RunState provides a new version:
+
 ```bash
-sudo npm install -g ./runstate-agent-<new-version>.tgz
-sudo systemctl restart runstate-agent
+curl -fsSL https://stage.runstate.one/install.sh | sudo bash -s -- \
+  --token <your-token> \
+  --controller https://192.168.1.1
+```
+
+The installer is idempotent — re-running it upgrades the agent and restarts the service.
+
+---
+
+## Advanced: offline / manual install
+
+If the one-liner is not available, you can install manually from the `.tgz` package:
+
+```bash
+# Install Node.js if needed
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Install the agent
+sudo npm install -g ./runstate-agent-0.1.0.tgz
+
+# Run the install command (prompts for username and password interactively)
+sudo runstate-agent install \
+  --token <your-token-from-runstate> \
+  --controller https://192.168.1.1
 ```
 
 ---
