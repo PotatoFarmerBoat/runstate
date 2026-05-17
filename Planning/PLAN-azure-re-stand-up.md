@@ -62,13 +62,13 @@ Azure dev environment is live in Australia East under **post-rebrand naming** (`
 - [x] Update `packages/agent/src/install.ts` or `config.ts` — wherever the default `ingestUrl` lives: `ucg-dev-functions.azurewebsites.net` → `rs-dev-functions.azurewebsites.net`
 - [x] Update `packages/agent/README.md` example output (the install success block referring to ingest URL)
 - [x] Update `Technical/AGENT.md` §Config File example
-- [ ] **Commit:** "rebrand: agent default ingest URL to rs-dev-functions.azurewebsites.net"
+- [x] **Commit:** "rebrand: agent default ingest URL to rs-dev-functions.azurewebsites.net"
 
 ### Provision (one-time, AZ CLI)
-- [ ] `az group create --name rs-dev --location australiaeast`
-- [ ] Grant SP Contributor role: `az role assignment create --assignee <sp-app-id> --role Contributor --scope /subscriptions/<sub-id>/resourceGroups/rs-dev`
-- [ ] Azure Cost Management budget: `rs-dev-pilot`, $20 AUD/month, alerts at 50%/80%/100% to `accounts@runstate.one`
-- [ ] Subscription rename: `az account update --subscription <sub-id> --name "RunState"` (cosmetic, no breakage; verify in portal)
+- [x] `az group create --name rs-dev --location australiaeast`
+- [x] Grant SP Contributor role: `az role assignment create --assignee <sp-app-id> --role Contributor --scope /subscriptions/<sub-id>/resourceGroups/rs-dev`
+- [x] Azure Cost Management budget: `rs-dev-pilot`, $20 AUD/month, alerts at 50%/80%/100% to `accounts@runstate.one`
+- [x] Subscription rename: `az account update --subscription <sub-id> --name "RunState"` (cosmetic, no breakage; verify in portal)
 
 ### Deploy
 - [ ] Push the rebrand commits + any not-yet-pushed work — CI auto-triggers
