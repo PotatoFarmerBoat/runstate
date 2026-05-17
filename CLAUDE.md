@@ -225,7 +225,7 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] Publish `runstate-agent-0.1.0.tgz` to GitHub Releases under `RunState/runstate`
    - [x] Write `scripts/install-agent.sh` (curl-pipe-bash) — Node.js install if missing, .tgz install, invoke `runstate-agent install`
    - [x] Update `runstate-agent install` CLI: when `--username` / `--password` flags missing, prompt interactively (readline, no-echo for password)
-   - [ ] Update `packages/agent/README.md` — curl-pipe-bash as primary path; pre-install steps (create UniFi user with Site Admin role)
+   - [x] Update `packages/agent/README.md` — curl-pipe-bash as primary path; pre-install steps (create UniFi user with Site Admin role)
    - [x] Host install.sh at `https://stage.runstate.one/install.sh` (drop in marketing-site repo `public/`)
    - [x] Wire live ingest URL (post-Azure-stand-up)
 3. [ ] **Cloud→agent command channel (agent-side execute)** — Spec: [Planning/PLAN-agent-side-execute.md](Planning/PLAN-agent-side-execute.md). Sub-tasks fully enumerated in the plan; high-level: `migrate-004.sql` + `agent_commands` table; `agentIngest` extended; new `agentCommandResult` Function; dashboard restore-apply branches by `connection_type`; agent `execute.ts`; lab smoke test before Antony.
