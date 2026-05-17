@@ -3,6 +3,16 @@ name: Test and Deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "Planning/**"
+      - "Brand/**"
+      - "Memos/**"
+      - "Reference/**"
+      - "Operations/**"
+      - "Legal/**"
+      - "Finance/**"
+      - "scripts/git-pull-sync.ps1"
   pull_request:
     branches: [main]
 

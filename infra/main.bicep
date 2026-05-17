@@ -43,8 +43,8 @@ param azureAdClientSecret string
 @secure()
 param databaseUrl string
 
-var storageAccountName = 'ucg${uniqueString(resourceGroup().id)}'
-var containerRegistryName = 'ucgacr${uniqueString(resourceGroup().id)}'
+var storageAccountName = 'rs${uniqueString(resourceGroup().id)}'
+var containerRegistryName = 'rsacr${uniqueString(resourceGroup().id)}'
 
 // First deploy uses MCR hello-world (no image in ACR yet); subsequent deploys use the real image
 var dashboardImage = (dashboardImageTag == 'placeholder' || empty(dashboardImageTag))
