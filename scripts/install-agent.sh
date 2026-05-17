@@ -4,7 +4,7 @@
 set -euo pipefail
 
 AGENT_VERSION="0.1.0"
-RELEASE_URL="https://github.com/RunState/runstate/releases/download/agent-v${AGENT_VERSION}/runstate-agent-${AGENT_VERSION}.tgz"
+RELEASE_URL="https://stage.runstate.one/downloads/runstate-agent-${AGENT_VERSION}.tgz"
 
 TOKEN=""
 CONTROLLER=""
