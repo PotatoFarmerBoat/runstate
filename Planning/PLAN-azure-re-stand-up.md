@@ -56,12 +56,12 @@ Azure dev environment is live in Australia East under **post-rebrand naming** (`
   - Same RG + container app name updates
   - ACR image references `ucg-dev-dashboard` → `rs-dev-dashboard`
   - **Re-enable the deploy job:** same `false && ` removal
-- [ ] **Single atomic commit:** "rebrand: Azure resource names + CI/CD ucg-* → rs-*"
+- [x] **Single atomic commit:** "rebrand: Azure resource names + CI/CD ucg-* → rs-*"
 
 ### Phase 6 — Agent default ingest URL
-- [ ] Update `packages/agent/src/install.ts` or `config.ts` — wherever the default `ingestUrl` lives: `ucg-dev-functions.azurewebsites.net` → `rs-dev-functions.azurewebsites.net`
-- [ ] Update `packages/agent/README.md` example output (the install success block referring to ingest URL)
-- [ ] Update `Technical/AGENT.md` §Config File example
+- [x] Update `packages/agent/src/install.ts` or `config.ts` — wherever the default `ingestUrl` lives: `ucg-dev-functions.azurewebsites.net` → `rs-dev-functions.azurewebsites.net`
+- [x] Update `packages/agent/README.md` example output (the install success block referring to ingest URL)
+- [x] Update `Technical/AGENT.md` §Config File example
 - [ ] **Commit:** "rebrand: agent default ingest URL to rs-dev-functions.azurewebsites.net"
 
 ### Provision (one-time, AZ CLI)

@@ -112,7 +112,7 @@ The `install` command:
   "controllerUrl": "https://192.168.1.1",
   "controllerUsername": "backup",
   "controllerPasswordEnc": "<AES-256-GCM encrypted, key derived from token>",
-  "ingestUrl": "https://ucg-dev-functions.azurewebsites.net/api/agent/ingest",
+  "ingestUrl": "https://rs-dev-functions.azurewebsites.net/api/agent/ingest",
   "pollIntervalSeconds": 900
 }
 ```

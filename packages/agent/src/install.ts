@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { execSync } from "child_process";
 
-const INGEST_URL = "https://ucg-dev-functions.azurewebsites.net/api/agent/ingest";
+const INGEST_URL = "https://rs-dev-functions.azurewebsites.net/api/agent/ingest";
 
 export async function install(opts: {
   token: string;
