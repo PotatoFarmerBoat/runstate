@@ -71,31 +71,31 @@ Azure dev environment is live in Australia East under **post-rebrand naming** (`
 - [x] Subscription rename: `az account update --subscription <sub-id> --name "RunState"` (cosmetic, no breakage; verify in portal)
 
 ### Deploy
-- [ ] Push the rebrand commits + any not-yet-pushed work — CI auto-triggers
-- [ ] `gh run watch` Test and Deploy — Test job passes; Deploy to Azure succeeds (creates Function App, ACR, Container Apps env, Container App with helloworld placeholder under new names)
-- [ ] `gh run watch` Deploy Dashboard — builds dashboard Docker image, pushes to fresh ACR (likely a name like `rsdev<random>`), updates Container App to real image
-- [ ] Investigate any first-deploy surprises
+- [x] Push the rebrand commits + any not-yet-pushed work — CI auto-triggers
+- [x] `gh run watch` Test and Deploy — Test job passes; Deploy to Azure succeeds (creates Function App, ACR, Container Apps env, Container App with helloworld placeholder under new names)
+- [x] `gh run watch` Deploy Dashboard — builds dashboard Docker image, pushes to fresh ACR (likely a name like `rsdev<random>`), updates Container App to real image
+- [x] Investigate any first-deploy surprises
 
 ### Smoke test
-- [ ] Function App ingest endpoint: `curl -sI -X POST https://rs-dev-functions.azurewebsites.net/api/agent/ingest` returns **HTTP/2 401** (precisely 401, not anything else)
+- [x] Function App ingest endpoint: `curl -sI -X POST https://rs-dev-functions.azurewebsites.net/api/agent/ingest` returns **HTTP/2 401** (precisely 401, not anything else)
 - [ ] Container App dashboard: open auto-generated `*.azurecontainerapps.io` URL in browser → login renders → sign in with `zachary@simandl.com.au` → land on `/onboarding`
-- [ ] Function App logs clean: `az functionapp log tail --name rs-dev-functions --resource-group rs-dev` shows no DB or import errors during a manual smoke request
+- [x] Function App logs clean: `az functionapp log tail --name rs-dev-functions --resource-group rs-dev` shows no DB or import errors during a manual smoke request
 
 ### Tear-down runbook
-- [ ] Write `scripts/azure-teardown.sh` — supports `--dry-run`; non-dry mode:
+- [x] Write `scripts/azure-teardown.sh` — supports `--dry-run`; non-dry mode:
   1. `az group delete --name rs-dev --yes --no-wait`
   2. Re-gates `deploy-functions.yml` + `deploy-dashboard.yml` (re-adds `false && ` to both)
   3. Updates CLAUDE.md "Platform Status" back to "torn down YYYY-MM-DD"
   4. Commits + pushes the re-gating
-- [ ] Verify `bash -n scripts/azure-teardown.sh` syntax-valid
-- [ ] Verify `bash scripts/azure-teardown.sh --dry-run` prints commands without executing
+- [x] Verify `bash -n scripts/azure-teardown.sh` syntax-valid
+- [x] Verify `bash scripts/azure-teardown.sh --dry-run` prints commands without executing
 
 ### Documentation
-- [ ] Update CLAUDE.md "Platform Status" — "Azure dev environment **active** for Sprint 7 pilot since 2026-MM-DD; tear-down via `scripts/azure-teardown.sh`"
-- [ ] Update CLAUDE.md OI-04 (Azure tenant setup): subscription name now "RunState"
-- [ ] Update [Planning/PLAN-rebrand-rename.md](PLAN-rebrand-rename.md): Phases 2, 3, 4, 6 marked complete with date; D2 (`rs-{env}-{purpose}`), D3 (`RunState` subscription), D5 (`@runstate/` npm scope) resolved
-- [ ] Update CLAUDE.md Sprint 8 item 3: scope reduced to "Phase 5 only — broader doc sweep (Technical/SOFTWARE.md, Operations/OPS.md, SETUP_TASKS.md, scripts/git-pull-sync.ps1)"
-- [ ] Add Key Decisions Log entry: scope expansion 2026-05-17 — rebrand Phases 2+3+4+6 folded into Sprint 7 item 1
+- [x] Update CLAUDE.md "Platform Status" — "Azure dev environment **active** for Sprint 7 pilot since 2026-MM-DD; tear-down via `scripts/azure-teardown.sh`"
+- [x] Update CLAUDE.md OI-04 (Azure tenant setup): subscription name now "RunState"
+- [x] Update [Planning/PLAN-rebrand-rename.md](PLAN-rebrand-rename.md): Phases 2, 3, 4, 6 marked complete with date; D2 (`rs-{env}-{purpose}`), D3 (`RunState` subscription), D5 (`@runstate/` npm scope) resolved
+- [x] Update CLAUDE.md Sprint 8 item 3: scope reduced to "Phase 5 only — broader doc sweep (Technical/SOFTWARE.md, Operations/OPS.md, SETUP_TASKS.md, scripts/git-pull-sync.ps1)"
+- [x] Add Key Decisions Log entry: scope expansion 2026-05-17 — rebrand Phases 2+3+4+6 folded into Sprint 7 item 1
 
 ## Files
 

@@ -4,7 +4,7 @@
 >
 > **Closes:** Scopes 2 and 3 from the rebrand audit on 2026-05-16. Aligns the underlying infrastructure with the "RunState" brand already established in product copy, brand brief, and visual identity.
 >
-> **Status update 2026-05-17:** **Phase 1 done** (GitHub + VM 108, executed via rename-swap rather than the original "user→org conversion" approach because GitHub removed self-service Transform Account). End-state target org changed from `runstate-one` to `RunState` (the bare brand name). See Key Decisions Log 2026-05-17 in [CLAUDE.md](../CLAUDE.md) for the migration narrative. **Phases 2–6 (Azure, npm scope, CI/CD, broader doc sweep, agent config) still pending** — defer until next coherent work block.
+> **Status update 2026-05-17:** **Phase 1 done** (GitHub + VM 108, executed via rename-swap rather than the original "user→org conversion" approach because GitHub removed self-service Transform Account). End-state target org changed from `runstate-one` to `RunState` (the bare brand name). See Key Decisions Log 2026-05-17 in [CLAUDE.md](../CLAUDE.md) for the migration narrative. **Phases 2/3/4/6 done 2026-05-17** (Azure, npm scope, CI/CD, agent config — folded into Sprint 7 item 1; see [PLAN-azure-re-stand-up.md](PLAN-azure-re-stand-up.md)). **Phase 5 remaining** — broader doc sweep, Sprint 8 item 3.
 
 ## Objective
 Every piece of infrastructure, code, and documentation referencing "UniFi Config Guard" / `unifi-config-guard` / `ucg-*` is renamed to RunState equivalents. The system continues to function end-to-end (poller + dashboard + agent ingest + restore) under the new names, with zero functional regressions.
@@ -14,10 +14,10 @@ Every piece of infrastructure, code, and documentation referencing "UniFi Config
 | # | Decision | Status | Resolved value |
 |---|---|---|---|
 | D1 | New GitHub repo name (app monorepo) | ✅ Resolved 2026-05-17 | `runstate` (repo now at `github.com/RunState/runstate`) |
-| D2 | Azure resource naming convention | ⏳ Pending (Phase 2) | Recommended: `rs-{env}-{purpose}` (e.g. `rs-dev-functions`) |
-| D3 | Azure subscription display name | ⏳ Pending (Phase 2) | Recommended: `RunState` |
+| D2 | Azure resource naming convention | ✅ Resolved 2026-05-17 | `rs-{env}-{purpose}` (e.g. `rs-dev-functions`) |
+| D3 | Azure subscription display name | ✅ Resolved 2026-05-17 | `RunState` |
 | D4 | New VM 108 working path | ✅ Resolved 2026-05-17 | `/home/zac/runstate/` |
-| D5 | npm package scope | ⏳ Pending (Phase 3) | `@runstate/` (no real alternative) |
+| D5 | npm package scope | ✅ Resolved 2026-05-17 | `@runstate/` |
 
 ## Sequence
 
@@ -37,7 +37,7 @@ Executed via **rename-swap** (GitHub removed self-service "Transform user accoun
 
 > **Other clones:** Zac's laptop (last touched 2026-05-08) — easiest to delete + re-clone if/when reused. OneDrive working copy (Gaming PC) — not a git repo on that machine, but file paths reference the old name in some places (covered in Phase 5 doc sweep).
 
-### Phase 2 — Azure resources (parallel to Phase 1)
+### Phase 2 — Azure resources — ✅ Complete 2026-05-17 (via Sprint 7 item 1)
 1. **Rename subscription:** Azure Portal → `unifi-config-guard` subscription → rename to `{D3}`. Cosmetic; no IDs change; no breakage.
 2. **Create new resource group:** `az group create --name {D2}-dev --location australiaeast`
 3. **Provision new resources via Bicep** (deploy `infra/main.bicep` against new RG):
@@ -49,7 +49,7 @@ Executed via **rename-swap** (GitHub removed self-service "Transform user accoun
 6. **Cutover** (after Phase 3 + Phase 4 are done): deploy code to new Function App via CI/CD. Verify endpoints respond at new URL.
 7. **Decommission old resources:** `az group delete --name ucg-dev --yes`. Window between cutover and decom should be < 24 hours so we don't pay for both stacks.
 
-### Phase 3 — npm package scope rename (in renamed repo on VM 108)
+### Phase 3 — npm package scope rename — ✅ Complete 2026-05-17 (via Sprint 7 item 1)
 1. **Update 8 `packages/*/package.json` names** from `@unifi-config-guard/{name}` to `@runstate/{name}`:
    - `@runstate/alerts`
    - `@runstate/connector`
@@ -68,7 +68,7 @@ Executed via **rename-swap** (GitHub removed self-service "Transform user accoun
 5. **Build:** `npm run build --workspaces` — no compile errors
 6. **Commit + push** as a single atomic commit ("rebrand: rename @unifi-config-guard → @runstate across all packages")
 
-### Phase 4 — CI/CD workflow updates
+### Phase 4 — CI/CD workflow updates — ✅ Complete 2026-05-17 (via Sprint 7 item 1)
 1. **`.github/workflows/deploy-functions.yml`**:
    - `--resource-group ucg-dev` → `--resource-group {D2}-dev`
    - `functionAppName=ucg-dev-functions` → `functionAppName={D2}-dev-functions`
@@ -94,7 +94,7 @@ Every doc-level reference. Most discovered in the 2026-05-16 audit (38 files).
 | `CHANGELOG.md` | **New entry** for the rebrand-rename; historical entries above stay as-is |
 | `scripts/git-pull-sync.ps1` | Already path-corrected 2026-05-16 — verify still accurate after VM rename |
 
-### Phase 6 — Agent config templates (post-Azure rename)
+### Phase 6 — Agent config templates — ✅ Complete 2026-05-17 (via Sprint 7 item 1)
 1. **`Technical/AGENT.md` §Authentication / Configuration**: update example `ingestUrl` from `https://ucg-dev-functions.azurewebsites.net/api/agent/ingest` to new hostname
 2. **`packages/agent/`**: update default ingest URL in CLI defaults and config template
 3. If any agents are deployed in lab environments, regenerate their config or roll the agent token
