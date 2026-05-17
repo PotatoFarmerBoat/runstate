@@ -78,7 +78,7 @@ Azure dev environment is live in Australia East under **post-rebrand naming** (`
 
 ### Smoke test
 - [x] Function App ingest endpoint: `curl -sI -X POST https://rs-dev-functions.azurewebsites.net/api/agent/ingest` returns **HTTP/2 401** (precisely 401, not anything else)
-- [ ] Container App dashboard: open auto-generated `*.azurecontainerapps.io` URL in browser → login renders → sign in with `zachary@simandl.com.au` → land on `/onboarding`
+- [x] Container App dashboard: opened in browser; auth flow completed against Entra External ID; landed directly on `/dashboard` (not `/onboarding` per plan -- Neon DB persisted MSP tenant + user from 2026-05-08, so onboarding gate skipped). 4 Hawthorn St controller + alerts rendered. Verified 2026-05-17.
 - [x] Function App logs clean: `az functionapp log tail --name rs-dev-functions --resource-group rs-dev` shows no DB or import errors during a manual smoke request
 
 ### Tear-down runbook
