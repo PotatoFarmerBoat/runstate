@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { getEndpoint, type UnifiSession } from "@unifi-config-guard/connector";
+import { getEndpoint, type UnifiSession } from "@runstate/connector";
 import {
   buildBlobPath,
   sha256,
   writeSnapshot,
   insertSnapshotMetadata,
   type SnapshotEnvelope,
-} from "@unifi-config-guard/storage";
+} from "@runstate/storage";
 import type { RestoreConfig } from "./types.js";
 
 const RETENTION_DAYS = 90;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { diffPollResults } from "../differ.js";
-import type { PollResult } from "@unifi-config-guard/connector";
+import type { PollResult } from "@runstate/connector";
 
 function makePollResult(
   endpoints: Record<string, unknown[]>,

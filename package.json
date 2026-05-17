@@ -1,5 +1,5 @@
 {
-  "name": "unifi-config-guard",
+  "name": "runstate",
   "private": true,
   "workspaces": [
     "packages/*"

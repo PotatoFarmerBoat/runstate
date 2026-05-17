@@ -22,23 +22,23 @@ Azure dev environment is live in Australia East under **post-rebrand naming** (`
 ## Tasks
 
 ### Preflight
-- [ ] Verify Azure CLI auth on VM 108 (`az account show`)
-- [ ] Retrieve AZURE_CREDENTIALS service principal app-id (from GitHub Secret or `az ad sp list`)
-- [ ] Confirm Neon PG DATABASE_URL is still valid (`psql $DATABASE_URL -c '\dt'`)
-- [ ] **Baseline test run** — `npm test --workspaces` must pass (90 tests). This is the known-good baseline before any rename. If anything's broken now, fix it before renaming so we can attribute future breakage to the rename, not pre-existing rot.
+- [x] Verify Azure CLI auth on VM 108 (`az account show`)
+- [x] Retrieve AZURE_CREDENTIALS service principal app-id (from GitHub Secret or `az ad sp list`)
+- [x] Confirm Neon PG DATABASE_URL is still valid (`psql $DATABASE_URL -c '\dt'`)
+- [x] **Baseline test run** — `npm test --workspaces` must pass (90 tests). This is the known-good baseline before any rename. If anything's broken now, fix it before renaming so we can attribute future breakage to the rename, not pre-existing rot.
 
 ### Phase 3 — npm package scope rename (do first; biggest blast radius)
-- [ ] Root `package.json`: `"name": "unifi-config-guard"` → `"name": "runstate"`
-- [ ] Update 7 `packages/*/package.json` names: `@unifi-config-guard/*` → `@runstate/*`
+- [x] Root `package.json`: `"name": "unifi-config-guard"` → `"name": "runstate"`
+- [x] Update 7 `packages/*/package.json` names: `@unifi-config-guard/*` → `@runstate/*`
   - `@runstate/alerts`, `@runstate/connector`, `@runstate/dashboard`, `@runstate/diff-engine`, `@runstate/functions`, `@runstate/restore`, `@runstate/storage`
-- [ ] Search-replace `@unifi-config-guard/` → `@runstate/` across:
+- [x] Search-replace `@unifi-config-guard/` → `@runstate/` across:
   - All `.ts` files in `packages/**/src/` (imports)
   - All `.test.ts` files (vi.mock references)
   - All `package.json` `dependencies` blocks (workspace refs)
-- [ ] Regenerate package-lock: `rm -rf node_modules package-lock.json && npm install`
-- [ ] `npm test --workspaces` — all 90 tests must pass (regression check)
-- [ ] `npm run build --workspaces` — zero compile errors
-- [ ] `grep -rn "@unifi-config-guard" packages/` returns nothing
+- [x] Regenerate package-lock: `rm -rf node_modules package-lock.json && npm install`
+- [x] `npm test --workspaces` — all 90 tests must pass (regression check)
+- [x] `npm run build --workspaces` — zero compile errors
+- [x] `grep -rn "@unifi-config-guard" packages/` returns nothing
 - [ ] **Single atomic commit:** "refactor: rename @unifi-config-guard/* → @runstate/* across all packages"
 
 ### Phase 2 + 4 — Azure resource names + CI/CD refs

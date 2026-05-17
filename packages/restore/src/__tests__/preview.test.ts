@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildRestorePreview } from "../preview.js";
-import type { SnapshotEnvelope } from "@unifi-config-guard/storage";
+import type { SnapshotEnvelope } from "@runstate/storage";
 
 function makeEnvelope(
   endpoint: string,

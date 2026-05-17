@@ -1,5 +1,5 @@
 {
-  "name": "@unifi-config-guard/functions",
+  "name": "@runstate/functions",
   "version": "0.1.0",
   "private": true,
   "main": "dist/bundle.js",
@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@azure/functions": "^4.0.0",
-    "@unifi-config-guard/alerts": "*",
-    "@unifi-config-guard/connector": "*",
-    "@unifi-config-guard/diff-engine": "*",
-    "@unifi-config-guard/storage": "*",
-    "@unifi-config-guard/restore": "*"
+    "@runstate/alerts": "*",
+    "@runstate/connector": "*",
+    "@runstate/diff-engine": "*",
+    "@runstate/storage": "*",
+    "@runstate/restore": "*"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

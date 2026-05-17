@@ -1,8 +1,8 @@
 import {
   readSnapshot,
   getSnapshotById,
-} from "@unifi-config-guard/storage";
-import type { SnapshotEnvelope } from "@unifi-config-guard/storage";
+} from "@runstate/storage";
+import type { SnapshotEnvelope } from "@runstate/storage";
 
 export interface SnapshotFetchConfig {
   blobConnectionString: string;

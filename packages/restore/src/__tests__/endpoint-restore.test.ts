@@ -8,7 +8,7 @@ import type { RestoreConfig, RestorePreview } from "../types.js";
 // We mock the storage layer so tests have no dependency on Blob / PostgreSQL
 // ---------------------------------------------------------------------------
 
-vi.mock("@unifi-config-guard/storage", () => ({
+vi.mock("@runstate/storage", () => ({
   getSnapshotById: vi.fn().mockResolvedValue({ blobPath: "snapshots/ctrl-1/firewallrule/snap.json", endpoint: "/rest/firewallrule" }),
   readSnapshot: vi.fn().mockResolvedValue({
     schema_version: "1.0",

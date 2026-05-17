@@ -1,5 +1,5 @@
-import { login, getEndpoint } from "@unifi-config-guard/connector";
-import { readSnapshot } from "@unifi-config-guard/storage";
+import { login, getEndpoint } from "@runstate/connector";
+import { readSnapshot } from "@runstate/storage";
 import { buildRestorePreview } from "./preview.js";
 import { captureAutoSnapshot } from "./auto-snapshot.js";
 import { fetchSnapshot } from "./snapshot-fetch.js";

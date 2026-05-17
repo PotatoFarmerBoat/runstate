@@ -3,8 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getUserByEntraId, getSnapshotController } from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
-import { previewEndpointRestore, applyEndpointRestore } from "@unifi-config-guard/restore";
-import type { RestoreConfig } from "@unifi-config-guard/restore";
+import { previewEndpointRestore, applyEndpointRestore } from "@runstate/restore";
+import type { RestoreConfig } from "@runstate/restore";
 
 export async function POST(request: Request): Promise<NextResponse> {
   const session = await getServerSession(authOptions);

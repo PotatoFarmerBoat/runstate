@@ -1,6 +1,6 @@
 import { app, type Timer, type InvocationContext } from "@azure/functions";
-import { pollController } from "@unifi-config-guard/connector";
-import { diffPollResults, enrichWithSemantics } from "@unifi-config-guard/diff-engine";
+import { pollController } from "@runstate/connector";
+import { diffPollResults, enrichWithSemantics } from "@runstate/diff-engine";
 import {
   buildBlobPath,
   sha256,
@@ -11,8 +11,8 @@ import {
   markAlertSent,
   getLastSnapshot,
   type SnapshotEnvelope,
-} from "@unifi-config-guard/storage";
-import { sendSlackAlert } from "@unifi-config-guard/alerts";
+} from "@runstate/storage";
+import { sendSlackAlert } from "@runstate/alerts";
 import { randomUUID } from "node:crypto";
 import { getActiveControllers, updateLastPolledAt, type ActiveController } from "../pollerDb.js";
 

@@ -1,4 +1,4 @@
-import type { SnapshotEnvelope } from "@unifi-config-guard/storage";
+import type { SnapshotEnvelope } from "@runstate/storage";
 import type {
   RestorePreview,
   RestoreUpdateItem,

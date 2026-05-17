@@ -1,5 +1,5 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from "@azure/functions";
-import { diffPollResults, enrichWithSemantics } from "@unifi-config-guard/diff-engine";
+import { diffPollResults, enrichWithSemantics } from "@runstate/diff-engine";
 import {
   buildBlobPath,
   sha256,
@@ -10,8 +10,8 @@ import {
   markAlertSent,
   getLastSnapshot,
   type SnapshotEnvelope,
-} from "@unifi-config-guard/storage";
-import { sendSlackAlert } from "@unifi-config-guard/alerts";
+} from "@runstate/storage";
+import { sendSlackAlert } from "@runstate/alerts";
 import { randomUUID } from "node:crypto";
 import { resolveAgentToken, updateAgentLastPolledAt } from "../agentDb.js";
 

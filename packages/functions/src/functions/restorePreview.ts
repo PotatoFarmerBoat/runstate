@@ -1,5 +1,5 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from "@azure/functions";
-import { previewEndpointRestore } from "@unifi-config-guard/restore";
+import { previewEndpointRestore } from "@runstate/restore";
 import { getControllerForRestore } from "../restoreDb.js";
 
 app.http("restorePreview", {

@@ -1,4 +1,4 @@
-import type { PollResult } from "@unifi-config-guard/connector";
+import type { PollResult } from "@runstate/connector";
 import type { ChangeType, DiffResult, EndpointDiff, RawChange } from "./types.js";
 
 function extractId(obj: unknown): string | undefined {

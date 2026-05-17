@@ -1,5 +1,5 @@
 {
-  "name": "@unifi-config-guard/alerts",
+  "name": "@runstate/alerts",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -1,4 +1,4 @@
-import type { UnifiSession } from "@unifi-config-guard/connector";
+import type { UnifiSession } from "@runstate/connector";
 
 export interface WriteClientConfig {
   host: string;
