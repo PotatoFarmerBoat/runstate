@@ -41,26 +41,20 @@ The Australian UniFi MSP count drives the entire Phase 1 revenue model. "Several
 
 ## Pricing Model
 
-| Tier | Controllers | AUD/month | Annual (2mo free) | Gross margin |
-|---|---|---|---|---|
-| **Home (Free)** | **1** | **$0** | **—** | **~98% (marginal COGS ~$0.38/mo — blob only)** |
-| Starter | 1–5 | $49 | $490 | ~80% |
-| Growth | 6–20 | $149 | $1,490 | ~83% |
-| Pro | 21–50 | $349 | $3,490 | ~85% |
-| Scale | 51–100 | $599 | $5,990 | ~87% |
-| Enterprise | 100+ | Custom | Custom | ~90%+ |
+> **Source of truth:** [`Technical/PRICING.md`](../Technical/PRICING.md). Derived — update there first.
 
-Overage: $0.50/controller/month above tier ceiling.
+Brief summary (full tier table + restrictions in master):
 
-**Home tier restrictions:** personal/home use only (not for client or commercial infrastructure), invite-only access, 1 controller, 60-min polling, 7-day retention, Slack alerts only (critical severity), no compliance evidence packs. See PLG section below.
+- **Home (Free)** — 1 controller, personal/home use only, invite-only, restricted
+- **Starter** — $49/month for 1–5 controllers
+- **Growth** — $149/month for 6–20 controllers
+- **Pro** — $349/month for 21–50 controllers
+- **Scale** — $599/month for 51–100 controllers
+- **Overage** — $0.50/controller/month above tier ceiling
 
-Pricing to validate with design partners:
-- [ ] Is $49 Starter right for 1–5 controller MSPs?
-- [ ] Per-controller vs per-site preference?
-- [ ] Annual prepay attractiveness at 2-month discount?
-- [ ] Is Growth → Pro jump too steep?
+Currency: AUD, GST-exclusive. Annual pricing: 10× monthly (≈ 2 months free).
 
----
+**Pricing validation status:** not yet validated with design partners. Open questions tracked in [`Technical/PRICING.md`](../Technical/PRICING.md) §Validation Status.
 
 ## Product-Led Growth Strategy — Home Lab Tier
 

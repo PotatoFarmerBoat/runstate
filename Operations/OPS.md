@@ -93,12 +93,7 @@ Zac's time is sweat equity — not a cash cost. Pre-revenue monthly burn is ~$60
 
 ### Gross Margin by Tier
 
-| Tier | Price | Gross margin | Confidence |
-|---|---|---|---|
-| Starter ($49, 1–5 controllers) | $49/month | ~80% | CONFIRMED |
-| Growth ($149, 6–20 controllers) | $149/month | ~83% | CONFIRMED |
-| Pro ($349, 21–50 controllers) | $349/month | ~85% | CONFIRMED |
-| Scale ($599, 51–100 controllers) | $599/month | ~87% | CONFIRMED |
+> **Pricing tier source of truth:** [`Technical/PRICING.md`](../Technical/PRICING.md). Derived — update there first. Tiers: Starter $49, Growth $149, Pro $349, Scale $599 AUD/month (gross margins ~80–87%). See master for full details + Home (Free) tier + overage pricing + validation status.
 | At 500 controllers total | — | ~85–87% | CONFIRMED |
 | At 2,000 controllers total | — | ~88–90% | ESTIMATED |
 
