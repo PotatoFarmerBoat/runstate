@@ -275,9 +275,9 @@ Read the relevant module before working in that area. Claude Code is responsible
 > First sprint of Phase B of the IA migration (Phase A landed in Sprint 9). Resolves the originating Principle #9 violation: agent install command duplicated across 4 places at npm publish time (2026-05-18). Core work was completed earlier today (commit `7694a48` — master constants file at `packages/dashboard/src/lib/agent.ts` + onboarding TSX import). Remaining work: convert 3 still-hardcoded sites to pointer-carrying derivatives + fix the 0.1.0→0.1.1 drift in agent README that proves the principle's value. Approach: pointer + manual sync (auto-generation deferred to Phase D candidate — current scale doesn't justify build-pipeline derivation).
 
 1. [ ] **Implement Phase B.1 — npm install constants file completion** — `Spec: Operations/MEMO-2026-05-18-ia-migration.md §Phase B (B.1)`. Master at `packages/dashboard/src/lib/agent.ts` already exists with `AGENT_INSTALL_URL`, `AGENT_NPM_PACKAGE`, `AGENT_VERSION` + `buildAgentInstallCommand` helper. Convert remaining 3 derived sites: `scripts/install-agent.sh` + `packages/agent/README.md` (in this repo) + `marketing-site/public/install.sh` (in cross-repo `RunState/marketing-site`). Update spec from forward-looking to historical language.
-   - [ ] T01 — Audit current state of all 4 derivation sites; confirm version drift in `packages/agent/README.md` (0.1.0 → 0.1.1)
-   - [ ] T02 — Add pointer header to `scripts/install-agent.sh`; verify `AGENT_VERSION` matches master ("0.1.1")
-   - [ ] T03 — Fix `packages/agent/README.md`: sync v0.1.0 → v0.1.1; add pointer header
+   - [x] T01 — Audit current state of all 4 derivation sites; confirm version drift in `packages/agent/README.md` (0.1.0 → 0.1.1)
+   - [x] T02 — Add pointer header to `scripts/install-agent.sh`; verify `AGENT_VERSION` matches master ("0.1.1")
+   - [x] T03 — Fix `packages/agent/README.md`: sync v0.1.0 → v0.1.1; add pointer header
    - [ ] T04 — Clone/update `RunState/marketing-site` repo; add pointer header to `public/install.sh`; sync values to master; commit + push marketing-site
    - [ ] T05 — Update `specs/INFORMATION-ARCHITECTURE.md §Single Source of Truth Posture` rules 1+2 examples: change forward-looking "once Phase B.1 ships" / "Phase B.1 designates" to historical "Phase B.1 shipped 2026-05-18 (commit ref)"; update §Tooling anti-pattern record entry 1 to mark resolved
    - [ ] T06 — Update `specs/INFORMATION-ARCHITECTURE.md §Variety Violation 2` mitigation path: mark Phase B.1 as resolved

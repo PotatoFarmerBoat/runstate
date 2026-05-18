@@ -1,5 +1,7 @@
 # RunState Agent — Installation Guide
 
+> Source of truth: `packages/dashboard/src/lib/agent.ts`. Derived — update there first.
+
 The RunState agent is a lightweight process you install on your local network. It polls your UniFi controller locally and sends data outbound to RunState cloud — no inbound firewall rules required.
 
 Use this path when your controller is a **Dream Machine, UDM-Pro, or any controller on a private IP** with no public URL.
@@ -44,7 +46,7 @@ A successful install looks like:
 UniFi username: backup
 UniFi password:
 
-==> Installing RunState Agent v0.1.0
+==> Installing RunState Agent v0.1.1
 
 ==> Node.js v22.x.x ready.
 ==> Downloading runstate-agent-0.1.0.tgz...

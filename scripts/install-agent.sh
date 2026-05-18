@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Source of truth: packages/dashboard/src/lib/agent.ts. Derived — update there first.
 # RunState Agent installer — curl-pipe-bash
 # Usage: curl -fsSL https://stage.runstate.one/install.sh | sudo bash -s -- --token <TOKEN> --controller <URL>
 set -euo pipefail
