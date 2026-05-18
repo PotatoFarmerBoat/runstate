@@ -110,7 +110,7 @@ export default function RestoreModal({ snapshotId, onClose }: Props) {
               state.result.status === "success" ? "Restore complete" :
               state.result.status === "partial" ? "Restore partial" : "Restore failed"
             )}
-            {state.phase === "error" && "Error"}
+            {state.phase === "error" && (state.message === "agent_restore_pending" ? "Restore via Agent" : "Error")}
           </span>
           {state.phase !== "applying" && (
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
@@ -270,8 +270,10 @@ export default function RestoreModal({ snapshotId, onClose }: Props) {
           })()}
 
           {state.phase === "error" && (
-            <div className="bg-red-50 border border-red-200 rounded px-3 py-3 text-sm text-red-800">
-              {state.message}
+            <div className={state.message === "agent_restore_pending" ? "bg-blue-50 border border-blue-200 rounded px-3 py-3 text-sm text-blue-800" : "bg-red-50 border border-red-200 rounded px-3 py-3 text-sm text-red-800"}>
+              {state.message === "agent_restore_pending"
+                ? "Restore for agent-connected controllers is coming in the next update. The agent command channel is currently in development."
+                : state.message}
             </div>
           )}
         </div>

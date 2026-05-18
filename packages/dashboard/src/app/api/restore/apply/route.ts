@@ -20,6 +20,9 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const row = await getSnapshotController(snapshotId, user.msp_tenant_id);
   if (!row) return NextResponse.json({ error: "Snapshot not found" }, { status: 404 });
+  if (row.connection_type === "agent") {
+    return NextResponse.json({ error: "agent_restore_pending" }, { status: 501 });
+  }
   if (!row.username || !row.password_enc) {
     return NextResponse.json({ error: "Controller credentials not configured" }, { status: 404 });
   }

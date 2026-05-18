@@ -176,7 +176,7 @@ export async function getSnapshotController(
 ): Promise<SnapshotControllerRow | null> {
   const db = getPool();
   const result = await db.query<SnapshotControllerRow>(
-    `SELECT c.host, c.username, c.password_enc,
+    `SELECT c.host, c.username, c.password_enc, c.connection_type,
             cs.blob_container,
             c.id AS controller_id, c.client_site_id, c.msp_tenant_id
      FROM snapshot_metadata sm
