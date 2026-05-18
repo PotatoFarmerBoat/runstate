@@ -284,3 +284,245 @@ Reference pattern: simandl.co `Technical/SECURE-INTEGRATION.md` is the canonical
 **The reason for this posture (RunState framing):** the convenient authoring choice — restate the install command in the README because the reader is here, paste the tool name into a doc because the conversation is here, copy the pricing into a new pitch deck because it's easier — is also the wrong authoring choice. Phase A names the posture; Phase B fixes the most active duplication sites; Phase D bakes the principle into unbuilt content (docs site, marketing copy, pricing page, evidence packs).
 
 **Reference implementation (within this spec):** the §Tooling section below is RunState's first concrete master tooling catalog. Other spec sections that need to name tools reference `§Tooling §<Function>` via canonical pointer syntax rather than restating inline. This mirrors VG's §Tooling — same pattern, snapshotted independently.
+
+---
+
+## Tooling
+
+Master catalog for RunState venture tooling. Indexed by function. Each entry: tool / status / cost / access / 1Password credential reference / notes. **Credentials are never stored here** — every entry references its 1Password item by name (bare service name, em-dash qualifier where disambiguation is needed) per §Secure by Design Posture.
+
+Other spec sections referencing tools (e.g. future `gw-finance-stack` work, evidence-pack templates, the `Planning/GTM.md` CRM mentions) point to `§Tooling §<Function>` via canonical pointer syntax rather than restating inline. This is the primary Principle #9 application within the spec — the catalog is the master; everything else is derived.
+
+### Source control + CI/CD
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| GitHub | In use | Free (org `RunState`, public + private repos) | Org admin = `PotatoFarmerBoat` + `runstate-accounts`; collaborators per repo | `Runstate-accounts GitHub` (account); per-token entries TBD per OI-71 | Repos: `RunState/runstate`, `RunState/marketing-site`. CI: GitHub Actions (`deploy-functions.yml`, `deploy-dashboard.yml`, `publish-agent.yml`). npm publish via Trusted Publishing OIDC (no stored secret). |
+
+### Package registry
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| npm (Npmjs) | In use | Free | Org `runstate` (npm), publish via OIDC | `Npmjs` (account credentials) | Published: `@runstate/agent`. Publishing is OIDC from GitHub Actions — no stored token. |
+
+### Compute / hosting
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Azure | In use | ~$5–15 AUD/month dev (`rs-dev` RG, budget alert $20 AUD/month); pay-as-you-go | Subscription `RunState` (ID `23b5a5f0-089c-4822-9666-3fe5b5e76f72`); SP for CI | `AZURE_CREDENTIALS` (currently in GitHub Secrets — OI-71 candidate to move to 1Password reference) | Resources: Function App, Container App (dashboard), Container Apps Env, ACR, storage account. Region: Australia East. |
+
+### Database
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Neon (serverless PostgreSQL) | In use | Free tier (0.5GB, scales to zero) | Account `accounts@runstate.one` | `Neon` (account) — connection string stored in entry notes / mirrored in Azure App Settings | Project: `runstate-dev`, region AWS US East 1, Postgres 17. Schema in `migrations/*.sql`. Migration to Azure PostgreSQL AUS East planned for production (IRAP/compliance). |
+
+### Edge / DNS / static hosting
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Cloudflare | In use | Free tier | Account `accounts@runstate.one` | `Cloudflare` (account); API token for DNS/Pages TBD | DNS for `runstate.one`; Pages deployment for `marketing-site` at `stage.runstate.one`. Custom-domain SSL for `api.runstate.one` + `app.runstate.one` (DNS-only / grey cloud — Azure managed certs handle TLS). |
+
+### Identity / Auth
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Microsoft Entra External ID | In use | Free to 50k MAU + $0.02 USD/MAU for Go-Local data residency | Tenant `runstate.onmicrosoft.com`, region Australia (Go-Local enabled) | `Entra External ID — RunState Dashboard` | App registration: RunState Dashboard. MFA Conditional Access policy enabled. IRAP PROTECTED confirmed (March 2026 Neon Cloud assessment). |
+
+### Form relay
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| web3forms | In use | Free tier | API key in `marketing-site/.env` (OI-71 candidate) | TBD — likely needs new 1P entry; key currently in env vars | Form delivery for `stage.runstate.one` (contact + design-partner forms) → `accounts@runstate.one`. |
+
+### Email + collaboration
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Microsoft 365 (Business Standard) | In use | Existing simandl.com.au tenancy; cost absorbed | `accounts@runstate.one` (shared mailbox in simandl.com.au M365) | Auth via Entra (no separate password); MFA on simandl.com.au tenant | OneDrive, Outlook, SharePoint, Teams. M365 tenancy migration to dedicated runstate.one tenant queued (OI-17). |
+
+### Credential store
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| 1Password (RunState vault) | In use | Existing subscription; cost absorbed | Vault `RunState`, owner Zac | Self-referential | All RunState venture credentials. Naming convention: bare service name (`Cloudflare`, `Neon`, `Npmjs`) + em-dash qualifier when disambiguation is needed (`Entra External ID — RunState Dashboard`). |
+
+### FinOps / cost monitoring — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Azure Cost Management + Budget Alerts | Active default | Free (native Azure) | Subscription `RunState` | — | Budget alert `rs-dev-pilot` $20 AUD/month wired to `accounts@runstate.one` at 50/80/100% thresholds. Adequate for current dev volume. |
+| Vantage / Spot.io / Cloudability | Decision pending | Free tier → ~$200+ AUD/month at scale | — | — | Triggered when monthly Azure spend > $200 AUD or multi-account/multi-cloud emerges. Not before. |
+
+### CRM — Planned
+
+> From Venture Groundwork specs/INFORMATION-ARCHITECTURE.md §Tooling §CRM, as of 2026-05-18:
+>
+> | Tool | Status | Cost | Access | Credential reference | Notes |
+> |---|---|---|---|---|---|
+> | Lead Alchemy | Preferred (evaluate fit first) | No cost | Via friend (owner-grant) | — (not yet provisioned) | Owner is a friend; access granted on request. Confirm feature fit against venture sales motion before commitment. |
+> | HubSpot | Candidate | Free tier available; paid tiers from ~AUD $20/user/month | Self-serve signup | — | Most common default. Free tier sufficient for early-stage ventures. |
+> | Pipedrive | Candidate | Paid only, ~AUD $20/user/month | Self-serve signup | — | Sales-pipeline-focused. Lighter than HubSpot for venture-stage use. |
+
+**RunState evaluation criteria** (independent of VG snapshot): sales motion is MSP-direct (later channel via Leader if global PLG pivot is rejected) OR self-serve PLG (if pivot is accepted, per `Planning/MEMO-2026-05-18-global-plg-pivot-sketch.md`). Decision triggered when first commercial design partner reaches pilot intent (per current Sprint 8 framing) OR self-serve readiness phase begins (per PLG pivot scope). 1Password entry will follow bare-service-name convention (`Lead Alchemy` or `HubSpot` etc.) when provisioned.
+
+### Payments — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Stripe | Default for SaaS | Per-transaction (2.7% + $0.30 AUD typical) | Self-serve signup | — | Trigger: first paying customer commitment. Pty Ltd incorporation required first (Gate 0 / OI-09). |
+
+### Tax MoR (Merchant of Record) — Conditional on PLG pivot
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Paddle / Lemon Squeezy / Stripe Tax | Decision pending | 5–10% of revenue (MoR fees) or per-transaction (Stripe Tax) | Self-serve signup | — | Required ONLY if global PLG pivot lands — sales to international customers means handling 30+ VAT/GST jurisdictions, which an MoR handles end-to-end. Per `Planning/MEMO-2026-05-18-global-plg-pivot-sketch.md` decision criteria. |
+
+### Error monitoring / APM — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Azure Application Insights | Default | Free tier (5GB/month); pay-as-you-go beyond | Bundled in Azure subscription | — | Native — minimal setup, Entra-authenticated. Adequate for early stage. |
+| Sentry | Candidate | Free tier (5k events/month); ~$26 USD/month for Team | Self-serve signup | — | Add when frontend error tracking needs more than App Insights' Application Map. Trigger: before public launch. |
+
+### Transactional email delivery — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Postmark / Resend / SendGrid | Decision pending | Free tier (100–3k/day) → ~$15+ USD/month | Self-serve signup | — | Trigger: OI-28 (email alerts beyond Slack — per `Technical/ALERTS.md` Phase 1 channels). Decision criteria: deliverability + DKIM/SPF/DMARC setup ergonomics. |
+
+### Product analytics — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| PostHog / Mixpanel | Decision pending | Free tier → $50–200+ USD/month | Self-serve signup | — | Trigger: first paying customer producing usage data, OR self-serve readiness phase if PLG pivot lands (needs funnel + activation tracking). |
+
+### Customer support / ticketing — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Plain / Pylon / email-only | Decision pending | Free → ~$30+ USD/user/month | Self-serve signup | — | Trigger: inbound support volume exceeds Zac's inbox. Below threshold, `accounts@runstate.one` is the support address. |
+
+### Marketing automation / nurture email — Conditional on PLG pivot
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Loops / Customer.io / ConvertKit | Decision pending | $0–$100+ USD/month | Self-serve signup | — | Trigger: global PLG pivot lands. Required for sequence-based nurture of self-serve signups. Out of scope until pivot decision. |
+
+### Documentation site — Planned
+
+| Tool | Status | Cost | Access | 1Password ref | Notes |
+|---|---|---|---|---|---|
+| Docusaurus / Mintlify / Nextra | Decision pending | Free (static) → $99+ USD/month (Mintlify) | Self-serve signup | — | Trigger: OI-52 (docs.runstate.one). Required before design partners can self-serve onboard. |
+
+### Decision log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-05-18 | `§Tooling` lives as a section inside `specs/INFORMATION-ARCHITECTURE.md`, not a separate `specs/TOOLING.md` | Mirrors VG's pattern (snapshot 2026-05-18). One catalog, one master. Promote to its own file only if it outgrows the spec. |
+| 2026-05-18 | Tool entries never store credentials inline — always 1Password reference by name | Co-violation of Principle #7 and #9 if credentials were inline. The catalog names the surface; 1Password holds the secret. |
+| 2026-05-18 | Cross-spec references to `§Tooling` use canonical pointer syntax (`> Source of truth: § Tooling §<Function>. Derived — update there first.`) | Within-venture pointers are live links per §SSoT Posture rule #4. |
+| 2026-05-18 | CRM list pointer-snapshots from VG (not restated as RunState-original) | Same candidate set, same rationale. RunState evaluation criteria added below the snapshot. |
+
+### Anti-pattern record (RunState)
+
+Recorded violations that motivated or surfaced through this spec, kept here to prevent recurrence:
+
+1. **Agent install command in 4 places without pointers (2026-05-18).** The originating Principle #9 violation. Resolved by Phase B.1 (constants file in `packages/dashboard/src/lib/agent.ts`).
+2. **Prospect PII in `Planning/Contacts.md` + `Planning/Outreach/` syncing to GitHub (2026-05-17).** Routing Rule #2 violation. Temporary mitigation: `.gitignore` entries for those paths. Phase C executes the structural fix via §Project Directory Pattern.
+3. **Vaultwarden vs 1Password naming ambiguity (2026-05-18, this session).** Earlier draft of this spec proposed `RunState <Service> - <context>` convention based on VG's default. Vault inspection revealed bare-service-name convention is the established pattern. Convention locked to match existing entries.
+
+---
+
+## Project Directory Pattern
+
+Target state for the `OneDrive/RunState/` project directory after Phase C executes the restructure. Phase A (this spec) documents the target; Phase C does the file moves. Current state is documented in OI-60 (the 2026-05-17 PII drift incident) — most PII files are at `Planning/<file>` one-level deep, git-ignored as a temporary mitigation.
+
+**Target structure:**
+
+```
+OneDrive/RunState/                  ← project root (NOT a git working tree)
+├── runstate/                       ← the GitHub-tracked monorepo (RunState/runstate)
+│   ├── CLAUDE.md
+│   ├── specs/
+│   │   └── INFORMATION-ARCHITECTURE.md
+│   ├── Technical/
+│   ├── Planning/
+│   ├── Operations/
+│   ├── Finance/
+│   ├── Brand/
+│   ├── Legal/
+│   ├── Reference/
+│   ├── packages/
+│   ├── infra/
+│   └── scripts/
+├── marketing-site/                 ← the GitHub-tracked marketing site (RunState/marketing-site)
+├── PII/                            ← prospect / customer / partner contact details — NOT tracked
+│   ├── MSP-Prospect-Tracker.xlsx
+│   ├── Contacts.md
+│   └── MSP-Conversations.md
+├── Outreach/                       ← in-flight outreach drafts with named external people — NOT tracked
+│   ├── Ben-Klason-Email-2026-05-13.md
+│   └── Cold-Outreach-Templates.md
+├── Discovery/                      ← discovery-call notes with named external people — NOT tracked
+│   └── (per-call notes)
+└── Reference/                      ← downloaded reference PDFs, screenshots, ad-hoc binaries
+    └── UCG-Licensing-Background.md
+```
+
+**Why this layout (per VG-snapshotted §Per-Venture Scaffolding rationale, 2026-05-18):** structural separation is the primary defence against PII drift. PII never enters the repo working tree, so it cannot be `git add`-ed by accident. The OneDrive→VM 108 sync hazard (memory: `feedback-onedrive-vm108-sync`) becomes scoped — only `<repo>/` syncs to VM 108's git working tree; sibling folders stay OneDrive-only.
+
+**Phase C scope (separate sprint):**
+- Move `Planning/Contacts.md` → `PII/Contacts.md`
+- Move `Planning/MSP-Conversations.md` → `PII/MSP-Conversations.md`
+- Move `Planning/MSP-Prospect-Tracker.xlsx` → `PII/MSP-Prospect-Tracker.xlsx`
+- Move `Planning/Outreach/` → `Outreach/`
+- Move `Planning/Discovery/` → `Discovery/`
+- Move `Planning/Collateral/` → `Reference/` (or `Outreach/Collateral/` depending on contents — decide at Phase C time)
+- Move `Reference/UCG-Licensing-Background.md` → `Reference/` (one level up — currently inside the repo)
+- Update VSCode workspace paths
+- Update any local automation referencing old paths
+- Remove the temporary `.gitignore` entries (no longer needed once files are outside the repo)
+- Closes OI-60
+
+**Not in Phase C scope:** the actual ingestion of historical prospect data into a CRM (that's a §Tooling §CRM decision + a separate sprint).
+
+---
+
+## Loops to Watch
+
+Concrete feedback loops that are currently low-variety / drift-prone or active automation opportunities. Each is a backlog OI candidate; `/gw-close` for Sprint 9 logs the unresolved ones to the OI table.
+
+**Already covered above** (in §Variety / §Loops — listed for completeness):
+
+| Loop | Current state | Existing OI / candidate |
+|---|---|---|
+| Prospect capture | ZD; PII drift surface | OI-60 (PII incident); GTM automation candidate (TBD at /gw-close) |
+| npm install duplication | ZD → SD planned | Phase B.1 — constants file |
+| Secret rotation | ZD | OI-71 (Phase B credential audit) |
+| Sprint state drift | ZD partial | VG-side: OI-32; RunState inherits |
+| Sales material refresh | ZD | Phase B + D (pricing/one-pager pointer-derived from master) |
+| Knowledge scrape (VM 110) | ZD → could be SD | VG-side: OI-33 mirror; RunState candidate |
+
+**GTM loops — automation surface (high priority per 2026-05-18 founder signal):**
+
+Per Zac's direction "we need to start automating GTM activities", each of the following becomes a candidate OI logged at `/gw-close` for Sprint 9. Sprint 10+ executes the first wave of automations against this list.
+
+| Loop | Current state | Why ZD | Automation candidate |
+|---|---|---|---|
+| **Outbound outreach cadence** | Zac drafts → sends → manually tracks responses → follows up by memory | No sequence engine; no reply-detection automation | Marketing-automation tool (per §Tooling §Marketing automation when PLG pivot decided) with sequence + reply detection; or CRM-native sequence (per §Tooling §CRM) |
+| **Lead nurture** | Absent — leads sit in inbox until Zac responds | No nurture flow exists | Marketing automation triggered on lead capture; segmented sequences per lead source |
+| **Channel partner follow-up** | Zac uses Standing Follow-ups section in CLAUDE.md; manual re-check each session | Memory-based; brittle; depends on Zac running /gw-close diligently | Calendar reminders OR CRM tasks with automatic ping after N days no reply; partner-specific cadence |
+| **Discovery call → pipeline** | Zac takes notes → manually files → manually creates next action | No CRM = no pipeline state; no automated next-action generation | CRM with deal stages; call notes attached; next-action auto-created on stage transition |
+| **Marketing content publishing** | Zac authors → publishes manually → no engagement tracking | No analytics; no derivation from product specs | Product analytics (per §Tooling §Product analytics); content derived from product spec masters per Principle #9; engagement → CRM enrichment |
+| **Channel partner intel gathering** | GTM Library scraper (VM 110) runs manually | No cron scheduling | Cron the scraper; pipe `articles.json` to a digest stock |
+| **Form submission → CRM** | web3forms → Outlook → Zac files manually | No CRM connection on the form-relay path | Once a CRM is picked: web3forms → CRM webhook (or Outlook → CRM via inbox parsing); each form becomes a lead row |
+
+**Other RunState-specific drift-prone loops:**
+
+| Loop | Current state | Why ZD | Automation candidate |
+|---|---|---|---|
+| **Cost actuals → cost register reconciliation** | Zac manually checks Azure billing / Cloudflare / Neon / npm against `Finance/COSTS.md` | No actuals-vs-budget alerts beyond Azure's $20 AUD budget alarm | Future `gw-finance-costs` integration; per-tool billing webhook → cost register update |
+| **Compliance framework changes** | Frameworks (Essential Eight, PCI-DSS, IRAP) update; Zac would need to re-read each periodically | No framework-change subscription | RSS / mailing-list for each framework body + scheduled review prompt |
+
+**Forward signal:** Sprint 10+ should open a dedicated GTM-automation sprint sequence (parallel to or after Phase B fixes). The §Tooling §CRM and §Tooling §Marketing automation decisions gate the implementation of most rows above. The PLG pivot decision (per `Planning/MEMO-2026-05-18-global-plg-pivot-sketch.md`) materially shapes which loops automate first.
