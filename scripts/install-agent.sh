@@ -19,6 +19,8 @@ while [[ $# -gt 0 ]]; do
       exit 1 ;;
   esac
 done
+# Normalise controller URL — prepend https:// if no protocol given
+[[ "$CONTROLLER" != http://* && "$CONTROLLER" != https://* ]] && CONTROLLER="https://$CONTROLLER"
 
 if [[ -z "$TOKEN" || -z "$CONTROLLER" ]]; then
   printf "Error: --token and --controller are required.\n" >&2
