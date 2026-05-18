@@ -315,9 +315,9 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T10 — B.4: replace pricing sections in GTM.md + OPS.md with pointers
    - [x] T11 — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "Master" header marker
    - [x] T12 — B.5: audit `RunState/marketing-site` for compliance claims; add pointer comments if found
-   - [ ] T13 — B.6 survey: find pre-install step duplication across onboarding UI + `packages/agent/README.md`
-   - [ ] T14 — B.6: designate `packages/agent/README.md` §Pre-install as master; refactor onboarding UI to link or carry pointer
-   - [ ] T15 — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time)
+   - [x] T13 — B.6 survey: find pre-install step duplication across onboarding UI + `packages/agent/README.md`
+   - [x] T14 — B.6: designate `packages/agent/README.md` §Pre-install as master; refactor onboarding UI to link or carry pointer
+   - [x] T15 — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time)
    - [ ] T16 — B.7: grep repo for PII-shaped strings (emails, phone numbers); verify `.gitignore` coverage of all PII-adjacent paths
    - [ ] T17 — B.7: spot-check git history for committed PII; mark OI-60 audit-complete (structural fix = Phase C)
    - [ ] T18 — Final verification: tsc clean across agent + dashboard + functions + connector + diff-engine; 90+ tests pass; grep audit confirms B.3 + B.4 + B.6 duplications closed; `specs/INFORMATION-ARCHITECTURE.md` §Variety Violation 2 + §SSoT examples carry Phase B resolution tags

@@ -39,9 +39,9 @@ Approach: continues pointer + manual sync pattern from B.1/B.2. No auto-generati
 - [x] **T10** — B.4: replace pricing sections in GTM.md + OPS.md with `> Source of truth: Technical/PRICING.md. Derived — update there first.` pointers
 - [x] **T11** — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "**Master**" header marker stating evidence pack templates + marketing copy derive from this file
 - [x] **T12** — B.5: audit `RunState/marketing-site` for compliance claims (Essential Eight, APRA, IRAP, etc.); add pointer comments to source files if found
-- [ ] **T13** — B.6 survey: find pre-install step duplication across `packages/dashboard/src/app/onboarding/` + `packages/agent/README.md`
-- [ ] **T14** — B.6: designate `packages/agent/README.md` §Pre-install as master (it was just touched in B.1, already canonical for install flow); refactor onboarding UI to link or carry pointer
-- [ ] **T15** — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time, not ongoing duplication)
+- [x] **T13** — B.6 survey: find pre-install step duplication across `packages/dashboard/src/app/onboarding/` + `packages/agent/README.md`
+- [x] **T14** — B.6: designate `packages/agent/README.md` §Pre-install as master (it was just touched in B.1, already canonical for install flow); refactor onboarding UI to link or carry pointer
+- [x] **T15** — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time, not ongoing duplication)
 - [ ] **T16** — B.7: grep repo for PII-shaped strings (emails, phone numbers, names from prior outreach); verify `.gitignore` coverage of all PII-adjacent paths
 - [ ] **T17** — B.7: spot-check git history for committed PII; mark OI-60 audit-complete (structural fix = Phase C directory restructure, separate sprint)
 - [ ] **T18** — Final verification: `tsc --noEmit` clean across agent + dashboard + functions + connector + diff-engine packages; workspace `npm test` passes 90+ tests; grep audit confirms B.3 endpoint paths only in master + pointers, B.4 pricing only in PRICING.md + pointers, B.6 pre-install steps in master + onboarding-UI pointer; spec §SSoT examples + §Variety Violation 2 carry Phase B resolution tags

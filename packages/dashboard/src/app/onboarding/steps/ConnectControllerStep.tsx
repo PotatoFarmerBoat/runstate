@@ -236,6 +236,7 @@ export default function ConnectControllerStep({ onComplete }: Props) {
             Install a lightweight agent on your local network. It polls the controller and ships data outbound — no inbound firewall rules required.
           </p>
           <div className="bg-[#0D1117] border border-[#1E2D3D] rounded p-4 space-y-2.5">
+            {/* Source of truth: packages/agent/README.md §Pre-install. Derived — update there first. UX-preserved: full step list shown to users mid-wizard. */}
             <p className="text-xs font-medium text-white">Before you install — create a dedicated UniFi user</p>
             <ol className="text-xs text-[#8B9AAB] space-y-1.5 list-decimal list-inside">
               <li>Log in to your UniFi controller</li>
