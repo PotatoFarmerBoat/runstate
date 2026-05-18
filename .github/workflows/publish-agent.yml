@@ -1,0 +1,43 @@
+name: Publish Agent to npm
+
+on:
+  push:
+    tags:
+      - 'agent-v*'
+
+jobs:
+  publish:
+    name: Build and publish @runstate/agent
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify tag matches package.json version
+        run: |
+          TAG_VERSION="${GITHUB_REF#refs/tags/agent-v}"
+          PKG_VERSION=$(node -p "require('./packages/agent/package.json').version")
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "ERROR: tag agent-v$TAG_VERSION does not match package.json version $PKG_VERSION"
+            exit 1
+          fi
+          echo "Tag matches: $TAG_VERSION"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build agent
+        run: npm run build --workspace=packages/agent
+
+      - name: Publish to npm
+        run: npm publish --access public --workspace=packages/agent
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
