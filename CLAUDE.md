@@ -320,7 +320,7 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T15 — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time)
    - [x] T16 — B.7: grep repo for PII-shaped strings (emails, phone numbers); verify `.gitignore` coverage of all PII-adjacent paths
    - [x] T17 — B.7: spot-check git history for committed PII; mark OI-60 audit-complete (structural fix = Phase C)
-   - [ ] T18 — Final verification: tsc clean across agent + dashboard + functions + connector + diff-engine; 90+ tests pass; grep audit confirms B.3 + B.4 + B.6 duplications closed; `specs/INFORMATION-ARCHITECTURE.md` §Variety Violation 2 + §SSoT examples carry Phase B resolution tags
+   - [x] T18 — Final verification: tsc clean across agent + dashboard + functions + connector + diff-engine; 90+ tests pass; grep audit confirms B.3 + B.4 + B.6 duplications closed; `specs/INFORMATION-ARCHITECTURE.md` §Variety Violation 2 + §SSoT examples carry Phase B resolution tags
 
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
