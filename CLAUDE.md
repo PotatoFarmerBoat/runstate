@@ -296,7 +296,7 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T05 — Add pointer comment to `packages/functions/src/functions/agentCommandResult.ts` route definition; verify route matches `AGENT_COMMAND_RESULT_PATH`
    - [x] T06 — Extend `packages/dashboard/src/lib/agent.ts` with `AGENT_TOKEN_BYTES = 32`, `AGENT_TOKEN_ENCODING = "hex"`, `AGENT_TOKEN_HASH_ALGORITHM = "sha256"`
    - [x] T07 — Refactor `packages/dashboard/src/app/api/onboarding/add-controller/route.ts` to use token format constants (replace magic numbers)
-   - [ ] T08 — Verification: tsc compile clean across agent + dashboard + functions; grep no stray hardcoded URLs/paths/token magic numbers; 90-test suite passes (regression baseline)
+   - [x] T08 — Verification: tsc compile clean across agent + dashboard + functions; grep no stray hardcoded URLs/paths/token magic numbers; 90-test suite passes (regression baseline)
 
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
