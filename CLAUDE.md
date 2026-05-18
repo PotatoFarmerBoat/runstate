@@ -298,6 +298,30 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T07 — Refactor `packages/dashboard/src/app/api/onboarding/add-controller/route.ts` to use token format constants (replace magic numbers)
    - [x] T08 — Verification: tsc compile clean across agent + dashboard + functions; grep no stray hardcoded URLs/paths/token magic numbers; 90-test suite passes (regression baseline)
 
+**Phase 2 Sprint 12 — Active (IA Migration Phase B.3-B.7 bundled — remaining violations):**
+
+> Bundled sprint covering all remaining Phase B sub-phases (B.3 supported endpoints, B.4 pricing/plan limits, B.5 compliance framework mappings, B.6 UniFi pre-install steps, B.7 PII repatriation audit). Deliberately overrides umbrella memo's "each as its own sprint" recommendation per operator's call. Phase B closes after this sprint; Phase C (directory restructure) and Phase D (bake into unbuilt areas) remain.
+
+1. [ ] **Implement Phase B.3-B.7 bundle — remaining Phase B violations** — `Spec: Operations/MEMO-2026-05-18-ia-migration.md §Phase B (B.3, B.4, B.5, B.6, B.7)`. Five sub-phases. Pattern: continues pointer + manual sync from B.1/B.2; no auto-generation. See `Planning/PLAN-ia-migration-phase-b3-b7-bundled.md` for full task breakdown.
+   - [ ] T01 — B.3 survey: list every place the 8 Phase 1 endpoints are enumerated
+   - [ ] T02 — B.3: designate master (likely `packages/connector/src/endpoints.ts` if it exists; else create)
+   - [ ] T03 — B.3: refactor connector to use master (or confirm already does)
+   - [ ] T04 — B.3: refactor diff-engine schema to import from master
+   - [ ] T05 — B.3: update `Technical/API.md` to reference master via pointer
+   - [ ] T06 — B.3: audit onboarding copy for endpoint mentions; add pointers if found
+   - [ ] T07 — B.4 survey: extract all pricing / plan-limit mentions from `Planning/GTM.md` + `Operations/OPS.md`
+   - [ ] T08 — B.4: create `Technical/PRICING.md` (NEW master); pre-create `packages/dashboard/src/lib/pricing.ts` skeleton for future enforcement code
+   - [ ] T09 — B.4: move authoritative pricing content from GTM.md + OPS.md into PRICING.md
+   - [ ] T10 — B.4: replace pricing sections in GTM.md + OPS.md with pointers
+   - [ ] T11 — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "Master" header marker
+   - [ ] T12 — B.5: audit `RunState/marketing-site` for compliance claims; add pointer comments if found
+   - [ ] T13 — B.6 survey: find pre-install step duplication across onboarding UI + `packages/agent/README.md`
+   - [ ] T14 — B.6: designate `packages/agent/README.md` §Pre-install as master; refactor onboarding UI to link or carry pointer
+   - [ ] T15 — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time)
+   - [ ] T16 — B.7: grep repo for PII-shaped strings (emails, phone numbers); verify `.gitignore` coverage of all PII-adjacent paths
+   - [ ] T17 — B.7: spot-check git history for committed PII; mark OI-60 audit-complete (structural fix = Phase C)
+   - [ ] T18 — Final verification: tsc clean across agent + dashboard + functions + connector + diff-engine; 90+ tests pass; grep audit confirms B.3 + B.4 + B.6 duplications closed; `specs/INFORMATION-ARCHITECTURE.md` §Variety Violation 2 + §SSoT examples carry Phase B resolution tags
+
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
 
