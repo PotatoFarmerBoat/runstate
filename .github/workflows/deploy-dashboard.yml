@@ -69,7 +69,8 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
         run: |
-          az containerapp update \
-            --name rs-dev-dashboard \
-            --resource-group rs-dev \
-            --image "${{ steps.acr.outputs.server }}/rs-dev-dashboard:${IMAGE_TAG}"
+          for i in 1 2 3; do
+            az containerapp update --name rs-dev-dashboard --resource-group rs-dev --image "${{ steps.acr.outputs.server }}/rs-dev-dashboard:${IMAGE_TAG}" && break
+            echo "Attempt $i failed -- waiting 30s for prior operation to complete..."
+            sleep 30
+          done
