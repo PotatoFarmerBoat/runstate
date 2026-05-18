@@ -161,6 +161,7 @@ export async function getAlertsForTenant(
 }
 
 export interface SnapshotControllerRow {
+  connection_type: string;
   host: string;
   username: string | null;
   password_enc: string | null;
