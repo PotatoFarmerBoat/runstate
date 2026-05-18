@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { getUserByEntraId, getSnapshotController } from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
 import { previewEndpointRestore } from "@runstate/restore";
+import { previewAgentRestore } from "@/lib/agentCommands";
 import type { RestoreConfig } from "@runstate/restore";
 
 export async function GET(request: Request): Promise<NextResponse> {
@@ -20,17 +21,28 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   const row = await getSnapshotController(snapshotId, user.msp_tenant_id);
   if (!row) return NextResponse.json({ error: "Snapshot not found" }, { status: 404 });
-  if (row.connection_type === "agent") {
-    return NextResponse.json({ error: "agent_restore_pending" }, { status: 501 });
-  }
-  if (!row.username || !row.password_enc) {
-    return NextResponse.json({ error: "Controller credentials not configured" }, { status: 404 });
-  }
-
   const blobConn = process.env.AZURE_STORAGE_CONNECTION_STRING ?? "";
   const pgConn = process.env.DATABASE_URL ?? "";
   if (!blobConn || !pgConn) {
     return NextResponse.json({ error: "Storage not configured" }, { status: 500 });
+  }
+
+  if (row.connection_type === "agent") {
+    const result = await previewAgentRestore({
+      snapshotId,
+      controllerId: row.controller_id,
+      blobContainer: row.blob_container,
+      blobConn,
+      pgConn,
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
+    }
+    return NextResponse.json(result.preview);
+  }
+
+  if (!row.username || !row.password_enc) {
+    return NextResponse.json({ error: "Controller credentials not configured" }, { status: 404 });
   }
 
   const config: RestoreConfig = {

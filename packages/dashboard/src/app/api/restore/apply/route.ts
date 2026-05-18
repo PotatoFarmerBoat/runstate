@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { getUserByEntraId, getSnapshotController } from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
 import { previewEndpointRestore, applyEndpointRestore } from "@runstate/restore";
+import { queueAgentRestore } from "@/lib/agentCommands";
 import type { RestoreConfig } from "@runstate/restore";
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -20,17 +21,36 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const row = await getSnapshotController(snapshotId, user.msp_tenant_id);
   if (!row) return NextResponse.json({ error: "Snapshot not found" }, { status: 404 });
-  if (row.connection_type === "agent") {
-    return NextResponse.json({ error: "agent_restore_pending" }, { status: 501 });
-  }
-  if (!row.username || !row.password_enc) {
-    return NextResponse.json({ error: "Controller credentials not configured" }, { status: 404 });
-  }
-
   const blobConn = process.env.AZURE_STORAGE_CONNECTION_STRING ?? "";
   const pgConn = process.env.DATABASE_URL ?? "";
   if (!blobConn || !pgConn) {
     return NextResponse.json({ error: "Storage not configured" }, { status: 500 });
+  }
+
+  if (row.connection_type === "agent") {
+    const queued = await queueAgentRestore({
+      snapshotId,
+      controllerId: row.controller_id,
+      mspTenantId: row.msp_tenant_id,
+      blobContainer: row.blob_container,
+      blobConn,
+      pgConn,
+    });
+    if ("error" in queued) {
+      if (queued.error === "noChanges") {
+        return NextResponse.json({ status: "success", noChanges: true });
+      }
+      return NextResponse.json({ error: queued.error }, { status: 400 });
+    }
+    return NextResponse.json({
+      status: "queued",
+      commandId: queued.commandId,
+      preview: queued.preview,
+    });
+  }
+
+  if (!row.username || !row.password_enc) {
+    return NextResponse.json({ error: "Controller credentials not configured" }, { status: 404 });
   }
 
   const config: RestoreConfig = {

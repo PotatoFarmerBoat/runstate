@@ -14,6 +14,7 @@ import {
 import { sendSlackAlert } from "@runstate/alerts";
 import { randomUUID } from "node:crypto";
 import { resolveAgentToken, updateAgentLastPolledAt, updateAgentTelemetry } from "../agentDb.js";
+import { fetchAndMarkQueued } from "../agentCommandsDb.js";
 
 const ALERT_SEVERITIES = new Set(["critical", "warning"]);
 
@@ -201,9 +202,11 @@ app.http("agentIngest", {
       await updateAgentTelemetry(controllerId, body.telemetry);
     }
 
+    const commands = await fetchAndMarkQueued(controllerId);
+
     return {
       status: 200,
-      jsonBody: { received: true, changeCount },
+      jsonBody: { received: true, changeCount, commands },
     };
   },
 });

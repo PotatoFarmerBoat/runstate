@@ -53,6 +53,7 @@ type ModalPhase =
   | { phase: "loading" }
   | { phase: "preview"; preview: RestorePreview }
   | { phase: "applying"; preview: RestorePreview }
+  | { phase: "queued"; commandId: string; preview: RestorePreview }
   | { phase: "done"; result: RestoreResult }
   | { phase: "error"; message: string };
 
@@ -88,12 +89,55 @@ export default function RestoreModal({ snapshotId, onClose }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ snapshotId }),
       });
-      const result = await res.json() as RestoreResult;
-      setState({ phase: "done", result });
+      const body = await res.json() as RestoreResult | { status: "queued"; commandId: string };
+      if (body.status === "queued" && body.commandId) {
+        setState({ phase: "queued", commandId: body.commandId, preview });
+        return;
+      }
+      setState({ phase: "done", result: body as RestoreResult });
     } catch (err: unknown) {
       setState({ phase: "error", message: String(err instanceof Error ? err.message : err) });
     }
   }
+
+  // Poll command status when in queued phase
+  useEffect(() => {
+    if (state.phase !== "queued") return;
+    const commandId = state.commandId;
+    let cancelled = false;
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/restore/status?commandId=${encodeURIComponent(commandId)}`);
+        if (!res.ok) return;
+        const data = await res.json() as { status: string; result: Record<string, unknown> | null };
+        if (cancelled) return;
+        if (data.status === "completed" || data.status === "failed") {
+          const rawResult = (data.result ?? {}) as Partial<RestoreResult>;
+          setState({
+            phase: "done",
+            result: {
+              status: data.status === "completed" ? (rawResult.status ?? "success") : "failed",
+              endpoint: rawResult.endpoint ?? "",
+              snapshotId,
+              autoSnapshotId: rawResult.autoSnapshotId ?? "",
+              items: rawResult.items ?? [],
+              errors: rawResult.errors ?? [],
+            },
+          });
+        }
+      } catch {
+        /* keep polling */
+      }
+    };
+
+    poll();
+    const interval = setInterval(poll, 10000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [state, snapshotId]);
 
   const endpointLabel = (ep: string) => ENDPOINT_LABELS[ep] ?? ep;
 
@@ -105,14 +149,27 @@ export default function RestoreModal({ snapshotId, onClose }: Props) {
             {state.phase === "loading" && "Loading preview…"}
             {state.phase === "preview" && `Restore preview — ${endpointLabel(state.preview.endpoint)}`}
             {state.phase === "applying" && `Restoring — ${endpointLabel(state.preview.endpoint)}`}
+            {state.phase === "queued" && `Waiting for agent — ${endpointLabel(state.preview.endpoint)}`}
             {state.phase === "done" && (
               state.result.noChanges ? "No changes needed" :
               state.result.status === "success" ? "Restore complete" :
               state.result.status === "partial" ? "Restore partial" : "Restore failed"
             )}
-            {state.phase === "error" && (state.message === "agent_restore_pending" ? "Restore via Agent" : "Error")}
+            {state.phase === "queued" && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 py-2">
+                <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shrink-0" />
+                <span className="text-sm text-gray-700">Waiting for agent to pick up this command…</span>
+              </div>
+              <p className="text-xs text-gray-500">
+                The agent polls on its configured interval (default 15 min). This window will update automatically when the agent reports back.
+              </p>
+            </div>
+          )}
+
+          {state.phase === "error" && (state.message === "agent_restore_pending" ? "Restore via Agent" : "Error")}
           </span>
-          {state.phase !== "applying" && (
+          {state.phase !== "applying" && state.phase !== "queued" && (
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
           )}
         </div>
@@ -269,6 +326,18 @@ export default function RestoreModal({ snapshotId, onClose }: Props) {
             );
           })()}
 
+          {state.phase === "queued" && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 py-2">
+                <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shrink-0" />
+                <span className="text-sm text-gray-700">Waiting for agent to pick up this command…</span>
+              </div>
+              <p className="text-xs text-gray-500">
+                The agent polls on its configured interval (default 15 min). This window will update automatically when the agent reports back.
+              </p>
+            </div>
+          )}
+
           {state.phase === "error" && (
             <div className={state.message === "agent_restore_pending" ? "bg-blue-50 border border-blue-200 rounded px-3 py-3 text-sm text-blue-800" : "bg-red-50 border border-red-200 rounded px-3 py-3 text-sm text-red-800"}>
               {state.message === "agent_restore_pending"
@@ -287,12 +356,20 @@ export default function RestoreModal({ snapshotId, onClose }: Props) {
               Confirm restore
             </button>
           )}
-          {state.phase !== "applying" && (
+          {state.phase !== "applying" && state.phase !== "queued" && (
             <button
               onClick={onClose}
               className="px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm rounded hover:bg-gray-50 transition-colors"
             >
               {state.phase === "done" || state.phase === "error" ? "Close" : "Cancel"}
+            </button>
+          )}
+          {state.phase === "queued" && (
+            <button
+              onClick={onClose}
+              className="px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm rounded hover:bg-gray-50 transition-colors"
+            >
+              Run in background
             </button>
           )}
         </div>
