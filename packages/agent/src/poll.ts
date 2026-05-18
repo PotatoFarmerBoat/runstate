@@ -1,4 +1,5 @@
 import { readConfig } from "./config.js";
+import { AGENT_INGEST_PATH, AGENT_COMMAND_RESULT_PATH } from "./constants.js";
 import { decryptWithToken } from "./crypto.js";
 import { pollController } from "./connector.js";
 import { executeRestore, type HttpDescriptor } from "./execute.js";
@@ -91,8 +92,9 @@ async function postCommandResult(
   success: boolean,
   result: Record<string, unknown>
 ): Promise<void> {
-  // ingestUrl is .../api/agent/ingest — swap to .../api/agent/commands/result
-  const resultUrl = ingestUrl.replace(/\/api\/agent\/ingest\/?$/, "/api/agent/commands/result");
+  // Compose command result URL by swapping AGENT_INGEST_PATH → AGENT_COMMAND_RESULT_PATH.
+  // Paths sourced from ./constants (Principle #9 master).
+  const resultUrl = ingestUrl.replace(AGENT_INGEST_PATH, AGENT_COMMAND_RESULT_PATH);
   const url = new URL(resultUrl);
   const body = JSON.stringify({ commandId, success, result });
   const res = await httpRequest("POST", url, token, body);

@@ -289,9 +289,9 @@ Read the relevant module before working in that area. Claude Code is responsible
 > Second Phase B sprint. Resolves agent token format + ingest URL duplication. Codebase survey 2026-05-18 refined memo's original "4 places" to 5 actual sites + identified a real Principle #9 violation in `packages/agent/src/poll.ts` (regex-derives command result URL from ingest URL — silent break risk if path changes). Two masters: `packages/agent/src/constants.ts` (NEW, agent-side URL paths) + extend `packages/dashboard/src/lib/agent.ts` (B.1 master) with token format constants. Functions package carries pointer comments (esbuild-bundled, avoids cross-workspace import inflation).
 
 1. [ ] **Implement Phase B.2 — agent token format + ingest URL** — `Spec: Operations/MEMO-2026-05-18-ia-migration.md §Phase B (B.2)`. Two masters: `packages/agent/src/constants.ts` (NEW agent-side URL paths) + `packages/dashboard/src/lib/agent.ts` (extended with token format constants). Functions package routes carry pointer comments + verified-against-master. Eliminates the regex-derived URL in poll.ts.
-   - [ ] T01 — Create `packages/agent/src/constants.ts` master exporting `AGENT_INGEST_PATH`, `AGENT_COMMAND_RESULT_PATH`, `AGENT_DEFAULT_INGEST_URL` (default base + path composed)
-   - [ ] T02 — Refactor `packages/agent/src/install.ts` to import `AGENT_DEFAULT_INGEST_URL` from constants (remove hardcoded line 9)
-   - [ ] T03 — Refactor `packages/agent/src/poll.ts` to import `AGENT_COMMAND_RESULT_PATH` directly (eliminate line 95 regex — real Principle #9 violation)
+   - [x] T01 — Create `packages/agent/src/constants.ts` master exporting `AGENT_INGEST_PATH`, `AGENT_COMMAND_RESULT_PATH`, `AGENT_DEFAULT_INGEST_URL` (default base + path composed)
+   - [x] T02 — Refactor `packages/agent/src/install.ts` to import `AGENT_DEFAULT_INGEST_URL` from constants (remove hardcoded line 9)
+   - [x] T03 — Refactor `packages/agent/src/poll.ts` to import `AGENT_COMMAND_RESULT_PATH` directly (eliminate line 95 regex — real Principle #9 violation)
    - [ ] T04 — Add pointer comment to `packages/functions/src/functions/agentIngest.ts` route definition; verify route matches `AGENT_INGEST_PATH`
    - [ ] T05 — Add pointer comment to `packages/functions/src/functions/agentCommandResult.ts` route definition; verify route matches `AGENT_COMMAND_RESULT_PATH`
    - [ ] T06 — Extend `packages/dashboard/src/lib/agent.ts` with `AGENT_TOKEN_BYTES = 32`, `AGENT_TOKEN_ENCODING = "hex"`, `AGENT_TOKEN_HASH_ALGORITHM = "sha256"`

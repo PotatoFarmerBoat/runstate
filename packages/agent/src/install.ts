@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { execSync } from "child_process";
 
-const INGEST_URL = "https://api.runstate.one/api/agent/ingest";
+import { AGENT_DEFAULT_INGEST_URL as INGEST_URL } from "./constants.js";
 
 export async function install(opts: {
   token: string;
