@@ -23,8 +23,8 @@ Approach: pointer + manual sync (auto-generation deferred — current scale does
 - [x] **T04** — Clone or update `RunState/marketing-site` checkout on VM 108; add pointer header to `public/install.sh`; sync `AGENT_VERSION` + install URL + package name to master values; commit + push marketing-site; verify `https://stage.runstate.one/install.sh` reflects the change
 - [x] **T05** — Update `specs/INFORMATION-ARCHITECTURE.md` §SSoT Posture rules 1 + 2 examples: change forward-looking "once Phase B.1 ships" / "Phase B.1 designates" language to historical "Phase B.1 shipped 2026-05-18 (commit `<refs>`)"; update §Tooling anti-pattern record entry 1 to mark resolved (still recorded as the violation that motivated the principle, but with resolution noted)
 - [x] **T06** — Update `specs/INFORMATION-ARCHITECTURE.md` §Variety Violation 2 mitigation path: mark Phase B.1 as resolved with date + commit references
-- [ ] **T07** — Verification: grep all 4 sites confirm (a) pointer headers present in 3 derivation sites, (b) onboarding TSX imports from master, (c) all 4 reference values match `agent.ts` master, (d) no inline `0.1.0` strings remaining
-- [ ] **T08** — Run dashboard test suite (`npm test` in `packages/dashboard`) — confirm no regression. Existing test suite should pass unchanged.
+- [x] **T07** — Verification: grep all 4 sites confirm (a) pointer headers present in 3 derivation sites, (b) onboarding TSX imports from master, (c) all 4 reference values match `agent.ts` master, (d) no inline `0.1.0` strings remaining
+- [x] **T08** — Run dashboard test suite (`npm test` in `packages/dashboard`) — confirm no regression. Existing test suite should pass unchanged.
 
 ---
 

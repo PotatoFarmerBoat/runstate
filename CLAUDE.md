@@ -281,8 +281,8 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T04 — Clone/update `RunState/marketing-site` repo; add pointer header to `public/install.sh`; sync values to master; commit + push marketing-site
    - [x] T05 — Update `specs/INFORMATION-ARCHITECTURE.md §Single Source of Truth Posture` rules 1+2 examples: change forward-looking "once Phase B.1 ships" / "Phase B.1 designates" to historical "Phase B.1 shipped 2026-05-18 (commit ref)"; update §Tooling anti-pattern record entry 1 to mark resolved
    - [x] T06 — Update `specs/INFORMATION-ARCHITECTURE.md §Variety Violation 2` mitigation path: mark Phase B.1 as resolved
-   - [ ] T07 — Verification: grep all 4 sites confirm pointer headers present (3) + onboarding TSX imports (1); confirm all 4 reference values match `agent.ts` master; no drift
-   - [ ] T08 — Run dashboard test suite (`npm test` in packages/dashboard) — confirm no regression
+   - [x] T07 — Verification: grep all 4 sites confirm pointer headers present (3) + onboarding TSX imports (1); confirm all 4 reference values match `agent.ts` master; no drift
+   - [x] T08 — Run dashboard test suite (`npm test` in packages/dashboard) — confirm no regression
 
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
