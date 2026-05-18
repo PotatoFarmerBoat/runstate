@@ -242,6 +242,14 @@ Read the relevant module before working in that area. Claude Code is responsible
 2. [ ] **Re-stand-up Azure dev environment** — Spec proxy: **OI-65**. Triggered when a commercial design partner is ready to log into the dashboard. Pair with rebrand Phases 2–6 below so post-rebrand Azure names land cleanly.
 3. [ ] **Rebrand cleanup — Phase 5 only** — Spec: [Planning/PLAN-rebrand-rename.md](Planning/PLAN-rebrand-rename.md) §Phase 5. Scope reduced 2026-05-17: Phases 2, 3, 4, 6 folded into Sprint 7 item 1. Remaining: broader doc sweep — `Technical/SOFTWARE.md`, `Operations/OPS.md`, `SETUP_TASKS.md`, `scripts/git-pull-sync.ps1`, `Planning/PLAN-azure-deployment.md` historical content. Estimated 30 min of search-replace.
 
+**Phase 2 Sprint 9 — Queued (IA Migration Phase A — Diagnose):**
+
+> Triggered: after Sprint 7 (Antony pilot) closes off. Antony's feedback comes via a separate mechanism — not by holding this sprint.
+>
+> First sprint of a multi-sprint IA migration adopting Venture Groundwork's information-architecture framework (stocks / flows / loops / controllers / variety + Single Source of Truth posture) into RunState. Phase A produces RunState's own `specs/INFORMATION-ARCHITECTURE.md`; subsequent Phases B/C/D/E follow in Sprint 10+. Full umbrella plan: [`Operations/MEMO-2026-05-18-ia-migration.md`](Operations/MEMO-2026-05-18-ia-migration.md). Motivated by two failure modes in the last 48 hours: 2026-05-17 PII drift (OI-60), 2026-05-18 npm publish duplication ([`Operations/MEMO-single-source-of-truth-2026-05-18.md`](Operations/MEMO-single-source-of-truth-2026-05-18.md)).
+
+1. [ ] **Write `specs/INFORMATION-ARCHITECTURE.md` for RunState (Phase A — Diagnose)** — `Spec: Operations/MEMO-2026-05-18-ia-migration.md §Phase A — Diagnose (1–2 sprints, gates everything below) — Sprint 9`. Model on VG's v2 spec (snapshot 2026-05-18). Instantiate stocks (GitHub runstate + marketing-site, M365 OneDrive, M365 Outlook, Vaultwarden, dev VMs 108 + 110, Cloudflare, Azure, Neon, web3forms); flows (agent install, code deploy, onboarding, prospect capture, pricing → enforcement, compliance evidence); loops; controllers; variety violations; routing rules; Secure by Design Posture; Single Source of Truth Posture; `§ Tooling`; Per-Venture Scaffolding. Cross-venture pointers are copied-with-attribution + dated, not live links. Phase A is the gate — Phases B/C/D/E in Sprint 10+ are blind without it.
+
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
 
