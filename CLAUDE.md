@@ -292,8 +292,8 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T01 — Create `packages/agent/src/constants.ts` master exporting `AGENT_INGEST_PATH`, `AGENT_COMMAND_RESULT_PATH`, `AGENT_DEFAULT_INGEST_URL` (default base + path composed)
    - [x] T02 — Refactor `packages/agent/src/install.ts` to import `AGENT_DEFAULT_INGEST_URL` from constants (remove hardcoded line 9)
    - [x] T03 — Refactor `packages/agent/src/poll.ts` to import `AGENT_COMMAND_RESULT_PATH` directly (eliminate line 95 regex — real Principle #9 violation)
-   - [ ] T04 — Add pointer comment to `packages/functions/src/functions/agentIngest.ts` route definition; verify route matches `AGENT_INGEST_PATH`
-   - [ ] T05 — Add pointer comment to `packages/functions/src/functions/agentCommandResult.ts` route definition; verify route matches `AGENT_COMMAND_RESULT_PATH`
+   - [x] T04 — Add pointer comment to `packages/functions/src/functions/agentIngest.ts` route definition; verify route matches `AGENT_INGEST_PATH`
+   - [x] T05 — Add pointer comment to `packages/functions/src/functions/agentCommandResult.ts` route definition; verify route matches `AGENT_COMMAND_RESULT_PATH`
    - [ ] T06 — Extend `packages/dashboard/src/lib/agent.ts` with `AGENT_TOKEN_BYTES = 32`, `AGENT_TOKEN_ENCODING = "hex"`, `AGENT_TOKEN_HASH_ALGORITHM = "sha256"`
    - [ ] T07 — Refactor `packages/dashboard/src/app/api/onboarding/add-controller/route.ts` to use token format constants (replace magic numbers)
    - [ ] T08 — Verification: tsc compile clean across agent + dashboard + functions; grep no stray hardcoded URLs/paths/token magic numbers; 90-test suite passes (regression baseline)

@@ -9,6 +9,9 @@ interface ResultBody {
   result?: Record<string, unknown>;
 }
 
+// Source of truth: packages/agent/src/constants.ts AGENT_COMMAND_RESULT_PATH ("/api/agent/commands/result").
+// Azure Functions framework prepends /api/, so route literal is "agent/commands/result" (no leading slash).
+// Derived — update there first.
 app.http("agentCommandResult", {
   methods: ["POST"],
   authLevel: "anonymous",

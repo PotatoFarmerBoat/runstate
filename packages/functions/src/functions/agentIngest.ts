@@ -24,6 +24,9 @@ interface IngestBody {
   telemetry?: Record<string, unknown>;
 }
 
+// Source of truth: packages/agent/src/constants.ts AGENT_INGEST_PATH ("/api/agent/ingest").
+// Azure Functions framework prepends /api/, so route literal is "agent/ingest" (no leading slash).
+// Derived — update there first.
 app.http("agentIngest", {
   methods: ["POST"],
   authLevel: "anonymous",
