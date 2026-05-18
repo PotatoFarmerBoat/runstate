@@ -146,6 +146,10 @@ jobs:
           mkdir -p packages/functions/node_modules/cookie
           cp -r node_modules/cookie/. packages/functions/node_modules/cookie/
 
+
+      - name: Rebind app.runstate.one custom domain
+        run: az containerapp hostname bind --name rs-dev-dashboard --resource-group rs-dev --hostname app.runstate.one --environment rs-dev-env --validation-method CNAME
+
       - name: Deploy function code
         uses: Azure/functions-action@v1
         with:
