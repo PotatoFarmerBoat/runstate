@@ -526,3 +526,65 @@ Per Zac's direction "we need to start automating GTM activities", each of the fo
 | **Compliance framework changes** | Frameworks (Essential Eight, PCI-DSS, IRAP) update; Zac would need to re-read each periodically | No framework-change subscription | RSS / mailing-list for each framework body + scheduled review prompt |
 
 **Forward signal:** Sprint 10+ should open a dedicated GTM-automation sprint sequence (parallel to or after Phase B fixes). The §Tooling §CRM and §Tooling §Marketing automation decisions gate the implementation of most rows above. The PLG pivot decision (per `Planning/MEMO-2026-05-18-global-plg-pivot-sketch.md`) materially shapes which loops automate first.
+
+---
+
+## Decision Log
+
+### Locked (v1 — 2026-05-18)
+
+| Decision | Resolution | Location in spec |
+|---|---|---|
+| **1Password as canonical credential store (RunState venture)** | RunState's canonical credential stock is 1Password (vault: `RunState`), not Vaultwarden. First documented divergence from VG defaults. Reasoning: VG runs in the simandl.co homelab ecosystem where Vaultwarden is the operational credential store; RunState is a SaaS venture with no homelab dependency for its venture credentials. Vaultwarden remains the canonical store for simandl.co homelab infrastructure (which RunState happens to run on — VM 108 sudo, mox1/mox2 SSH, etc.) but those are infrastructure-operator credentials, not RunState venture credentials. | §Stocks, §Routing Rules #6, §Secure by Design Posture |
+| **§Content Taxonomy omitted (CxO knowledge graphs)** | VG's spec preserves a v1 Content Taxonomy as background (9 CxO knowledge graphs: Strategy / Finance / Engineering / Brand / Sales / People / Operations / Risk-Compliance / Legal-IP). RunState does NOT replicate this section because RunState already has an equivalent local taxonomy via the **CLAUDE.md Module Map** (T1-T5 Technical, P1-P2 Planning, O1 Operations, O2 Cost Register, L1 Legal, S1 Information Architecture — added by this sprint). Including both would itself be a Principle #9 violation. Spec sections that need a content-domain lens point to the Module Map. | §Purpose (implicit); not present as a section |
+| **1Password item naming convention: bare service name + em-dash qualifier when disambiguation needed** | Examples: `Cloudflare`, `Neon`, `Npmjs` (bare); `Entra External ID — RunState Dashboard`, `Runstate-accounts GitHub` (qualified). The vault context (`RunState`) makes the venture prefix redundant. Matches existing 1Password vault contents as of 2026-05-18. | §Routing Rules #6, §Tooling (every credential reference) |
+| **Cross-venture pointer mechanics: copied-with-attribution + dated, not live links** | Every restatement of VG content in this spec (§Operating Definition, §DP as Variety Expanders, §Routing Rules, §Secure by Design Posture, §SSoT Posture, the §Tooling §CRM snapshot) carries the form `> From Venture Groundwork specs/INFORMATION-ARCHITECTURE.md §<section>, as of 2026-05-18:`. VG's spec evolves independently; the snapshot date is RunState's consent point. RunState chooses per-section when (or whether) to refresh. | §SSoT Posture rule #4, throughout spec |
+| **No §Per-Venture Scaffolding section (VG has one; RunState does not)** | VG's §Per-Venture Scaffolding describes how `/gw-new-project` provisions venture directories. RunState is a single venture, not a venture framework — instead it has §Project Directory Pattern describing RunState's *own* project root structure (the analog, not the framework). | §Project Directory Pattern |
+
+### Deferred (tracked as RunState OIs)
+
+| Deferral | OI | Reason |
+|---|---|---|
+| Credential audit — which RunState credentials are in 1Password under documented convention vs in `.env` / Azure App Settings / GitHub Secrets | OI-71 | Phase A names credential surfaces; Phase B audits and migrates. Pair with TD-17. |
+| Prospect capture automation (canonical example of the GTM automation surface) | TBD at /gw-close (new OI) | §Loops to Watch GTM table |
+| Outbound outreach cadence, lead nurture, channel partner follow-up, discovery → pipeline, marketing content publishing, channel partner intel scrape, form-submission → CRM | TBD at /gw-close (new OIs per loop) | §Loops to Watch GTM table |
+| Secret rotation reminder mechanism | (mirror of VG OI-31) | §Variety Violation 3 |
+| CLAUDE.md state drift mitigation | (mirror of VG OI-32) | §Variety Violation 4 |
+| Knowledge scrape cadence automation (VM 110) | (mirror of VG OI-33) | §Loops |
+
+### Reference: VG decisions inherited (not relitigated)
+
+The following VG-locked decisions apply to RunState via the snapshot pointers:
+
+- **PII threshold conservative** (VG §Routing Rules #2) — applies as-is
+- **IP / Synthesis private-by-default** (VG §Routing Rules #3) — applies as-is
+- **Multi-venture content** (VG §Routing Rules #4) — applies as-is (BedrockVault stays inside RunState repo until commitment)
+- **Credentials never in repos** (VG §Routing Rules #6) — applies with RunState adaptation (1Password not Vaultwarden)
+
+---
+
+## Related
+
+**Venture Groundwork (cross-venture inputs — all snapshots dated 2026-05-18; deliberately referenced by name, not by live path, per §SSoT Posture rule #4):**
+- VG `CLAUDE.md` Design Principles 1–9 — the constraint set
+- VG `specs/INFORMATION-ARCHITECTURE.md` v2 — the framework being adopted
+- VG `Memos/MEMO-2026-05-18-single-source-of-truth.md` — Principle #9 proposal
+- VG `Memos/MEMO-2026-05-17-ia-as-flow-model.md` — systems-thinking rewrite precedent
+- VG `Memos/MEMO-2026-05-17-secure-by-design.md` — Principle #7 precedent (same shape as Principle #9 rollout)
+
+**RunState originating documents:**
+- [`Operations/MEMO-2026-05-18-ia-migration.md`](../Operations/MEMO-2026-05-18-ia-migration.md) — umbrella migration plan (Phases A–E)
+- [`Operations/MEMO-data-location-ground-rules-2026-05-17.md`](../Operations/MEMO-data-location-ground-rules-2026-05-17.md) — originating PII drift incident
+- [`Operations/MEMO-single-source-of-truth-2026-05-18.md`](../Operations/MEMO-single-source-of-truth-2026-05-18.md) — originating npm publish duplication
+- [`Planning/PLAN-ia-migration-phase-a-diagnose.md`](../Planning/PLAN-ia-migration-phase-a-diagnose.md) — Phase A sprint plan
+- `CLAUDE.md` Module Map (top-level RunState module index — equivalent local taxonomy to VG's CxO graphs)
+
+**RunState OIs referenced by this spec:**
+- **OI-17** — M365 tenancy migration to dedicated runstate.one
+- **OI-28** — Email delivery channel
+- **OI-52** — Documentation site
+- **OI-60** — PII drift to GitHub (closed by Phase B.7 + Phase C)
+- **OI-71** — Credential audit (Phase B)
+
+**Cross-venture reference (homelab credential pattern):**
+- simandl.co `Technical/SECURE-INTEGRATION.md` — canonical worked example of the homelab credential-handling pattern (Vaultwarden variant). Adapt structural pattern to 1Password for RunState; item naming, anti-patterns, and 10-step integration runbook all carry over.

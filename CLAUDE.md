@@ -95,6 +95,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 | # | Module | File | Status | What It Covers |
 |---|---|---|---|---|
+| S1 | Information Architecture | `specs/INFORMATION-ARCHITECTURE.md` | **Active** | Stocks / flows / loops / controllers / variety; routing rules; Secure-by-Design + Single Source of Truth postures; §Tooling catalog (current + planned); Project Directory Pattern; cross-venture pointer mechanics |
 | T1 | Software Framework | `Technical/SOFTWARE.md` | **Active** | Repo structure, dev workflow, testing, CI/CD, code standards |
 | T2 | API & Connector | `Technical/API.md` | **Active** | UniFi API endpoints, connector architecture, polling, diff engine, schema |
 | T3 | Compliance | `Technical/COMPLIANCE.md` | **Active** | Essential Eight mapping, APRA/SOCI/ISO/IRAP frameworks, evidence packs |
@@ -113,6 +114,7 @@ Read the relevant module before working in that area. Claude Code is responsible
 **Before backup, restore, or retention features** → read T5 (BACKUP.md)  
 **Before GTM/pricing work** → read P2 (GTM.md)  
 **Before any legal, licensing, or library selection work** → read L1 (LICENSING.md)  
+**Before any work that touches content placement, credentials, or tooling decisions** → read S1 (INFORMATION-ARCHITECTURE.md)  
 **Before introducing any new billable resource** → read O2 (COSTS.md) and declare the cost
 
 ---
@@ -263,10 +265,10 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T12 — §Tooling — RunState's stack (current + named planned tools); credential reference column uses 1Password item name; replace any inline tooling lists with pointers
    - [x] T13 — §Project Directory Pattern — describe Phase C target (`OneDrive/RunState/` with `<repo>/` + sibling `PII/`, `Outreach/`, `Discovery/`, `Reference/`); Phase A documents, Phase C executes
    - [x] T14 — §Loops to Watch — RunState's drift-prone loops; each surfaced as a new OI candidate
-   - [ ] T15 — §Decision Log — locked decisions; entries for 1Password divergence + §Content Taxonomy omission rationale
-   - [ ] T16 — §Related — VG snapshots (with dates), RunState originating memos, OI-60, OI-71, simandl.co `Technical/SECURE-INTEGRATION.md`
-   - [ ] T17 — Cross-venture pointer mechanics sweep — every VG restatement carries snapshot header; zero live `../Venture Groundwork/` links anywhere
-   - [ ] T18 — Documentation Parity — add `S1 | Information Architecture | specs/INFORMATION-ARCHITECTURE.md | Active` row to CLAUDE.md Module Map; update read-first list
+   - [x] T15 — §Decision Log — locked decisions; entries for 1Password divergence + §Content Taxonomy omission rationale
+   - [x] T16 — §Related — VG snapshots (with dates), RunState originating memos, OI-60, OI-71, simandl.co `Technical/SECURE-INTEGRATION.md`
+   - [x] T17 — Cross-venture pointer mechanics sweep — every VG restatement carries snapshot header; zero live `../Venture Groundwork/` links anywhere
+   - [x] T18 — Documentation Parity — add `S1 | Information Architecture | specs/INFORMATION-ARCHITECTURE.md | Active` row to CLAUDE.md Module Map; update read-first list
 
 **Phase 2 Sprint 6 — Connectivity Strategy (Complete — 2026-05-13):**
 > All confirmed design partners (Jason, Antony) run Dream Machines behind NAT. Direct cloud polling is blocked for this segment. Must resolve connectivity before design partner onboarding can proceed.
