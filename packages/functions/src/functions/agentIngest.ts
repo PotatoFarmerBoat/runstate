@@ -13,13 +13,14 @@ import {
 } from "@runstate/storage";
 import { sendSlackAlert } from "@runstate/alerts";
 import { randomUUID } from "node:crypto";
-import { resolveAgentToken, updateAgentLastPolledAt } from "../agentDb.js";
+import { resolveAgentToken, updateAgentLastPolledAt, updateAgentTelemetry } from "../agentDb.js";
 
 const ALERT_SEVERITIES = new Set(["critical", "warning"]);
 
 interface IngestBody {
   polledAt: string;
   endpoints: Record<string, { data: unknown[] }>;
+  telemetry?: Record<string, unknown>;
 }
 
 app.http("agentIngest", {
@@ -195,6 +196,10 @@ app.http("agentIngest", {
     }
 
     await updateAgentLastPolledAt(controllerId);
+
+    if (body.telemetry && typeof body.telemetry === "object") {
+      await updateAgentTelemetry(controllerId, body.telemetry);
+    }
 
     return {
       status: 200,

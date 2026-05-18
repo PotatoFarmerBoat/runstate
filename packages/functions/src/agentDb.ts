@@ -69,3 +69,14 @@ export async function updateAgentLastPolledAt(
     [controllerId]
   );
 }
+
+export async function updateAgentTelemetry(
+  controllerId: string,
+  telemetry: Record<string, unknown>
+): Promise<void> {
+  const db = getPool();
+  await db.query(
+    `UPDATE controllers SET agent_telemetry = $1 WHERE id = $2`,
+    [JSON.stringify(telemetry), controllerId]
+  );
+}
