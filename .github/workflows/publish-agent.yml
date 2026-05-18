@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
+      id-token: write
       contents: read
 
     steps:
@@ -20,6 +21,9 @@ jobs:
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Upgrade npm (Trusted Publishing requires >=11.5.1)
+        run: npm install -g npm@latest
 
       - name: Verify tag matches package.json version
         run: |
@@ -37,7 +41,5 @@ jobs:
       - name: Build agent
         run: npm run build --workspace=packages/agent
 
-      - name: Publish to npm
+      - name: Publish to npm (OIDC trusted publisher)
         run: npm publish --access public --workspace=packages/agent
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
