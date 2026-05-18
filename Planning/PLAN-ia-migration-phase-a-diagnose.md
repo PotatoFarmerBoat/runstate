@@ -16,7 +16,7 @@ A complete v1 of `specs/INFORMATION-ARCHITECTURE.md` exists in the RunState repo
 
 ## Tasks
 
-- [ ] **T01** — Create `specs/` directory + `specs/INFORMATION-ARCHITECTURE.md` (v1 header + §Purpose, RunState framing)
+- [x] **T01** — Create `specs/` directory + `specs/INFORMATION-ARCHITECTURE.md` (v1 header + §Purpose, RunState framing)
 - [ ] **T02** — §Operating Definition — copied-with-attribution from VG (snapshot 2026-05-18), short RunState framing on top
 - [ ] **T03** — §Stocks table — 10 entries (GitHub runstate + marketing-site, M365 OneDrive, M365 Outlook, **1Password (RunState vault)**, VM 108, VM 110, Cloudflare, Azure (Functions/Static Web Apps/Entra), Neon, web3forms); fields Stock / Role / Source / Sensitivity / Operator / Typical content; credential surface named via 1Password item name per **existing convention (build-time check: share an example item name when this task starts so I match the pattern)**
 - [ ] **T04** — §Flows table — 6 entries (agent install, code deploy, onboarding, prospect capture, pricing → enforcement, compliance evidence); fields Source→Sink / Trigger / Controller / Delay / Reliability
