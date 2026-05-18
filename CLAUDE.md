@@ -278,9 +278,9 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T01 — Audit current state of all 4 derivation sites; confirm version drift in `packages/agent/README.md` (0.1.0 → 0.1.1)
    - [x] T02 — Add pointer header to `scripts/install-agent.sh`; verify `AGENT_VERSION` matches master ("0.1.1")
    - [x] T03 — Fix `packages/agent/README.md`: sync v0.1.0 → v0.1.1; add pointer header
-   - [ ] T04 — Clone/update `RunState/marketing-site` repo; add pointer header to `public/install.sh`; sync values to master; commit + push marketing-site
-   - [ ] T05 — Update `specs/INFORMATION-ARCHITECTURE.md §Single Source of Truth Posture` rules 1+2 examples: change forward-looking "once Phase B.1 ships" / "Phase B.1 designates" to historical "Phase B.1 shipped 2026-05-18 (commit ref)"; update §Tooling anti-pattern record entry 1 to mark resolved
-   - [ ] T06 — Update `specs/INFORMATION-ARCHITECTURE.md §Variety Violation 2` mitigation path: mark Phase B.1 as resolved
+   - [x] T04 — Clone/update `RunState/marketing-site` repo; add pointer header to `public/install.sh`; sync values to master; commit + push marketing-site
+   - [x] T05 — Update `specs/INFORMATION-ARCHITECTURE.md §Single Source of Truth Posture` rules 1+2 examples: change forward-looking "once Phase B.1 ships" / "Phase B.1 designates" to historical "Phase B.1 shipped 2026-05-18 (commit ref)"; update §Tooling anti-pattern record entry 1 to mark resolved
+   - [x] T06 — Update `specs/INFORMATION-ARCHITECTURE.md §Variety Violation 2` mitigation path: mark Phase B.1 as resolved
    - [ ] T07 — Verification: grep all 4 sites confirm pointer headers present (3) + onboarding TSX imports (1); confirm all 4 reference values match `agent.ts` master; no drift
    - [ ] T08 — Run dashboard test suite (`npm test` in packages/dashboard) — confirm no regression
 

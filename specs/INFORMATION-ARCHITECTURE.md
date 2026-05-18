@@ -133,7 +133,7 @@ Mitigation path: §Loops to Watch (GTM loops) names the per-channel automation c
 Input variety: same operational fact (install command, API endpoint, package name, pricing, compliance mapping, install pre-step) is relevant in code + UI + docs + scripts + marketing copy — N appearances per fact.
 Controller variety: 1 human (Zac) at write-time, holding every "is this referenced elsewhere?" check in working memory.
 Observed outcome: agent install command appeared in 4 places at npm publish time (2026-05-18). Drift was caught by an audit forced by `npm publish`, not by any framework filter.
-Mitigation path: §Single Source of Truth Posture below + Phase B fixes (constants file, pointer convention in derived docs; the SSoT filter step in `/gw-discuss` and `/gw-plan` is tracked VG-side as OI-39 + OI-40).
+Mitigation path: §Single Source of Truth Posture below + Phase B fixes (constants file, pointer convention in derived docs; the SSoT filter step in `/gw-discuss` and `/gw-plan` is tracked VG-side as OI-39 + OI-40). **[Phase B.1 (constants file + pointer headers on 3 derivation sites) resolved 2026-05-18 — commits `d48b231` (runstate) + `b669eff` (marketing-site). Sprint 10.]**
 
 **Violation 3 — Secret rotation**
 Input variety: N credentials (Cloudflare, Azure, Neon, npm, GitHub, Entra, web3forms) × per-credential rotation clocks.
@@ -275,8 +275,8 @@ Reference pattern: simandl.co `Technical/SECURE-INTEGRATION.md` is the canonical
 
 **RunState-specific examples per rule:**
 
-- **Rule 1** — the canonical example is the 2026-05-18 npm publish duplication: the agent install command lived in 4 places (`scripts/install-agent.sh`, `marketing-site/public/install.sh`, `packages/dashboard/src/app/onboarding/steps/ConnectControllerStep.tsx`, `packages/agent/README.md`) with no master. Phase B.1 designates `packages/dashboard/src/lib/agent.ts` as the master (`AGENT_INSTALL_URL`, `AGENT_NPM_PACKAGE`, `AGENT_VERSION` constants) and converts the others to either auto-generated derived artifacts or pointer-carrying documents.
-- **Rule 2** — once Phase B.1 ships, `scripts/install-agent.sh` and `marketing-site/public/install.sh` are either generated from the master OR carry a pointer at file top: `# Source of truth: packages/dashboard/src/lib/agent.ts. Derived — update there first.` `packages/agent/README.md` likewise. Onboarding UI imports the constants directly — no pointer needed since it's code-level derivation.
+- **Rule 1** — the canonical example is the 2026-05-18 npm publish duplication: the agent install command lived in 4 places (`scripts/install-agent.sh`, `marketing-site/public/install.sh`, `packages/dashboard/src/app/onboarding/steps/ConnectControllerStep.tsx`, `packages/agent/README.md`) with no master. Phase B.1 designates `packages/dashboard/src/lib/agent.ts` as the master (`AGENT_INSTALL_URL`, `AGENT_NPM_PACKAGE`, `AGENT_VERSION` constants) and converts the others to either auto-generated derived artifacts or pointer-carrying documents. **[Shipped 2026-05-18 — commits `d48b231` (runstate) + `b669eff` (marketing-site).]**
+- **Rule 2** — once Phase B.1 ships, `scripts/install-agent.sh` and `marketing-site/public/install.sh` are either generated from the master OR carry a pointer at file top: `# Source of truth: packages/dashboard/src/lib/agent.ts. Derived — update there first.` `packages/agent/README.md` likewise. Onboarding UI imports the constants directly — no pointer needed since it's code-level derivation. **[Shipped 2026-05-18 — commits `d48b231` (runstate) + `b669eff` (marketing-site).]**
 - **Rule 3** — deliberate restatement candidates in RunState: security warnings (Azure SP secret rotation reminders, web3forms API key handling), high-stakes installation steps (UniFi user pre-creation, dashboard onboarding sequence). Each restatement carries a marker like `> Intentionally restated here for emphasis — see <master> for the authoritative version.`
 - **Rule 4** — every snapshot from VG in this spec (§Operating Definition, §DP as Variety Expanders, §Routing Rules, §Secure by Design Posture, §Single Source of Truth Posture) uses the cross-venture format with the 2026-05-18 date.
 - **Rule 5** — Cloudflare, Azure (Functions + Container Apps), Neon (schema) in §Stocks all populate the Source field naming GitHub as the master (Bicep + migration scripts respectively).
@@ -428,7 +428,7 @@ Other spec sections referencing tools (e.g. future `gw-finance-stack` work, evid
 
 Recorded violations that motivated or surfaced through this spec, kept here to prevent recurrence:
 
-1. **Agent install command in 4 places without pointers (2026-05-18).** The originating Principle #9 violation. Resolved by Phase B.1 (constants file in `packages/dashboard/src/lib/agent.ts`).
+1. **Agent install command in 4 places without pointers (2026-05-18).** The originating Principle #9 violation. Resolved by Phase B.1 (Sprint 10, shipped 2026-05-18 — commits `d48b231` (runstate) + `b669eff` (marketing-site)). Master at `packages/dashboard/src/lib/agent.ts`.
 2. **Prospect PII in `Planning/Contacts.md` + `Planning/Outreach/` syncing to GitHub (2026-05-17).** Routing Rule #2 violation. Temporary mitigation: `.gitignore` entries for those paths. Phase C executes the structural fix via §Project Directory Pattern.
 3. **Vaultwarden vs 1Password naming ambiguity (2026-05-18, this session).** Earlier draft of this spec proposed `RunState <Service> - <context>` convention based on VG's default. Vault inspection revealed bare-service-name convention is the established pattern. Convention locked to match existing entries.
 
