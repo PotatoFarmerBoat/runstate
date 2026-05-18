@@ -4,6 +4,7 @@ import { getUserByEntraId, createClientSiteAndController } from "@/lib/db";
 import { encrypt } from "@/lib/crypto";
 import { NextResponse } from "next/server";
 import { randomBytes, createHash } from "crypto";
+import { AGENT_TOKEN_BYTES, AGENT_TOKEN_ENCODING, AGENT_TOKEN_HASH_ALGORITHM } from "@/lib/agent";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -42,8 +43,8 @@ export async function POST(req: Request) {
   const companyName = tenantRow.rows[0]?.name ?? "My Company";
 
   if (connectionType === "agent") {
-    const agentToken = randomBytes(32).toString("hex");
-    const agentTokenHash = createHash("sha256").update(agentToken).digest("hex");
+    const agentToken = randomBytes(AGENT_TOKEN_BYTES).toString(AGENT_TOKEN_ENCODING);
+    const agentTokenHash = createHash(AGENT_TOKEN_HASH_ALGORITHM).update(agentToken).digest(AGENT_TOKEN_ENCODING);
 
     const db = new Pool({
       connectionString: process.env.DATABASE_URL,
