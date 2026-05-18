@@ -24,9 +24,9 @@ A complete v1 of `specs/INFORMATION-ARCHITECTURE.md` exists in the RunState repo
 - [x] **T06** — §Controllers table — software + human; authority / audit surface / failure modes; Zac entry explicitly names "memory and attention" as primary failure mode
 - [x] **T07** — §Variety section — concrete Ashby's Law violations grounded in 2026-05-17 PII drift, 2026-05-18 npm duplication, prospect capture gap
 - [x] **T08** — §Design Principles as Variety Expanders — copied-with-attribution from VG (snapshot 2026-05-18); no rewrite
-- [ ] **T09** — §Routing Rules — copied-with-attribution from VG (snapshot 2026-05-18) + RunState-specific examples (PII drift as canonical Rule #1 example; npm duplication for derived-artifacts clause)
-- [ ] **T10** — §Secure by Design Posture — copied-with-attribution from VG (snapshot 2026-05-18) + adapted: canonical credential store is **1Password (RunState vault)**, not Vaultwarden (divergence documented in §Decision Log); RunState's actual credential surfaces named
-- [ ] **T11** — §Single Source of Truth Posture — copied-with-attribution from VG (snapshot 2026-05-18) + npm duplication as triggering example
+- [x] **T09** — §Routing Rules — copied-with-attribution from VG (snapshot 2026-05-18) + RunState-specific examples (PII drift as canonical Rule #1 example; npm duplication for derived-artifacts clause)
+- [x] **T10** — §Secure by Design Posture — copied-with-attribution from VG (snapshot 2026-05-18) + adapted: canonical credential store is **1Password (RunState vault)**, not Vaultwarden (divergence documented in §Decision Log); RunState's actual credential surfaces named
+- [x] **T11** — §Single Source of Truth Posture — copied-with-attribution from VG (snapshot 2026-05-18) + npm duplication as triggering example
 - [ ] **T12** — §Tooling — RunState's stack (current operational tools + named planned tools); entry template per VG §Tooling; credential reference column uses 1Password item name; replace any existing inline tooling lists in RunState docs with pointers (if found during build)
 - [ ] **T13** — §Project Directory Pattern — describe Phase C target: `OneDrive/RunState/` as project root with `<repo>/` sub-folder + sibling `PII/`, `Outreach/`, `Discovery/`, `Reference/`. Phase C (a later sprint) executes the move; Phase A documents the target.
 - [ ] **T14** — §Loops to Watch — RunState's drift-prone loops; each surfaced as a new OI candidate (numbers reserved post-OI-71)

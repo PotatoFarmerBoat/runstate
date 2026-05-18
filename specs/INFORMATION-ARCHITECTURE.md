@@ -179,3 +179,108 @@ Mitigation path: VG tracks this pattern as OI-32 (VG-side); RunState inherits th
 - **Principle 7** — RunState's adoption of 1Password (this spec, §Secure by Design Posture) is the Principle 7 application; the originating near-miss is documented in VG's `Memos/MEMO-2026-05-17-secure-by-design.md`
 - **Principle 8** — RunState lived this when "UniFi Config Guard" was retired in favour of "RunState" (May 2026) — would have been a high-cost rebrand if not caught early
 - **Principle 9** — the 2026-05-18 npm publish duplication is the originating Principle 9 violation (this spec is the response)
+
+---
+
+## Routing Rules
+
+> From Venture Groundwork specs/INFORMATION-ARCHITECTURE.md §Routing Rules, as of 2026-05-18:
+>
+> When content could fit multiple stocks, route by these rules in order:
+>
+> **1. One canonical stock per content type — no co-canonical state.** Each content type has exactly one stock where it is authoritative from the moment it is created. Derived caches and ephemeral working copies are permitted but must not be treated as canonical. The OneDrive→GitHub draft-promotion pattern is rejected. **Derived artifacts carry an explicit pointer to their source** in the canonical syntax: `> Source of truth: X §Y. Derived — update there first.`
+>
+> **2. PII tipping point — conservative.** Any document containing a real external person's email address, phone number, or name is PII-restricted and does not enter GitHub or any shareable store outside the designated PII stock (M365 OneDrive `/PII/` sibling folder). A single external identifier triggers restriction, even without surrounding context. **Public-source exemption:** identifiers sourced from public documents or the public internet are exempt.
+>
+> **3. IP / Synthesis.** Content combining multiple public sources into new insight, analysis, framework, or strategic framing is Zac's IP — independent of PII status. Default placement is private. Public release is an explicit, opt-in decision per document — never automatic.
+>
+> **4. Multi-venture content.** Tangent ventures live inside the parent venture's repo as roadmap or pivot items. They graduate to their own repo only on the commitment threshold: paying customer, MVP shipped, external collaborator, or funding raised.
+>
+> **5. Public surface area.** Anything intended for public consumption moves to a public repo when stable. Until stable, private.
+>
+> **6. Credentials and secrets.** Never in repos, never in OneDrive files, never in chat. Canonical credential store only. Reference by entry name in docs.
+>
+> **7. Binary or signing-required artefacts.** M365 OneDrive/SharePoint — signed PDFs, board decks with embedded media, legally attestable documents.
+
+**RunState-specific examples per rule:**
+
+- **Rule 1** — the canonical example for RunState is the 2026-05-17 PII drift: prospect data lived "in OneDrive sometimes, in GitHub sometimes" with Zac as the human controller closing the loop. The OneDrive→GitHub draft-promotion pattern is rejected here for the same reason VG rejects it. The 2026-05-18 npm publish duplication is the canonical example for the derived-artifacts clause: install command appeared in 4 places without pointers, and drifted invisibly. Phase B.1 (`packages/dashboard/src/lib/agent.ts` constants file) is the fix that makes one canonical home.
+- **Rule 2** — RunState's PII stock is `OneDrive/RunState/PII/` once Phase C executes the directory restructure (today the PII files sit one-level deep in `Planning/` and are git-ignored as a temporary mitigation per OI-60). Public-source identifiers — public LinkedIn profile names of MSPs we research — are exempt.
+- **Rule 3** — RunState IP includes anything synthesised from public Veeam / UniFi / MSP-market sources combined with Zac's commercial experience. Default-private (`RunState/runstate` is a private repo); promote to `RunState/marketing-site` (public) only after an explicit publish decision. Example: the strategic feasibility analysis in `Finance/FEASIBILITY.md` is private; the website copy derived from it (`Brand/WEBSITE-COPY.md` → deployed to `stage.runstate.one`) is public.
+- **Rule 4** — RunState's tangent venture is BedrockVault (the AI-agent-platforms exploration). Currently in `Finance/MARKET-BedrockVault.md`, `Finance/UNIT-ECONOMICS-BedrockVault.md`, `Finance/FEASIBILITY-BedrockVault.md`. Stays in RunState until commitment threshold (none reached).
+- **Rule 5** — `RunState/marketing-site` is the public public-when-stable repo. Future `RunState/docs` (OI-52) likewise. `RunState/runstate` (the monorepo) stays private until product is OSS-ready.
+- **Rule 6** — RunState's canonical credential store is **1Password (RunState vault)**, not Vaultwarden. This is the first documented divergence from VG defaults — Vaultwarden is simandl.co homelab infrastructure; RunState as a SaaS venture has no homelab credential dependency. Naming convention: bare service name in the RunState vault (`Cloudflare`, `Neon`, `Npmjs`); em-dash qualifier when disambiguation is required (`Entra External ID — RunState Dashboard`). See §Decision Log for the divergence record.
+- **Rule 7** — board packs, signed contracts, audit attestation evidence go to M365 OneDrive. Currently no signed contracts exist; first will be Pty Ltd incorporation documents (Gate 0, OI-09).
+
+---
+
+## Secure by Design Posture
+
+> From Venture Groundwork specs/INFORMATION-ARCHITECTURE.md §Secure by Design Posture, as of 2026-05-18 (with RunState adaptations marked inline):
+>
+> Every information architecture decision runs a secure-by-design filter before routing content to any stock, wiring any integration, or accepting any credential surface into the venture system. This is a top-level Design Principle (#7) — surfaced here so it bites at every routing decision. The IA spec is the point where content routing and credential routing intersect.
+>
+> **Applies to every routing, scaffolding, and stock-design decision:**
+>
+> **1. Credentials never enter content stocks.** API tokens, passwords, private keys, and OAuth secrets are not content — they are credentials. They do not belong in any content stock (GitHub repos, OneDrive files, Neon databases, Cloudflare configs, or chat history). The canonical credential stock is ~~Vaultwarden~~ **1Password (RunState vault)** for RunState. Reference by entry name in all other stocks. Routing Rule #6 is non-negotiable.
+>
+> **2. Name the credential surface before the integration exists.** When a new stock, flow, or integration is added to the venture system, name its credential surface immediately — what credentials it requires, where they will live in ~~Vaultwarden~~ **1Password**, the naming convention, and who can revoke them. Undocumented credential surfaces are unmanaged credential surfaces.
+>
+> **3. PII routing is a security boundary, not a filing decision.** The PII tipping point in Routing Rule #2 is a security control, not a convenience heuristic. The structural separation enforced by `/gw-new-project` (PII/ outside the git working tree) is the primary enforcement mechanism — for RunState, this becomes the §Project Directory Pattern below, executed in Phase C.
+
+**RunState's credential surfaces (as of 2026-05-18):**
+
+| Stock / integration | Credential surface | 1Password entry | Rotation |
+|---|---|---|---|
+| GitHub (org `RunState`) | Personal Access Token (Zac's), org-level fine-grained tokens, deploy keys | `Runstate-accounts GitHub` (account) + future per-token entries | Per-token — not yet rotated; OI-71 covers audit |
+| npm registry | Publish token (replaced by Trusted Publishing OIDC as of Sprint 7 item 4 — 2026-05-18) | `Npmjs` (account credentials) + no stored publish token (OIDC) | OIDC = no stored secret to rotate. |
+| Cloudflare | Account credentials + API token (DNS edit + Pages deploy) | `Cloudflare` (account) + future API token entry | API token rotation cadence not yet set |
+| Neon | DB connection string + account credentials | `Neon` (account) + connection string in entry notes / Azure App Settings | Connection-string rotation when next surfaced |
+| Azure | Service principal for CI/CD (`AZURE_CREDENTIALS` GitHub Secret) + Entra app secret | TBD per OI-71 — currently in GitHub Secrets directly | SP secret rotated 2026-05-17 during re-stand-up |
+| Entra External ID | Tenant + app registration secret | `Entra External ID — RunState Dashboard` | Secret rotation when next surfaced |
+| web3forms | API key (form relay) | Not visible in screenshot; assume in `.env` on marketing-site (OI-71 candidate) | Rotation when audit surfaces it |
+| 1Password itself | Vault access (Zac only) | Master password (off-spec; out of band) | Quarterly recommended |
+
+**The reason for this posture (RunState framing):** Zac's memory, brain, and inclinations are not reliable. The convenient routing choice (paste a token in the repo for "just this one CI build", keep prospect contacts in OneDrive without proper PII routing, skip the naming step when wiring a new integration) is also the wrong routing choice. The IA spec compensates by making the right route the only described route.
+
+Reference pattern: simandl.co `Technical/SECURE-INTEGRATION.md` is the canonical worked example for the homelab variant (Vaultwarden). Adapt the host/storage names; the structural pattern (item naming, anti-patterns, 10-step integration runbook) carries over directly to 1Password.
+
+---
+
+## Single Source of Truth Posture
+
+> From Venture Groundwork specs/INFORMATION-ARCHITECTURE.md §Single Source of Truth Posture, as of 2026-05-18:
+>
+> Every information architecture decision runs a single-source-of-truth filter before placing any content, drafting any document, or restating any operational detail. This is a top-level Design Principle (#9). The IA spec is the natural home: Routing Rule #1 names one-canonical-stock-per-content-type, but is silent on the *derived copies* that accumulate elsewhere — the actual drift surface.
+>
+> **Applies to every routing, scaffolding, and authoring decision:**
+>
+> **1. Locate or designate the master before writing.** Any operational content (install commands, API endpoints, package names, pricing, compliance mappings, tooling lists, runbook steps) lives in exactly one canonical location. Before adding such content to any artifact, locate its existing master. If no master exists, designate one before writing. Writing first and locating later is the failure mode.
+>
+> **2. Derived appearances carry an explicit pointer.** Any restatement of content owned by a canonical stock includes a visible pointer at the head of the relevant section:
+>    ```
+>    > Source of truth: <file> §<section>. Derived — update there first.
+>    ```
+>    A derived artifact without a pointer is indistinguishable from a canonical one — it will drift, and the drift will be invisible.
+>
+> **3. Deliberate restatement is permitted with documented intent.** Security warnings (emphasis), error messages (locality), high-stakes operational steps (redundancy) — when restatement is deliberate, it carries a marker explaining why. Silent restatement is the failure mode; intentional restatement with documented intent is not.
+>
+> **4. Cross-venture pointers are copied-with-attribution + dated, not live.** Within a venture, a pointer to another section in the same repo is a live link. Across ventures, live pointers are fragile — a reorganisation in the source venture silently breaks references in dependent ventures. Cross-venture references are copied-with-attribution and dated:
+>    ```
+>    > From VG specs/INFORMATION-ARCHITECTURE.md § Tooling §CRM, as of 2026-05-18:
+>    > [content snapshot]
+>    ```
+>
+> **5. Derived-cache stocks declare their source.** §Stocks entries with `role: derived-cache` must populate a `source` field naming the canonical stock they derive from.
+
+**RunState-specific examples per rule:**
+
+- **Rule 1** — the canonical example is the 2026-05-18 npm publish duplication: the agent install command lived in 4 places (`scripts/install-agent.sh`, `marketing-site/public/install.sh`, `packages/dashboard/src/app/onboarding/steps/ConnectControllerStep.tsx`, `packages/agent/README.md`) with no master. Phase B.1 designates `packages/dashboard/src/lib/agent.ts` as the master (`AGENT_INSTALL_URL`, `AGENT_NPM_PACKAGE`, `AGENT_VERSION` constants) and converts the others to either auto-generated derived artifacts or pointer-carrying documents.
+- **Rule 2** — once Phase B.1 ships, `scripts/install-agent.sh` and `marketing-site/public/install.sh` are either generated from the master OR carry a pointer at file top: `# Source of truth: packages/dashboard/src/lib/agent.ts. Derived — update there first.` `packages/agent/README.md` likewise. Onboarding UI imports the constants directly — no pointer needed since it's code-level derivation.
+- **Rule 3** — deliberate restatement candidates in RunState: security warnings (Azure SP secret rotation reminders, web3forms API key handling), high-stakes installation steps (UniFi user pre-creation, dashboard onboarding sequence). Each restatement carries a marker like `> Intentionally restated here for emphasis — see <master> for the authoritative version.`
+- **Rule 4** — every snapshot from VG in this spec (§Operating Definition, §DP as Variety Expanders, §Routing Rules, §Secure by Design Posture, §Single Source of Truth Posture) uses the cross-venture format with the 2026-05-18 date.
+- **Rule 5** — Cloudflare, Azure (Functions + Container Apps), Neon (schema) in §Stocks all populate the Source field naming GitHub as the master (Bicep + migration scripts respectively).
+
+**The reason for this posture (RunState framing):** the convenient authoring choice — restate the install command in the README because the reader is here, paste the tool name into a doc because the conversation is here, copy the pricing into a new pitch deck because it's easier — is also the wrong authoring choice. Phase A names the posture; Phase B fixes the most active duplication sites; Phase D bakes the principle into unbuilt content (docs site, marketing copy, pricing page, evidence packs).
+
+**Reference implementation (within this spec):** the §Tooling section below is RunState's first concrete master tooling catalog. Other spec sections that need to name tools reference `§Tooling §<Function>` via canonical pointer syntax rather than restating inline. This mirrors VG's §Tooling — same pattern, snapshotted independently.
