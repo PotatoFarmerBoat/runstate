@@ -265,7 +265,7 @@ export default function ConnectControllerStep({ onComplete }: Props) {
           {agentState === "ready" && agentToken && (
             <div className="space-y-4">
               <div className="border border-[#1E2D3D] rounded p-4 space-y-2">
-                <p className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">Run on your local machine</p>
+                <p className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">Run on a Linux server on your network</p>
                 <pre className="text-xs text-white bg-[#0A0F1A] rounded p-3 overflow-x-auto whitespace-pre-wrap break-all">{`curl -fsSL https://stage.runstate.one/install.sh | sudo bash -s -- \
   --token ${agentToken} \
   --controller ${agentControllerUrl}`}</pre>
