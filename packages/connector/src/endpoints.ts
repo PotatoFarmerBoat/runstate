@@ -1,3 +1,9 @@
+// MASTER — Phase 1 UniFi endpoints polled by RunState.
+// All derivation sites (agent connector, diff-engine semantic schema, dashboard
+// RestoreModal, Technical/API.md, agent README) carry pointer comments back to
+// this file. Update PHASE1_ENDPOINTS here first; sync derivations manually.
+// See Operations/MEMO-2026-05-18-ia-migration.md §Phase B (B.3).
+
 import { login } from "./auth.js";
 import { getEndpoint } from "./client.js";
 import type { UnifiCredentials, PollResult } from "./types.js";

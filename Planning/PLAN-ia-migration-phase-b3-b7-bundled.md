@@ -27,12 +27,12 @@ Approach: continues pointer + manual sync pattern from B.1/B.2. No auto-generati
 
 (Synced 1:1 with `CLAUDE.md` Sprint 12 item 1 — 18 sub-tasks T01–T18)
 
-- [ ] **T01** — B.3 survey: list every place the 8 Phase 1 endpoints (`/rest/firewallrule`, `/rest/networkconf`, `/rest/wlanconf`, `/rest/portconf`, `/rest/routing`, `/rest/user`, `/rest/setting`, `/stat/device`) are enumerated
-- [ ] **T02** — B.3: designate master. Check `packages/connector/src/endpoints.ts` first; if exists, use it. Else create.
-- [ ] **T03** — B.3: refactor connector to use master (or confirm it already does)
-- [ ] **T04** — B.3: refactor `packages/diff-engine/src/...` schema to import endpoint list from master
-- [ ] **T05** — B.3: update `Technical/API.md` to reference master via pointer
-- [ ] **T06** — B.3: audit onboarding copy for endpoint mentions; add pointers if found
+- [x] **T01** — B.3 survey: list every place the 8 Phase 1 endpoints (`/rest/firewallrule`, `/rest/networkconf`, `/rest/wlanconf`, `/rest/portconf`, `/rest/routing`, `/rest/user`, `/rest/setting`, `/stat/device`) are enumerated
+- [x] **T02** — B.3: designate master. Check `packages/connector/src/endpoints.ts` first; if exists, use it. Else create.
+- [x] **T03** — B.3: refactor connector to use master (or confirm it already does)
+- [x] **T04** — B.3: refactor `packages/diff-engine/src/...` schema to import endpoint list from master
+- [x] **T05** — B.3: update `Technical/API.md` to reference master via pointer
+- [x] **T06** — B.3: audit onboarding copy for endpoint mentions; add pointers if found
 - [ ] **T07** — B.4 survey: extract all pricing/plan-limit mentions from `Planning/GTM.md` + `Operations/OPS.md`
 - [ ] **T08** — B.4: create `Technical/PRICING.md` (NEW master); pre-create `packages/dashboard/src/lib/pricing.ts` skeleton for future enforcement code
 - [ ] **T09** — B.4: move authoritative pricing content from GTM.md + OPS.md into PRICING.md

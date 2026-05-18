@@ -1,3 +1,8 @@
+// Source of truth for endpoint LIST: packages/connector/src/endpoints.ts PHASE1_ENDPOINTS.
+// Derived — update there first. This file owns the per-endpoint SEMANTIC schema
+// (severity classifications, object-id keys, sensitive-field masks), which is endpoint-specific
+// behaviour rather than a list duplication. The endpoint cases below must stay in sync with the master.
+
 import type { DiffResult, RawChange, SemanticChange, SemanticDiffResult, SemanticEndpointDiff, Severity } from "./types.js";
 
 // Config fields on /stat/device that are worth alerting on.

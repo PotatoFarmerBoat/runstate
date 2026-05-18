@@ -1,13 +1,15 @@
 import https from "https";
 
 const ENDPOINTS = [
-  "/rest/firewallrule",
+  // Source of truth: packages/connector/src/endpoints.ts PHASE1_ENDPOINTS.
+  // Derived — update there first. Aligned 2026-05-19 (Sprint 12 / Phase B.3).
   "/rest/networkconf",
   "/rest/wlanconf",
-  "/rest/portforward",
+  "/rest/firewallrule",
+  "/rest/firewallgroup",
   "/rest/routing",
   "/rest/portconf",
-  "/rest/setting/super_smtp",
+  "/rest/setting",
   "/stat/device",
 ] as const;
 

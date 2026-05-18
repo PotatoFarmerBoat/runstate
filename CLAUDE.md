@@ -303,12 +303,12 @@ Read the relevant module before working in that area. Claude Code is responsible
 > Bundled sprint covering all remaining Phase B sub-phases (B.3 supported endpoints, B.4 pricing/plan limits, B.5 compliance framework mappings, B.6 UniFi pre-install steps, B.7 PII repatriation audit). Deliberately overrides umbrella memo's "each as its own sprint" recommendation per operator's call. Phase B closes after this sprint; Phase C (directory restructure) and Phase D (bake into unbuilt areas) remain.
 
 1. [ ] **Implement Phase B.3-B.7 bundle — remaining Phase B violations** — `Spec: Operations/MEMO-2026-05-18-ia-migration.md §Phase B (B.3, B.4, B.5, B.6, B.7)`. Five sub-phases. Pattern: continues pointer + manual sync from B.1/B.2; no auto-generation. See `Planning/PLAN-ia-migration-phase-b3-b7-bundled.md` for full task breakdown.
-   - [ ] T01 — B.3 survey: list every place the 8 Phase 1 endpoints are enumerated
-   - [ ] T02 — B.3: designate master (likely `packages/connector/src/endpoints.ts` if it exists; else create)
-   - [ ] T03 — B.3: refactor connector to use master (or confirm already does)
-   - [ ] T04 — B.3: refactor diff-engine schema to import from master
-   - [ ] T05 — B.3: update `Technical/API.md` to reference master via pointer
-   - [ ] T06 — B.3: audit onboarding copy for endpoint mentions; add pointers if found
+   - [x] T01 — B.3 survey: list every place the 8 Phase 1 endpoints are enumerated
+   - [x] T02 — B.3: designate master (likely `packages/connector/src/endpoints.ts` if it exists; else create)
+   - [x] T03 — B.3: refactor connector to use master (or confirm already does)
+   - [x] T04 — B.3: refactor diff-engine schema to import from master
+   - [x] T05 — B.3: update `Technical/API.md` to reference master via pointer
+   - [x] T06 — B.3: audit onboarding copy for endpoint mentions; add pointers if found
    - [ ] T07 — B.4 survey: extract all pricing / plan-limit mentions from `Planning/GTM.md` + `Operations/OPS.md`
    - [ ] T08 — B.4: create `Technical/PRICING.md` (NEW master); pre-create `packages/dashboard/src/lib/pricing.ts` skeleton for future enforcement code
    - [ ] T09 — B.4: move authoritative pricing content from GTM.md + OPS.md into PRICING.md

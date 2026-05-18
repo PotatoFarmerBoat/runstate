@@ -1,5 +1,8 @@
 # Technical/API.md — UniFi Connector, Data Architecture & Diff Engine
 
+> **Endpoint list source of truth:** `packages/connector/src/endpoints.ts` `PHASE1_ENDPOINTS`. This document describes per-endpoint behaviour (payload shapes, restore quirks, write semantics); the canonical LIST of polled endpoints lives in the code master. Derived — update there first.
+
+
 > Read this before touching any UniFi API code or storage design.
 > Status: Wireframe with known-good details filled in.
 > Last updated: 2026-05-09 (write API research complete — all Phase 1 endpoints tested)

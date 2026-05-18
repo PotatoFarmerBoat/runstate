@@ -1,6 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 
+// Source of truth: packages/connector/src/endpoints.ts PHASE1_ENDPOINTS.
+// Derived — update there first.
+
 const ENDPOINT_LABELS: Record<string, string> = {
   "/rest/firewallrule": "Firewall Rules",
   "/rest/firewallgroup": "Firewall Groups",

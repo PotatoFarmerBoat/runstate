@@ -4,6 +4,9 @@ import type { RestorePreview } from "@runstate/restore";
 import { randomUUID } from "node:crypto";
 import { getPool } from "./db";
 
+// Source of truth: packages/connector/src/endpoints.ts PHASE1_ENDPOINTS.
+// Derived — update there first.
+
 interface HttpDescriptor {
   method: "GET" | "POST" | "PUT" | "DELETE";
   path: string;
