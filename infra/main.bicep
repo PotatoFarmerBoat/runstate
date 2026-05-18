@@ -161,7 +161,7 @@ resource containerApp 'Microsoft.App/containerApps@2023-05-01' = {
             { name: 'NODE_TLS_REJECT_UNAUTHORIZED',    value: '0' }
             { name: 'AZURE_AD_TENANT_ID',              value: azureAdTenantId }
             { name: 'AZURE_AD_CLIENT_ID',              value: azureAdClientId }
-            { name: 'NEXTAUTH_URL',                    value: 'https://${containerAppName}.${containerAppsEnv.properties.defaultDomain}' }
+            { name: 'NEXTAUTH_URL',                    value: 'https://app.runstate.one' }
             { name: 'NEXTAUTH_SECRET',                 secretRef: 'nextauth-secret' }
             { name: 'AZURE_AD_CLIENT_SECRET',          secretRef: 'azure-ad-client-secret' }
             { name: 'DATABASE_URL',                    secretRef: 'database-url' }
