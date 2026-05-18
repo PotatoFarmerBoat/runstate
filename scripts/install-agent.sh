@@ -3,7 +3,7 @@
 # Usage: curl -fsSL https://stage.runstate.one/install.sh | sudo bash -s -- --token <TOKEN> --controller <URL>
 set -euo pipefail
 
-AGENT_VERSION="0.1.0"
+AGENT_VERSION="0.1.1"
 
 TOKEN=""
 CONTROLLER=""

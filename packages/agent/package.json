@@ -1,6 +1,6 @@
 {
   "name": "@runstate/agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "RunState agent — polls a local UniFi controller and ships data to RunState cloud",
   "type": "module",
   "bin": {

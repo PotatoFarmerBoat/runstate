@@ -66,6 +66,7 @@ jobs:
           psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate.sql
           psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-002.sql
           psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-003.sql
+          psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-004.sql
           psql postgresql://ucg:ucg_dev_password@localhost:5432/ucg_dev -f packages/storage/migrate-005.sql
 
       - name: Run tests

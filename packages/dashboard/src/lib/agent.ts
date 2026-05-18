@@ -3,7 +3,7 @@
 
 export const AGENT_INSTALL_URL = "https://stage.runstate.one/install.sh";
 export const AGENT_NPM_PACKAGE = "@runstate/agent";
-export const AGENT_VERSION = "0.1.0";
+export const AGENT_VERSION = "0.1.1";
 
 export function buildAgentInstallCommand(token: string, controllerUrl: string): string {
   return `curl -fsSL ${AGENT_INSTALL_URL} | sudo bash -s -- \
