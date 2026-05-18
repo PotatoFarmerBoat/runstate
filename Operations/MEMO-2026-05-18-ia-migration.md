@@ -89,7 +89,7 @@ Apply VG routing rules + postures with RunState-specific examples. Include `§ T
 Each as its own sprint, prioritised by which bites next:
 
 - **B.1** — npm install constants file (`packages/dashboard/src/lib/agent.ts`; covers `AGENT_INSTALL_URL`, `AGENT_NPM_PACKAGE`, `AGENT_VERSION`). Code-level proof of Principle #9.
-- **B.2** — Agent token format / ingest URL (4 places today)
+- **B.2** — Agent token format / ingest URL. **Refined 2026-05-18 (Sprint 11 survey):** the original `install.sh, agent config, onboarding UI, CLAUDE.md` site list was speculative. Actual duplication surface: (1) `packages/agent/src/install.ts` (`INGEST_URL` constant); (2) `packages/agent/src/poll.ts` (regex-derived command result URL — real Principle #9 violation, breaks silently if ingest path changes); (3) `packages/functions/src/functions/agentIngest.ts` route `agent/ingest`; (4) `packages/functions/src/functions/agentCommandResult.ts` route `agent/commands/result`; (5) `packages/dashboard/src/app/api/onboarding/add-controller/route.ts` (token format: `randomBytes(32).toString("hex")` + SHA-256). Approach: new `packages/agent/src/constants.ts` master (URL paths, agent-side) + extend `packages/dashboard/src/lib/agent.ts` (B.1 master) with token format constants. Functions package carries pointer comments rather than cross-workspace import (esbuild-bundled — import would inflate bundle).
 - **B.3** — Supported endpoints (`Technical/API.md`, diff-engine schema, connector, onboarding copy)
 - **B.4** — Pricing / plan limits (`Planning/GTM.md`, `Operations/OPS.md`, future pricing page, dashboard enforcement)
 - **B.5** — Compliance framework mappings (`Technical/COMPLIANCE.md`, future evidence packs, marketing copy)
