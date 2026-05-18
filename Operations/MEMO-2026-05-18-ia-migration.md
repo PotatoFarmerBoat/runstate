@@ -78,7 +78,7 @@ Approximately 6–9 RunState sprints, distributed alongside the existing roadmap
 
 ### Phase A — Diagnose (1–2 sprints, gates everything below) — Sprint 9
 
-Write `specs/INFORMATION-ARCHITECTURE.md` for RunState, modelled on VG's v2. Specific stocks to name: GitHub (runstate + marketing-site), M365 OneDrive, M365 Outlook, Vaultwarden (homelab), dev VMs (VM 108 + VM 110), Cloudflare, Azure (Functions + Static Web Apps + Entra), Neon, web3forms.
+Write `specs/INFORMATION-ARCHITECTURE.md` for RunState, modelled on VG's v2. Specific stocks to name: GitHub (runstate + marketing-site), M365 OneDrive, M365 Outlook, Vaultwarden (homelab), dev VMs (VM 108 + VM 110), Cloudflare, Azure (Functions + Container Apps + Entra), Neon, web3forms.
 
 Specific flows to name (minimum): agent install (npm → install.sh → user box), code deploy (commit → CI → Azure), onboarding (signup → connect → first poll), prospect capture (form → web3forms → Outlook → Zac-dependent gap), pricing → enforcement (currently scattered), compliance evidence (currently scattered).
 
