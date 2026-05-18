@@ -234,6 +234,16 @@ export default function ConnectControllerStep({ onComplete }: Props) {
           <p className="text-xs text-[#8B9AAB]">
             Install a lightweight agent on your local network. It polls the controller and ships data outbound — no inbound firewall rules required.
           </p>
+          <div className="bg-[#0D1117] border border-[#1E2D3D] rounded p-4 space-y-2.5">
+            <p className="text-xs font-medium text-white">Before you install — create a dedicated UniFi user</p>
+            <ol className="text-xs text-[#8B9AAB] space-y-1.5 list-decimal list-inside">
+              <li>Log in to your UniFi controller</li>
+              <li>Go to <span className="text-white">Settings → Admins &amp; Users → Add Admin</span></li>
+              <li>Set <span className="text-white">Role: Site Admin</span> (required for config API access)</li>
+              <li>Use a dedicated username like <span className="text-white font-mono">runstate</span> — not your personal admin account</li>
+              <li>Note the username and password — you will enter them during installation</li>
+            </ol>
+          </div>
           {agentState === "idle" && (
             <>
               <div>
