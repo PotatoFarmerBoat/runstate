@@ -250,13 +250,13 @@ Read the relevant module before working in that area. Claude Code is responsible
 
 1. [ ] **Write `specs/INFORMATION-ARCHITECTURE.md` for RunState (Phase A — Diagnose)** — `Spec: Operations/MEMO-2026-05-18-ia-migration.md §Phase A — Diagnose (1–2 sprints, gates everything below) — Sprint 9`. Model on VG's v2 spec (snapshot 2026-05-18). Instantiate stocks (GitHub runstate + marketing-site, M365 OneDrive, M365 Outlook, Vaultwarden, dev VMs 108 + 110, Cloudflare, Azure, Neon, web3forms); flows (agent install, code deploy, onboarding, prospect capture, pricing → enforcement, compliance evidence); loops; controllers; variety violations; routing rules; Secure by Design Posture; Single Source of Truth Posture; `§ Tooling`; Per-Venture Scaffolding. Cross-venture pointers are copied-with-attribution + dated, not live links. Phase A is the gate — Phases B/C/D/E in Sprint 10+ are blind without it.
    - [x] T01 — Create `specs/` directory + `specs/INFORMATION-ARCHITECTURE.md` (v1 header + §Purpose, RunState framing)
-   - [ ] T02 — §Operating Definition — copied-with-attribution from VG (snapshot 2026-05-18), RunState framing on top
-   - [ ] T03 — §Stocks table — 10 entries (GitHub runstate + marketing-site, M365 OneDrive, M365 Outlook, **1Password (RunState vault)**, VM 108, VM 110, Cloudflare, Azure, Neon, web3forms); fields Stock / Role / Source / Sensitivity / Operator / Typical content; credential surface named via 1Password item name per existing convention (build-time check: share an example item name when this task starts)
-   - [ ] T04 — §Flows table — 6 entries (agent install, code deploy, onboarding, prospect capture, pricing → enforcement, compliance evidence); fields Source→Sink / Trigger / Controller / Delay / Reliability
-   - [ ] T05 — §Loops table — SD vs ZD labelled (code deploy, sprint integrity, prospect capture, npm install duplication, secret lifecycle)
-   - [ ] T06 — §Controllers table — software + human; authority / audit surface / failure modes
-   - [ ] T07 — §Variety section — Ashby's Law violations grounded in 2026-05-17 PII drift, 2026-05-18 npm duplication, prospect capture gap
-   - [ ] T08 — §Design Principles as Variety Expanders — copied-with-attribution from VG (snapshot 2026-05-18); no rewrite
+   - [x] T02 — §Operating Definition — copied-with-attribution from VG (snapshot 2026-05-18), RunState framing on top
+   - [x] T03 — §Stocks table — 10 entries (GitHub runstate + marketing-site, M365 OneDrive, M365 Outlook, **1Password (RunState vault)**, VM 108, VM 110, Cloudflare, Azure, Neon, web3forms); fields Stock / Role / Source / Sensitivity / Operator / Typical content; credential surface named via 1Password item name per existing convention (build-time check: share an example item name when this task starts)
+   - [x] T04 — §Flows table — 6 entries (agent install, code deploy, onboarding, prospect capture, pricing → enforcement, compliance evidence); fields Source→Sink / Trigger / Controller / Delay / Reliability
+   - [x] T05 — §Loops table — SD vs ZD labelled (code deploy, sprint integrity, prospect capture, npm install duplication, secret lifecycle)
+   - [x] T06 — §Controllers table — software + human; authority / audit surface / failure modes
+   - [x] T07 — §Variety section — Ashby's Law violations grounded in 2026-05-17 PII drift, 2026-05-18 npm duplication, prospect capture gap
+   - [x] T08 — §Design Principles as Variety Expanders — copied-with-attribution from VG (snapshot 2026-05-18); no rewrite
    - [ ] T09 — §Routing Rules — copied-with-attribution from VG (snapshot 2026-05-18) + RunState-specific examples
    - [ ] T10 — §Secure by Design Posture — copied-with-attribution from VG (snapshot 2026-05-18) + adapted: canonical credential store is **1Password (RunState vault)**, not Vaultwarden (divergence documented in §Decision Log); RunState's actual credential surfaces named
    - [ ] T11 — §Single Source of Truth Posture — copied-with-attribution from VG (snapshot 2026-05-18) + npm duplication as triggering example
