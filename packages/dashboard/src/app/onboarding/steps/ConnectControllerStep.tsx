@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buildAgentInstallCommand } from "@/lib/agent";
 
 interface Props {
   onComplete: () => void;
@@ -276,9 +277,7 @@ export default function ConnectControllerStep({ onComplete }: Props) {
             <div className="space-y-4">
               <div className="border border-[#1E2D3D] rounded p-4 space-y-2">
                 <p className="text-xs font-medium text-[#8B9AAB] uppercase tracking-wider">Run on a Linux server on your network</p>
-                <pre className="text-xs text-white bg-[#0A0F1A] rounded p-3 overflow-x-auto whitespace-pre-wrap break-all">{`curl -fsSL https://stage.runstate.one/install.sh | sudo bash -s -- \
-  --token ${agentToken} \
-  --controller ${agentControllerUrl}`}</pre>
+                <pre className="text-xs text-white bg-[#0A0F1A] rounded p-3 overflow-x-auto whitespace-pre-wrap break-all">{buildAgentInstallCommand(agentToken, agentControllerUrl)}</pre>
                 <p className="text-xs text-[#4A5568]">This token is shown once. Copy it now — it cannot be retrieved later. You will be prompted for your UniFi username and password.</p>
               </div>
               <div className="border border-[#1E2D3D] rounded p-4">
