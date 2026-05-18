@@ -4,7 +4,6 @@
 set -euo pipefail
 
 AGENT_VERSION="0.1.0"
-RELEASE_URL="https://stage.runstate.one/downloads/runstate-agent-${AGENT_VERSION}.tgz"
 
 TOKEN=""
 CONTROLLER=""
@@ -19,6 +18,7 @@ while [[ $# -gt 0 ]]; do
       exit 1 ;;
   esac
 done
+
 # Normalise controller URL — prepend https:// if no protocol given
 [[ "$CONTROLLER" != http://* && "$CONTROLLER" != https://* ]] && CONTROLLER="https://$CONTROLLER"
 
@@ -48,15 +48,8 @@ else
   printf "==> Node.js %s installed.\n" "$(node --version)"
 fi
 
-# Download agent package to a temp dir
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
-
-printf "==> Downloading runstate-agent-%s.tgz...\n" "$AGENT_VERSION"
-curl -fsSL "$RELEASE_URL" -o "$TMP_DIR/runstate-agent-${AGENT_VERSION}.tgz"
-
-printf "==> Installing agent globally...\n"
-npm install -g "$TMP_DIR/runstate-agent-${AGENT_VERSION}.tgz"
+printf "==> Installing @runstate/agent@%s from npm...\n" "$AGENT_VERSION"
+npm install -g "@runstate/agent@${AGENT_VERSION}"
 
 printf "==> Configuring agent...\n"
 runstate-agent install \
