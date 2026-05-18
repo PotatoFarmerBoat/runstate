@@ -313,8 +313,8 @@ Read the relevant module before working in that area. Claude Code is responsible
    - [x] T08 — B.4: create `Technical/PRICING.md` (NEW master); pre-create `packages/dashboard/src/lib/pricing.ts` skeleton for future enforcement code
    - [x] T09 — B.4: move authoritative pricing content from GTM.md + OPS.md into PRICING.md
    - [x] T10 — B.4: replace pricing sections in GTM.md + OPS.md with pointers
-   - [ ] T11 — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "Master" header marker
-   - [ ] T12 — B.5: audit `RunState/marketing-site` for compliance claims; add pointer comments if found
+   - [x] T11 — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "Master" header marker
+   - [x] T12 — B.5: audit `RunState/marketing-site` for compliance claims; add pointer comments if found
    - [ ] T13 — B.6 survey: find pre-install step duplication across onboarding UI + `packages/agent/README.md`
    - [ ] T14 — B.6: designate `packages/agent/README.md` §Pre-install as master; refactor onboarding UI to link or carry pointer
    - [ ] T15 — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time)

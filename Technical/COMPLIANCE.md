@@ -1,5 +1,8 @@
 # Technical/COMPLIANCE.md — Compliance Features
 
+> **MASTER** — Single source of truth for RunState's compliance framework mappings (Essential Eight, APRA CPS 234, SOCI, ISO 27001, PCI-DSS, IRAP). All derivation sites — future evidence pack templates, marketing copy on `RunState/marketing-site`, customer-facing audit documentation — derive from this file. Update this file first; sync derivations manually. See `Operations/MEMO-2026-05-18-ia-migration.md §Phase B (B.5)`.
+
+
 > Read this before building any compliance-related features.
 > Status: Framework mappings defined. Implementation follows Phase 2/3.
 > Last updated: 2026-05-16

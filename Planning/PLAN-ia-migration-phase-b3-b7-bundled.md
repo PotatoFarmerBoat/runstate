@@ -37,8 +37,8 @@ Approach: continues pointer + manual sync pattern from B.1/B.2. No auto-generati
 - [x] **T08** — B.4: create `Technical/PRICING.md` (NEW master); pre-create `packages/dashboard/src/lib/pricing.ts` skeleton for future enforcement code
 - [x] **T09** — B.4: move authoritative pricing content from GTM.md + OPS.md into PRICING.md
 - [x] **T10** — B.4: replace pricing sections in GTM.md + OPS.md with `> Source of truth: Technical/PRICING.md. Derived — update there first.` pointers
-- [ ] **T11** — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "**Master**" header marker stating evidence pack templates + marketing copy derive from this file
-- [ ] **T12** — B.5: audit `RunState/marketing-site` for compliance claims (Essential Eight, APRA, IRAP, etc.); add pointer comments to source files if found
+- [x] **T11** — B.5: verify `Technical/COMPLIANCE.md` is canonical; add explicit "**Master**" header marker stating evidence pack templates + marketing copy derive from this file
+- [x] **T12** — B.5: audit `RunState/marketing-site` for compliance claims (Essential Eight, APRA, IRAP, etc.); add pointer comments to source files if found
 - [ ] **T13** — B.6 survey: find pre-install step duplication across `packages/dashboard/src/app/onboarding/` + `packages/agent/README.md`
 - [ ] **T14** — B.6: designate `packages/agent/README.md` §Pre-install as master (it was just touched in B.1, already canonical for install flow); refactor onboarding UI to link or carry pointer
 - [ ] **T15** — B.6: note Antony's email as historical artefact in `specs/INFORMATION-ARCHITECTURE.md` §Tooling anti-pattern record (or skip if point-in-time, not ongoing duplication)
