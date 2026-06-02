@@ -291,15 +291,17 @@ Billed monthly. No lock-in. Volume discounts available for MSPs managing 20+ con
 
 ## Customer Quote
 
-> Use verbatim — do not paraphrase. This is the north-star quote from the brand brief.
+> **Status 2026-06-02:** No real customer testimonial exists (0 design-partner conversions — OI-49). Per OI-49's "omit, don't fake" ruling, this slot does **not** ship a testimonial. A real design-partner quote (e.g. Antony via OI-64, or a commercial partner) replaces this content when one exists. A brief forum quote from `community.ui.com` was used on the live site for a time and removed 2026-06-02 (implied-endorsement + no-consent risk).
+>
+> **Until then, the slot shows a RunState-authored *problem statement* (own copy, no attribution) — framed as "the problem", not social proof.** Rendered by `CustomerQuote.astro` in `RunState/marketing-site`.
 
-**Quote:**
-"We had a junior tech accidentally widen a firewall rule on a council site last Tuesday. RunState pinged the Slack channel within 60 seconds with the exact diff, the restore was two clicks, and the audit trail was ready when the client's compliance officer asked the next morning. That's what we pay for."
+**Eyebrow:** The problem
 
-**Attribution:**
-MSP Head of Service Delivery, Melbourne
+**Statement (live copy):**
+"Most config changes on UniFi networks land silently — no alert, no diff, no record of who or when. The first anyone hears of it is when something breaks."
 
-> **Note for production:** Replace with a real design partner quote before public launch. The above is the north-star imagined quote from Brand/BRAND-BRIEF.md §7. It should be replaced — not removed.
+**North-star imagined testimonial** (from `Brand/BRAND-BRIEF.md §7` — aspirational target for the eventual *real* quote, NOT for publication):
+"We had a junior tech accidentally widen a firewall rule on a council site last Tuesday. RunState pinged the Slack channel within 60 seconds with the exact diff, the restore was two clicks, and the audit trail was ready when the client's compliance officer asked the next morning. That's what we pay for." — *MSP Head of Service Delivery, Melbourne*
 
 ---
 
