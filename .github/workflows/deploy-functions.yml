@@ -76,8 +76,8 @@ jobs:
     name: Deploy to Azure
     needs: test
     runs-on: ubuntu-latest
-    # Re-enabled 2026-05-17 for Sprint 7 pilot (Antony onboarding); RG = rs-dev.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Re-gated 2026-07-27: rs-dev torn down (OI-65 standby). Remove `false && ` to re-enable.
+    if: false && github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
       - uses: actions/checkout@v5

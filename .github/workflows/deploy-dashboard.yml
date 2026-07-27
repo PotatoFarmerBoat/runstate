@@ -10,8 +10,8 @@ jobs:
   deploy:
     name: Deploy to Azure Container Apps
     runs-on: ubuntu-latest
-    # Re-enabled 2026-05-17 for Sprint 7 pilot (Antony onboarding); RG = rs-dev.
-    if: github.event.workflow_run.conclusion == 'success'
+    # Re-gated 2026-07-27: rs-dev torn down (OI-65 standby). Remove `false && ` to re-enable.
+    if: false && github.event.workflow_run.conclusion == 'success'
 
     steps:
       - uses: actions/checkout@v5
