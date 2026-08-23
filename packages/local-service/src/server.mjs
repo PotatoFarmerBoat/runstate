@@ -72,6 +72,12 @@ async function readBody(req, limitBytes = 8 * 1024 * 1024) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
+/** Substring match, case-insensitive — the same rule the restore engine uses. */
+export function isProtectedName(name, protectedNames) {
+  const n = String(name ?? "");
+  return protectedNames.some((p) => p !== "" && n.toLowerCase().includes(p.toLowerCase()));
+}
+
 /** Constant-time-ish comparison so the token is not learnable by timing. */
 function tokenMatches(provided, expected) {
   if (expected === "") return true; // no token configured: open, for a lab bring-up
@@ -177,6 +183,59 @@ export function createApp(config, deps = {}) {
       };
     }
 
+    // --- controller passthrough -------------------------------------------
+    //
+    // This host holds the controller password, so it is also the only host that
+    // needs to. Callers that want to read or change a rule ask here instead of
+    // keeping their own copy of the credential. The authority granted is the
+    // same one they would have had; what changes is that the password stops
+    // being copied to every machine that wants to use it.
+
+    if (method === "GET" && path === "/api/controller/rules") {
+      return { status: 200, body: { rules: await client.listRules() } };
+    }
+
+    if (method === "GET" && path === "/api/controller/groups") {
+      return { status: 200, body: { groups: await client.listGroups() } };
+    }
+
+    if (method === "GET" && path === "/api/controller/probe") {
+      return { status: 200, body: { ok: await client.probe() } };
+    }
+
+    if (method === "POST" && path === "/api/controller/rules") {
+      const body = await readBody(req);
+      if (typeof body.rule !== "object" || body.rule === null) {
+        return { status: 400, body: { error: "body.rule must be an object" } };
+      }
+      const res = await client.post("/rest/firewallrule", body.rule);
+      if (!res.ok) {
+        return { status: 502, body: { error: res.error ?? "create failed" } };
+      }
+      return { status: 201, body: { rule: res.data?.[0] } };
+    }
+
+    const delMatch = path.match(/^\/api\/controller\/rules\/([A-Za-z0-9]+)$/);
+    if (method === "DELETE" && delMatch) {
+      const id = delMatch[1];
+      // The guard lives here as well as in the caller. Whoever asks, and for
+      // whatever reason, the host holding the credential will not remove the
+      // rule that keeps the operator able to reach the controller.
+      const existing = (await client.listRules()).find((r) => r._id === id);
+      if (existing && isProtectedName(existing.name, config.protectedNames)) {
+        return {
+          status: 403,
+          body: {
+            error: "protected rule",
+            detail: `"${existing.name}" is on the protected admin path and is not deletable through this service.`,
+          },
+        };
+      }
+      const res = await client.del("/rest/firewallrule", id);
+      if (!res.ok) return { status: 502, body: { error: res.error ?? "delete failed" } };
+      return { status: 200, body: { deleted: id } };
+    }
+
     const restoreMatch = path.match(/^\/api\/snapshots\/([A-Za-z0-9-]+)\/restore$/);
     if (method === "POST" && restoreMatch) {
       const result = await restoreSnapshot({
@@ -208,6 +267,11 @@ export function createApp(config, deps = {}) {
           "POST /api/snapshots/capture",
           "GET  /api/snapshots/:id",
           "POST /api/snapshots/:id/restore",
+          "GET  /api/controller/rules",
+          "GET  /api/controller/groups",
+          "GET  /api/controller/probe",
+          "POST /api/controller/rules",
+          "DELETE /api/controller/rules/:id",
         ],
       },
     };
