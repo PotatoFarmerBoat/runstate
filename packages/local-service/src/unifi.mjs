@@ -194,6 +194,17 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
       return r.data ?? [];
     },
 
+    /**
+     * The VLAN / network objects that `src_networkconf_id` refers to. A caller
+     * that cannot resolve these reads a VLAN-scoped rule as unconstrained,
+     * which is how a narrow drop gets mistaken for a catch-all.
+     */
+    async listNetworks() {
+      const r = await call("GET", rest("/rest/networkconf"));
+      if (!r.ok) throw new Error(`list networkconf failed: ${r.error}`);
+      return r.data ?? [];
+    },
+
     put(endpoint, id, obj) {
       return call("PUT", `${rest(endpoint)}/${id}`, stripForPut(endpoint, obj));
     },

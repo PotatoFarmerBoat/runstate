@@ -199,6 +199,12 @@ export function createApp(config, deps = {}) {
       return { status: 200, body: { groups: await client.listGroups() } };
     }
 
+    if (method === "GET" && path === "/api/controller/networks") {
+      // Needed to tell a VLAN-scoped rule from an unconditional one. Without
+      // it, a rule carrying only `src_networkconf_id` reads as unconstrained.
+      return { status: 200, body: { networks: await client.listNetworks() } };
+    }
+
     if (method === "GET" && path === "/api/controller/probe") {
       return { status: 200, body: { ok: await client.probe() } };
     }
