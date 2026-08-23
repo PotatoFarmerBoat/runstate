@@ -159,11 +159,39 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
   }
 
   async function call(method, url, payload) {
-    const s = await login();
-    const body = payload === undefined ? undefined : JSON.stringify(payload);
-    const headers = authHeaders(s, body !== undefined);
-    if (body !== undefined) headers["content-length"] = Buffer.byteLength(body);
-    const res = await send(scoped(url), { method, headers, body });
+    const attempt = async (force) => {
+      const s = await login(force);
+      const body = payload === undefined ? undefined : JSON.stringify(payload);
+      const headers = authHeaders(s, body !== undefined);
+      if (body !== undefined) headers["content-length"] = Buffer.byteLength(body);
+      return send(scoped(url), { method, headers, body });
+    };
+
+    let res = await attempt(false);
+
+    // The controller expires sessions on its own clock. Before this, the cached
+    // session was never refreshed, so the first expiry turned every later call
+    // into a 401 for the life of the process — silently, because nothing logged
+    // it, and invisibly, because the service's own /health never touches the
+    // controller. This is the recovery hand: the moment it is needed is a
+    // rollback, which is exactly the moment nobody is watching a log. One
+    // forced re-login. If that also fails, login() throws and it is loud,
+    // which is correct, because then the credential really is wrong.
+    if (res.status === 401) {
+      console.error(
+        `[controller] 401 on ${method} ${new URL(url).pathname} — session expired, re-authenticating`,
+      );
+      session = null;
+      res = await attempt(true);
+      if (res.status === 401) {
+        console.error(`[controller] still 401 after re-authenticating`);
+      }
+    }
+
+    if (!res.ok) {
+      console.error(`[controller] ${method} ${new URL(url).pathname} -> ${res.status}`);
+    }
+
     let json = null;
     try {
       json = JSON.parse(res.text);
