@@ -1,0 +1,15 @@
+{
+  "name": "@runstate/local-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "runstate local — filesystem-backed snapshot and restore for UniFi firewall rules. No cloud storage, no database, zero dependencies.",
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,40 @@
+[Unit]
+Description=runstate local — filesystem snapshot and restore for UniFi firewall rules
+Documentation=file:///opt/runstate-local/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=runstate
+Group=runstate
+WorkingDirectory=/opt/runstate-local
+EnvironmentFile=/etc/runstate-local.env
+ExecStart=/usr/bin/node /opt/runstate-local/src/server.mjs
+Restart=always
+RestartSec=5
+
+# The snapshot store is the only path this service needs to write.
+StateDirectory=runstate-local
+ReadWritePaths=/var/lib/runstate-local
+
+# It holds controller credentials and can write to the firewall, so it gets no
+# more of the host than it needs.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=runstate-local
+
+[Install]
+WantedBy=multi-user.target
