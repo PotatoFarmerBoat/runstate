@@ -242,6 +242,65 @@ export function createApp(config, deps = {}) {
       return { status: 200, body: { deleted: id } };
     }
 
+    // Same id match as DELETE above: both routes address exactly one rule.
+    //
+    // This moves a rule's index and nothing else. The body sent to the
+    // controller is rebuilt from what the controller itself holds, with one
+    // field changed, so the route cannot carry an action or an address change
+    // no matter how the request is shaped or who sends it. That is the whole
+    // reason a write primitive can live behind the gate at all.
+    if (method === "PUT" && delMatch) {
+      const id = delMatch[1];
+      const body = await readBody(req);
+      const toIndex = body.ruleIndex;
+      if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex > 99999) {
+        return {
+          status: 400,
+          body: { error: "body.ruleIndex must be an integer in 0-99999" },
+        };
+      }
+      const existing = (await client.listRules()).find((r) => r._id === id);
+      if (!existing) {
+        return { status: 404, body: { error: "no such rule", detail: id } };
+      }
+      // A protected rule's position is part of what keeps the operator able to
+      // reach the controller. It is not deletable here and it is not movable.
+      if (isProtectedName(existing.name, config.protectedNames)) {
+        return {
+          status: 403,
+          body: {
+            error: "protected rule",
+            detail:
+              '"' + existing.name +
+              '" is on the protected admin path and is not movable through this service.',
+          },
+        };
+      }
+      // Across every ruleset, not just this rule's. The caller checks the same
+      // thing; this side checks it too because the caller is not the only thing
+      // that can reach this route.
+      const taken = (await client.listRules()).find(
+        (r) => r._id !== id && Number(r.rule_index) === toIndex,
+      );
+      if (taken) {
+        return {
+          status: 409,
+          body: {
+            error: "index taken",
+            detail:
+              "index " + toIndex + " in " + (existing.ruleset ?? "?") +
+              " is already held by " + (taken.name ?? taken._id) + ".",
+          },
+        };
+      }
+      const moved = { ...existing, rule_index: String(toIndex) };
+      const res = await client.put("/rest/firewallrule", id, moved);
+      if (!res.ok) {
+        return { status: 502, body: { error: res.error ?? "reindex failed" } };
+      }
+      return { status: 200, body: { rule: res.data?.[0] ?? moved } };
+    }
+
     const restoreMatch = path.match(/^\/api\/snapshots\/([A-Za-z0-9-]+)\/restore$/);
     if (method === "POST" && restoreMatch) {
       const result = await restoreSnapshot({
@@ -277,6 +336,7 @@ export function createApp(config, deps = {}) {
           "GET  /api/controller/groups",
           "GET  /api/controller/probe",
           "POST /api/controller/rules",
+          "PUT  /api/controller/rules/:id",
           "DELETE /api/controller/rules/:id",
         ],
       },
