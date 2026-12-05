@@ -40,6 +40,9 @@ export function loadConfig() {
       site: env("RUNSTATE_UDM_SITE", "default"),
       user: process.env.RUNSTATE_UDM_USER ?? "",
       pass: process.env.RUNSTATE_UDM_PASS ?? "",
+      // "auto" asks the controller which firewall model it runs; the other two
+      // pin it. Pinning is for a controller that answers the question wrongly.
+      firewallMode: env("RUNSTATE_FIREWALL_MODE", "auto"),
     },
     protectedNames: env(
       "RUNSTATE_PROTECTED_RULE_NAMES",
@@ -96,7 +99,15 @@ export function createApp(config, deps = {}) {
       site: config.controller.site,
       user: config.controller.user,
       pass: config.controller.pass,
+      firewallMode: config.controller.firewallMode ?? "legacy",
     });
+
+  const isZone = async () => typeof client.mode === "function" && (await client.mode()) === "zone";
+
+  /** Raw policies for a snapshot, or nothing on a legacy controller. */
+  async function policiesForSnapshot() {
+    return (await isZone()) ? { policies: await client.listPolicies() } : {};
+  }
 
   const controllerRef = {
     id: config.controller.id,
@@ -146,7 +157,10 @@ export function createApp(config, deps = {}) {
         controller: controllerRef,
         ruleset,
         snapshotType: "baseline",
-        payload: { rules: state.rules, groups: state.groups ?? [] },
+        // On a zone-based controller the policies themselves are read here, by
+        // the host that holds the credential, instead of trusting the caller's
+        // translated list: only the raw policies can be written back.
+        payload: { rules: state.rules, groups: state.groups ?? [], ...(await policiesForSnapshot()) },
       });
       return {
         status: 201,
@@ -169,7 +183,7 @@ export function createApp(config, deps = {}) {
         controller: controllerRef,
         ruleset,
         snapshotType: "baseline",
-        payload: { rules, groups },
+        payload: { rules, groups, ...(await policiesForSnapshot()) },
       });
       return {
         status: 201,
@@ -205,6 +219,11 @@ export function createApp(config, deps = {}) {
       return { status: 200, body: { networks: await client.listNetworks() } };
     }
 
+    if (method === "GET" && path === "/api/controller/mode") {
+      const m = typeof client.mode === "function" ? await client.mode() : "legacy";
+      return { status: 200, body: { mode: m === "zone" ? "zone-policies" : "legacy" } };
+    }
+
     if (method === "GET" && path === "/api/controller/probe") {
       return { status: 200, body: { ok: await client.probe() } };
     }
@@ -214,6 +233,13 @@ export function createApp(config, deps = {}) {
       if (typeof body.rule !== "object" || body.rule === null) {
         return { status: 400, body: { error: "body.rule must be an object" } };
       }
+      if (await isZone()) {
+        try {
+          return { status: 201, body: { rule: await client.createPolicyRule(body.rule) } };
+        } catch (err) {
+          return { status: 502, body: { error: String(err?.message ?? err) } };
+        }
+      }
       const res = await client.post("/rest/firewallrule", body.rule);
       if (!res.ok) {
         return { status: 502, body: { error: res.error ?? "create failed" } };
@@ -221,7 +247,7 @@ export function createApp(config, deps = {}) {
       return { status: 201, body: { rule: res.data?.[0] } };
     }
 
-    const delMatch = path.match(/^\/api\/controller\/rules\/([A-Za-z0-9]+)$/);
+    const delMatch = path.match(/^\/api\/controller\/rules\/([A-Za-z0-9-]+)$/);
     if (method === "DELETE" && delMatch) {
       const id = delMatch[1];
       // The guard lives here as well as in the caller. Whoever asks, and for
@@ -237,6 +263,17 @@ export function createApp(config, deps = {}) {
           },
         };
       }
+      if (await isZone()) {
+        if (existing?.predefined === true) {
+          return { status: 403, body: { error: "predefined policy", detail: "the controller owns this policy." } };
+        }
+        try {
+          await client.deletePolicy(id);
+        } catch (err) {
+          return { status: 502, body: { error: String(err?.message ?? err) } };
+        }
+        return { status: 200, body: { deleted: id } };
+      }
       const res = await client.del("/rest/firewallrule", id);
       if (!res.ok) return { status: 502, body: { error: res.error ?? "delete failed" } };
       return { status: 200, body: { deleted: id } };
@@ -249,6 +286,17 @@ export function createApp(config, deps = {}) {
     // field changed, so the route cannot carry an action or an address change
     // no matter how the request is shaped or who sends it. That is the whole
     // reason a write primitive can live behind the gate at all.
+    if (method === "PUT" && delMatch && (await isZone())) {
+      // A policy's index belongs to the controller; position is set by the
+      // insert-at placement on create and by restore, nowhere else.
+      return {
+        status: 501,
+        body: {
+          error: "reindex not supported",
+          detail: "this controller runs the zone-based firewall, where a policy's index is controller-assigned.",
+        },
+      };
+    }
     if (method === "PUT" && delMatch) {
       const id = delMatch[1];
       const body = await readBody(req);
@@ -303,7 +351,9 @@ export function createApp(config, deps = {}) {
 
     const restoreMatch = path.match(/^\/api\/snapshots\/([A-Za-z0-9-]+)\/restore$/);
     if (method === "POST" && restoreMatch) {
+      const restoreBody = await readBody(req);
       const result = await restoreSnapshot({
+        dryRun: restoreBody.dryRun === true,
         client,
         store,
         snapshotId: restoreMatch[1],
@@ -334,6 +384,8 @@ export function createApp(config, deps = {}) {
           "POST /api/snapshots/:id/restore",
           "GET  /api/controller/rules",
           "GET  /api/controller/groups",
+          "GET  /api/controller/networks",
+          "GET  /api/controller/mode",
           "GET  /api/controller/probe",
           "POST /api/controller/rules",
           "PUT  /api/controller/rules/:id",

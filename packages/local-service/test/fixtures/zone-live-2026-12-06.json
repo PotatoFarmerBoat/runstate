@@ -1,0 +1,1920 @@
+{
+ "captured": "2026-12-06, UniFi Network 11.1.61, Internal->Internal / Internal->Gateway / External->Internal pairs only",
+ "zones": [
+  {
+   "_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f",
+   "attr_no_edit": false,
+   "cloud_template": null,
+   "default_zone": true,
+   "external_id": "c90a35b1-9149-4ce7-a3a5-a218d208a400",
+   "name": "Internal",
+   "network_ids": [
+    "006cadd9-79d4-42af-96ef-d1d129ac4021",
+    "29c54324-0d3b-4bc7-86ce-fe1b98a4e99e",
+    "38063e1f-3432-47fa-9d6c-460e58ac85f3",
+    "94785ee2-633b-49d1-bca0-4eaf5f19293f",
+    "d6e2a6d8-5d0e-44dd-b357-607fc23fa27b",
+    "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+   ],
+   "zone_key": "internal"
+  },
+  {
+   "_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b",
+   "attr_no_edit": true,
+   "cloud_template": null,
+   "default_zone": true,
+   "external_id": "95436bad-ac72-4f30-b387-a7b1e7cedfeb",
+   "name": "External",
+   "network_ids": [
+    "98d10c44-f3e9-4f24-8738-4a537424050e"
+   ],
+   "zone_key": "external"
+  },
+  {
+   "_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99",
+   "attr_no_edit": true,
+   "cloud_template": null,
+   "default_zone": true,
+   "external_id": "642fb437-73d2-4c3a-a8ee-d72eb6f035e7",
+   "name": "Gateway",
+   "network_ids": [],
+   "zone_key": "gateway"
+  },
+  {
+   "_id": "45e29eae-4d68-4fea-90bc-7480bfbb8c68",
+   "attr_no_edit": true,
+   "cloud_template": null,
+   "default_zone": true,
+   "external_id": "19c1bef3-d99f-4621-8539-edce6906e0e6",
+   "name": "Vpn",
+   "network_ids": [
+    "0de30da9-abbc-4da8-88e1-a0db59baaa21"
+   ],
+   "zone_key": "vpn"
+  },
+  {
+   "_id": "5cca891a-dbd2-494c-87d2-a8ec83e18640",
+   "attr_no_edit": false,
+   "cloud_template": null,
+   "default_zone": true,
+   "external_id": "fd748f9f-3a39-4935-9f21-a0e79ae07f2c",
+   "name": "Hotspot",
+   "network_ids": [],
+   "zone_key": "hotspot"
+  },
+  {
+   "_id": "fd8ed29b-8c92-42f8-9049-17b0794a2208",
+   "attr_no_edit": false,
+   "cloud_template": null,
+   "default_zone": true,
+   "external_id": "5f96a347-9197-4d06-b4aa-8a891e4e5cd0",
+   "name": "Dmz",
+   "network_ids": [],
+   "zone_key": "dmz"
+  }
+ ],
+ "policies": [
+  {
+   "_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b5d0a4041-dbb1-4a93-9258-9d63ccc9f57f2147483647",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": true,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 2147483647,
+   "ip_version": "BOTH",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Block All Traffic",
+   "origin_id": "c6ceed00-3ad3-4066-989a-86411384fe6e",
+   "predefined": true,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b"
+   }
+  },
+  {
+   "_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b5d0a4041-dbb1-4a93-9258-9d63ccc9f57f30000",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": true,
+   "destination": {
+    "ips": [
+     "192.168.0.32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "58548",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 2,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 30000,
+   "ip_version": "IPV4",
+   "last_hit": 1795971012314,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Allow Port Forward qBittorrent",
+   "origin_id": "1a8a48c7-fd01-49a7-b76b-17ea5adf2859",
+   "origin_type": "port_forward",
+   "predefined": true,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b"
+   }
+  },
+  {
+   "_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b5d0a4041-dbb1-4a93-9258-9d63ccc9f57f30001",
+   "action": "ALLOW",
+   "connection_state_type": "RESPOND_ONLY",
+   "connection_states": [
+    "RELATED",
+    "ESTABLISHED"
+   ],
+   "create_allow_respond": true,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 164409897,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 30001,
+   "ip_version": "BOTH",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Allow Return Traffic",
+   "origin_id": "5efe6ee2-7f54-4ec5-b968-4493450f5a7d",
+   "predefined": true,
+   "protocol": "all",
+   "report_flow": false,
+   "report_flow_supported": false,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b"
+   }
+  },
+  {
+   "_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b5d0a4041-dbb1-4a93-9258-9d63ccc9f57f30002",
+   "action": "BLOCK",
+   "connection_state_type": "CUSTOM",
+   "connection_states": [
+    "INVALID"
+   ],
+   "create_allow_respond": true,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 30002,
+   "ip_version": "BOTH",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Block Invalid Traffic",
+   "origin_id": "9bd9ee17-bf1f-4624-b803-fd0d5775afc3",
+   "predefined": true,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "3b104c39-6a82-47cc-a4ab-abd5809aee0b"
+   }
+  },
+  {
+   "_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f5d0a4041-dbb1-4a93-9258-9d63ccc9f57f2147483647",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": true,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 2147483647,
+   "ip_version": "BOTH",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Allow All Traffic",
+   "origin_id": "bc3ec95a-b7df-4b99-a5c7-a465563ed0a0",
+   "predefined": true,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57ff38c1024-4875-4b1c-ac03-86bb5a3ecc992147483647",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": true,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "hits": 10637006,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 2147483647,
+   "ip_version": "BOTH",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Allow All Traffic",
+   "origin_id": "25c2c1e5-6366-4c77-862f-8a7742543bd5",
+   "predefined": true,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57ff38c1024-4875-4b1c-ac03-86bb5a3ecc9930000",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": true,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port_matching_type": "ANY",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 30000,
+   "ip_version": "BOTH",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Block Blocked Clients",
+   "origin_id": "120018d9-bcc2-41a8-91a6-4e2094835345",
+   "predefined": true,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "macs": [
+     "44:27:45:ae:98:80"
+    ],
+    "match_opposite_ports": false,
+    "matching_target": "MAC",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57ff38c1024-4875-4b1c-ac03-86bb5a3ecc9930001",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": true,
+   "destination": {
+    "ips": [
+     "224.0.0.251",
+     "ff02::fb"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "5353",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "hits": 911341,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 30001,
+   "ip_version": "BOTH",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_opposite_protocol": false,
+   "name": "Allow mDNS",
+   "origin_id": "da1e86f8-34a3-433a-a7e0-eae840fa4c02",
+   "predefined": true,
+   "protocol": "udp",
+   "report_flow": false,
+   "report_flow_supported": false,
+   "schedule": {
+    "mode": "ALWAYS"
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "port": "5353",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "155acd8f-1c17-4327-9f6b-ff4a3b77952e",
+   "action": "ALLOW",
+   "connection_state_type": "RESPOND_ONLY",
+   "connection_states": [
+    "ESTABLISHED",
+    "RELATED"
+   ],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 57182130,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10000,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW Established/Related",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "80ec6ecd-d2b3-439d-8446-7ad508599de7",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "006cadd9-79d4-42af-96ef-d1d129ac4021"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 963,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10001,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW Admins to INFRA",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ip_group_id": "49d2d52a-6819-4145-ad8d-e10248e58dc7",
+    "ips": [],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "OBJECT",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "34ddef51-a7e1-4790-9979-c4b1f8abe0db",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "006cadd9-79d4-42af-96ef-d1d129ac4021"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10002,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "DROP IOT to INFRA",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "8865692b-800b-42fc-8be5-57931026a3d1",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "006cadd9-79d4-42af-96ef-d1d129ac4021"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 61,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10003,
+   "ip_version": "IPV4",
+   "last_hit": 1796116676372,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "DROP TRUSTED to INFRA",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "d6e2a6d8-5d0e-44dd-b357-607fc23fa27b"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "db54364d-1db6-43ed-a202-9ead565c3794",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 2045,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10004,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW Trusted to IOT",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "d6e2a6d8-5d0e-44dd-b357-607fc23fa27b"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "f8439cf2-f273-4991-99ab-c2f48957280c",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ip_group_id": "3253cf0e-00d1-4b7c-b5e2-ab6ca65abd3e",
+    "ips": [],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "OBJECT",
+    "port_group_id": "1d6a03f4-50a7-4c68-a5bd-d807aa36d0dd",
+    "port_matching_type": "OBJECT",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 184,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10005,
+   "ip_version": "IPV4",
+   "last_hit": 1796209550995,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW TRUSTED to Starr-Plex - Services",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "d6e2a6d8-5d0e-44dd-b357-607fc23fa27b"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "e5d21033-8767-4e02-b13b-081264eac320",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.40.0/24"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "22",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 14,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10006,
+   "ip_version": "IPV4",
+   "last_hit": 1796508081856,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "MCP INFRA to DMZ SSH",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.0/24"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "1f779017-1827-4d21-9d8d-3b9f307a6182",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.30.121"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "8123",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10007,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW TRUSTED to HA - Web UI (8123)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "d6e2a6d8-5d0e-44dd-b357-607fc23fa27b"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "fe16ea55-b130-4fc6-ae27-69a62e92e05a",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.40.200"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "32400",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 60,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10008,
+   "ip_version": "IPV4",
+   "last_hit": 1796467008203,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW IOT to Plex - Media (32400)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "a7d2ea46-0e84-4875-8705-3e69eda5d18b",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.10.106"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "2049",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 4,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10009,
+   "ip_version": "IPV4",
+   "last_hit": 1796279200515,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW Starr-Plex to files.simandl.co - NFS (2049)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.40.200"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "fb7eee15-14d2-4c25-802e-5644b42edbbb",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.30.0/24"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "22",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 2,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10010,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "MCP INFRA to IOT SSH",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.0/24"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "38332280-ada2-4edb-9cb9-34e4d8ed4564",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.40.200"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "22",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 2,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10011,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW Admins to Starr - SSH (22)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ip_group_id": "49d2d52a-6819-4145-ad8d-e10248e58dc7",
+    "ips": [],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "OBJECT",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "255e38c8-2850-4399-ba0f-f36ebcda6822",
+   "action": "ALLOW",
+   "connection_state_type": "CUSTOM",
+   "connection_states": [
+    "NEW"
+   ],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 35748,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10012,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW Starr-Plex - ICMP monitoring",
+   "predefined": false,
+   "protocol": "icmp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.40.200"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "2a821669-2d0f-4795-98c6-c0dc67021663",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.10.109/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "8512",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 11916,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10013,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "Uptime Kuma to homelab-mcp",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.40.200/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "61e27bd8-98db-46d5-9807-959a0a759e0c",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.20.239"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "8787",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 17,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10014,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW ab to GamingPC - WoL relay (8787)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.104"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "dc40a52f-c95c-47bc-907f-6cba40b6a5a9",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.20.239/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "11434",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10015,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW analyst to GamingPC - Ollama (11434)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.113/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "ca124f4d-dac7-4298-bc8b-32006633fcec",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.10.113/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "39337",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10016,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW GamingPC to analyst - API (39337)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.20.239/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "71572a22-4ae0-425c-a37f-24486423dd2f",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.20.239/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "11434",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 839,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10017,
+   "ip_version": "IPV4",
+   "last_hit": 1796513041488,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW stan to GamingPC - Ollama (11434)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.108/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "1eeec93b-2da5-41c8-8d5f-55d92ff2230f",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.20.239/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "22",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 15,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10018,
+   "ip_version": "IPV4",
+   "last_hit": 1796508081856,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW homelab-mcp to GamingPC - SSH (22)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.109/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "41652740-f8bf-40f0-88e3-ab9559a4a1c6",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.10.108/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "8222",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 11916,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10019,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ACCEPT Kuma to Vaultwarden - VM108 liveness monitoring (8222)",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.40.200/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "2d06d406-65f8-47b2-ae0e-0f7d7f0b35a3",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ips": [
+     "192.168.30.121/32"
+    ],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port": "8123",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10020,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW hermes to HA - HA API access",
+   "predefined": false,
+   "protocol": "tcp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ips": [
+     "192.168.10.114/32"
+    ],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "e845ffec-ab91-48c6-ada6-b6fb7ed73e7f",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "ip_group_id": "41219801-057a-4318-a72b-42642f4b9de8",
+    "ips": [],
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "OBJECT",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   },
+   "enabled": true,
+   "hits": 137464,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10021,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "DROP Inter-VLAN Traffic",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "ip_group_id": "41219801-057a-4318-a72b-42642f4b9de8",
+    "ips": [],
+    "match_mac": false,
+    "match_opposite_ips": false,
+    "match_opposite_ports": false,
+    "matching_target": "IP",
+    "matching_target_type": "OBJECT",
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "63f23a0d-a582-4acf-aa56-d76e274b7d41",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port": "53",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "hits": 100316,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10000,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW IOT to Gateway - DNS",
+   "predefined": false,
+   "protocol": "tcp_udp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "1ed02010-0d98-4e4d-935d-5a6612364d90",
+   "action": "ALLOW",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port": "123",
+    "port_matching_type": "SPECIFIC",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10001,
+   "ip_version": "IPV4",
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "ALLOW IOT to Gateway - NTP",
+   "predefined": false,
+   "protocol": "udp",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "7098f599-205a-4647-bceb-964f08b95af4",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "hits": 1113997,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10002,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "DROP IOT to Gateway",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "fadc3a61-5246-41f2-9e1d-fe22719e4373"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  },
+  {
+   "_id": "f38b2159-d31a-4a12-9091-b1ab1a634b94",
+   "action": "BLOCK",
+   "connection_state_type": "ALL",
+   "connection_states": [],
+   "create_allow_respond": false,
+   "destination": {
+    "match_opposite_ports": false,
+    "matching_target": "ANY",
+    "matching_target_type": "SPECIFIC",
+    "port_matching_type": "ANY",
+    "zone_id": "f38c1024-4875-4b1c-ac03-86bb5a3ecc99"
+   },
+   "enabled": true,
+   "hits": 376954,
+   "icmp_typename": "ANY",
+   "icmp_v6_typename": "ANY",
+   "index": 10003,
+   "ip_version": "IPV4",
+   "last_hit": 1796513376347,
+   "logging": false,
+   "match_ip_sec": false,
+   "match_ip_sec_type": "MATCH_IP_SEC",
+   "match_opposite_protocol": false,
+   "name": "DROP DMZ to Gateway",
+   "predefined": false,
+   "protocol": "all",
+   "report_flow": true,
+   "report_flow_supported": true,
+   "schedule": {
+    "mode": "ALWAYS",
+    "repeat_on_days": [],
+    "time_all_day": false
+   },
+   "source": {
+    "match_mac": false,
+    "match_opposite_networks": false,
+    "match_opposite_ports": false,
+    "matching_target": "NETWORK",
+    "matching_target_type": "SPECIFIC",
+    "network_ids": [
+     "29c54324-0d3b-4bc7-86ce-fe1b98a4e99e"
+    ],
+    "port_matching_type": "ANY",
+    "zone_id": "5d0a4041-dbb1-4a93-9258-9d63ccc9f57f"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "_id": "41219801-057a-4318-a72b-42642f4b9de8",
+   "short_id": 1,
+   "name": "RFC1918_Private_IPs",
+   "group_type": "address-group",
+   "external_id": "7f9bbc41-1846-43ab-84d5-875ed8af8b27",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.0.0/16",
+    "172.16.0.0/12",
+    "10.0.0.0/8"
+   ]
+  },
+  {
+   "_id": "6a7d71ab-45eb-4039-a486-8a6dea7db20c",
+   "short_id": 2,
+   "name": "UDM Gateway IP",
+   "group_type": "address-group",
+   "external_id": "ee3c6fdb-7328-4509-bf0f-07f125fc283a",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.0.1"
+   ]
+  },
+  {
+   "_id": "15734caf-bf7a-483d-b867-3643334be8ca",
+   "short_id": 4,
+   "name": "NET_TRUSTED_VLAN20_30",
+   "group_type": "address-group",
+   "external_id": "acf0b3d4-c89e-4718-9a7f-7e2159049bce",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.20.0/24",
+    "192.168.2.0/24"
+   ]
+  },
+  {
+   "_id": "49d2d52a-6819-4145-ad8d-e10248e58dc7",
+   "short_id": 5,
+   "name": "GRP_TRUSTED_ADMINS",
+   "group_type": "address-group",
+   "external_id": "5530f693-9724-42f4-842f-714694c26195",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.20.10",
+    "192.168.20.100",
+    "192.168.2.0/24",
+    "192.168.20.239",
+    "192.168.20.70"
+   ]
+  },
+  {
+   "_id": "4de49ac4-1ede-4a72-ab2d-0cd1c5271134",
+   "short_id": 6,
+   "name": "GRP_PLEX_SERVER",
+   "group_type": "address-group",
+   "external_id": "338ffa5d-8d2f-40a7-8cc6-75a041c43673",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.40.200"
+   ]
+  },
+  {
+   "_id": "ffd56816-0dcc-4c0c-bf76-ce2e3f533d70",
+   "short_id": 7,
+   "name": "GRP_PLEX_CONSUMERS",
+   "group_type": "address-group",
+   "external_id": "b798caeb-2488-4f8e-bb37-f3740efc3f13",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.20.0/24",
+    "192.168.30.0/24"
+   ]
+  },
+  {
+   "_id": "3253cf0e-00d1-4b7c-b5e2-ab6ca65abd3e",
+   "short_id": 10,
+   "name": "starr.simandl.co",
+   "group_type": "address-group",
+   "external_id": "0e17c8d6-8b60-4dac-874c-dd287be5e27e",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.40.200"
+   ]
+  },
+  {
+   "_id": "703ec52b-08cb-4df2-9e90-b6b1716899fd",
+   "short_id": 11,
+   "name": "GRP_IDENTITY_SERVICE",
+   "group_type": "address-group",
+   "external_id": "05af331f-808f-4297-85e1-80df1d4ecc52",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.10.107"
+   ]
+  },
+  {
+   "_id": "ae60101a-7926-44a5-9a9b-37a1ad59be65",
+   "short_id": 13,
+   "name": "GRP_IDENTITY_SERVER",
+   "group_type": "address-group",
+   "external_id": "140ad5ad-3a8d-412b-aaa1-46a6fbce114b",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "192.168.10.107"
+   ]
+  },
+  {
+   "_id": "c42829c8-2ecb-4a00-9f19-19b0a06acc63",
+   "short_id": 3,
+   "name": "Monitoring_Exporters_Ports",
+   "group_type": "port-group",
+   "external_id": "d6dd0978-01dc-45d6-9ee1-cafab2d51a77",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "9100",
+    "9182",
+    "8080"
+   ]
+  },
+  {
+   "_id": "3b98728b-bd3f-4bfa-a3af-3258887a0181",
+   "short_id": 8,
+   "name": "GRP_MGMT_PORTS",
+   "group_type": "port-group",
+   "external_id": "392fad2b-1109-4684-8071-ca60a1a6b73c",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "22",
+    "8006",
+    "32400",
+    "80",
+    "443"
+   ]
+  },
+  {
+   "_id": "1d6a03f4-50a7-4c68-a5bd-d807aa36d0dd",
+   "short_id": 9,
+   "name": "GRP_STARR_SERVICES",
+   "group_type": "port-group",
+   "external_id": "86b0866d-e606-4b22-bc26-26c28bb3cb0c",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "32400",
+    "6767",
+    "8181",
+    "7575",
+    "5055",
+    "8989",
+    "7878",
+    "9696",
+    "8081",
+    "8080",
+    "81",
+    "8123",
+    "3001",
+    "9999",
+    "9990",
+    "9998"
+   ]
+  },
+  {
+   "_id": "284108e1-e127-4cdd-acac-01a72cbf8d04",
+   "short_id": 12,
+   "name": "GRP_DNS_PORTS",
+   "group_type": "port-group",
+   "external_id": "ddbdc5fd-386f-4855-bcd7-273377d0cc43",
+   "site_id": "324272fa-9750-46e8-825e-ea812f7d7689",
+   "group_members": [
+    "53"
+   ]
+  }
+ ],
+ "networks": [
+  {
+   "_id": "38063e1f-3432-47fa-9d6c-460e58ac85f3",
+   "name": "Internal Network",
+   "ip_subnet": "192.168.0.1/24",
+   "purpose": "corporate"
+  },
+  {
+   "_id": "006cadd9-79d4-42af-96ef-d1d129ac4021",
+   "name": "INFRA (10)",
+   "ip_subnet": "192.168.10.1/24",
+   "purpose": "corporate"
+  },
+  {
+   "_id": "d6e2a6d8-5d0e-44dd-b357-607fc23fa27b",
+   "name": "TRUSTED (20)",
+   "ip_subnet": "192.168.20.1/24",
+   "purpose": "corporate"
+  },
+  {
+   "_id": "fadc3a61-5246-41f2-9e1d-fe22719e4373",
+   "name": "IOT (30)",
+   "ip_subnet": "192.168.30.1/24",
+   "purpose": "corporate"
+  },
+  {
+   "_id": "29c54324-0d3b-4bc7-86ce-fe1b98a4e99e",
+   "name": "DMZ/MEDIA (40)",
+   "ip_subnet": "192.168.40.1/24",
+   "purpose": "corporate"
+  },
+  {
+   "_id": "94785ee2-633b-49d1-bca0-4eaf5f19293f",
+   "name": "WORK (50)",
+   "ip_subnet": "192.168.50.1/24",
+   "purpose": "corporate"
+  },
+  {
+   "_id": "0de30da9-abbc-4da8-88e1-a0db59baaa21",
+   "name": "vpn.simandl.co",
+   "ip_subnet": "192.168.2.1/24",
+   "purpose": "remote-user-vpn"
+  },
+  {
+   "_id": "98d10c44-f3e9-4f24-8738-4a537424050e",
+   "name": "Internet 1",
+   "purpose": "wan"
+  }
+ ]
+}

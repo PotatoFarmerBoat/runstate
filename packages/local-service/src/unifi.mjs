@@ -9,6 +9,14 @@
 // but node. Scope is firewall rules and firewall groups only.
 
 import { request as httpsRequest } from "node:https";
+import {
+  orderIds,
+  pairPolicies,
+  planPlacement,
+  policyToRule,
+  ruleToPolicy,
+  zoneTable,
+} from "./policies.mjs";
 
 /** Fields always stripped before a PUT or POST. From write-client.ts BASE_STRIP. */
 const BASE_STRIP = new Set(["_id", "site_id", "__v"]);
@@ -111,7 +119,15 @@ export function nodeTransport(urlString, { method = "GET", headers = {}, body, t
   });
 }
 
-export function createUnifiClient({ host, site = "default", user, pass, transport }) {
+export class ZoneOrderError extends Error {}
+
+/**
+ * `firewallMode` is "legacy" (the `rest/firewallrule` list), "zone" (firewall
+ * policies between zones), or "auto" (ask the controller once). It defaults to
+ * "legacy" so a caller that does not know about zones sees exactly what it saw
+ * before; the service passes "auto".
+ */
+export function createUnifiClient({ host, site = "default", user, pass, transport, firewallMode = "legacy" }) {
   const send = transport ?? nodeTransport;
 
   let origin;
@@ -131,6 +147,7 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
   }
 
   const rest = (endpoint) => `${origin}/proxy/network/api/s/${site}${endpoint}`;
+  const v2 = (path) => `${origin}/proxy/network/v2/api/site/${site}${path}`;
 
   let session = null;
 
@@ -158,7 +175,7 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
     return h;
   }
 
-  async function call(method, url, payload) {
+  async function raw(method, url, payload) {
     const attempt = async (force) => {
       const s = await login(force);
       const body = payload === undefined ? undefined : JSON.stringify(payload);
@@ -198,6 +215,11 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
     } catch {
       // DELETE can answer 200 with an empty body.
     }
+    return { res, json };
+  }
+
+  async function call(method, url, payload) {
+    const { res, json } = await raw(method, url, payload);
     return {
       ok: res.ok,
       status: res.status,
@@ -206,11 +228,138 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
     };
   }
 
+  /** The v2 surface answers with bare JSON, not the `{meta, data}` envelope. */
+  async function callV2(method, path, payload) {
+    const { res, json } = await raw(method, v2(path), payload);
+    return {
+      ok: res.ok,
+      status: res.status,
+      data: json,
+      error: res.ok ? undefined : (json?.code ?? json?.message ?? json?.meta?.msg ?? `HTTP ${res.status}`),
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // Mode: legacy rules, or zone-based firewall policies.
+  // -------------------------------------------------------------------------
+
+  let detected = firewallMode === "zone" || firewallMode === "legacy" ? firewallMode : null;
+
+  /**
+   * Which firewall model the controller runs. "auto" asks once and remembers.
+   * A failed question is not remembered and not guessed: the caller sees the
+   * error, because reading the wrong model reads an empty ruleset as a real one.
+   */
+  async function mode() {
+    if (detected) return detected;
+    const zones = await callV2("GET", "/firewall/zone");
+    const policies = zones.ok && Array.isArray(zones.data) && zones.data.length > 0
+      ? await callV2("GET", "/firewall-policies")
+      : null;
+    if (policies?.ok && Array.isArray(policies.data)) {
+      detected = "zone";
+    } else if (zones.status === 404 || (zones.ok && Array.isArray(zones.data) && zones.data.length === 0)) {
+      detected = "legacy";
+    } else {
+      throw new Error(`could not tell which firewall model the controller runs: zones ${zones.status}`);
+    }
+    return detected;
+  }
+
+  async function listZones() {
+    const r = await callV2("GET", "/firewall/zone");
+    if (!r.ok) throw new Error(`list firewall zones failed: ${r.error}`);
+    return r.data ?? [];
+  }
+
+  /** Raw policies, exactly as the controller returns them. */
+  async function listPolicies() {
+    const r = await callV2("GET", "/firewall-policies");
+    if (!r.ok) throw new Error(`list firewall policies failed: ${r.error}`);
+    return r.data ?? [];
+  }
+
+  async function listPolicyRules() {
+    const [zones, policies] = await Promise.all([listZones(), listPolicies()]);
+    const table = zoneTable(zones);
+    return policies.map((p) => policyToRule(p, table));
+  }
+
+  /**
+   * Creates one policy from a legacy-shaped body and puts it where the body's
+   * `rule_index` says, then proves the order.
+   *
+   * The controller assigns a new policy's index itself and ignores one in the
+   * body, so placement is a separate reorder call. `rule_index` here means
+   * "insert here": the policy lands immediately before whichever one holds that
+   * index now. The pair's existing policies keep their relative order, and that
+   * is checked against a fresh read, not assumed.
+   */
+  async function createPolicyRule(rule) {
+    const zones = await listZones();
+    const table = zoneTable(zones);
+    const body = ruleToPolicy(rule, table);
+    const pair = pairForPolicy(body);
+    const atIndex = Number(rule.rule_index);
+    if (!Number.isFinite(atIndex)) throw new ZoneOrderError("rule_index must be a number");
+
+    const beforeAll = await listPolicies();
+    const existing = pairPolicies(beforeAll, pair.src, pair.dst);
+
+    const made = await callV2("POST", "/firewall-policies", body);
+    if (!made.ok || !made.data?._id) {
+      throw new Error(`create firewall policy failed: ${made.error ?? "no policy returned"}`);
+    }
+    const created = made.data;
+
+    // The new policy's own index is whatever the controller gave it; planning
+    // uses the pre-existing ones plus its id.
+    const plan = planPlacement(existing, created, atIndex);
+    const nowAll = await listPolicies();
+    const current = orderIds(nowAll, pair.src, pair.dst);
+    if (current.join(">") !== plan.order.join(">")) {
+      const moved = await callV2("PUT", "/firewall-policies/batch-reorder", {
+        source_zone_id: pair.src,
+        destination_zone_id: pair.dst,
+        before_predefined_ids: plan.before,
+        after_predefined_ids: plan.after,
+      });
+      if (!moved.ok) throw new ZoneOrderError(`reorder failed: ${moved.error}`);
+    }
+
+    const afterAll = await listPolicies();
+    const applied = orderIds(afterAll, pair.src, pair.dst);
+    if (applied.join(">") !== plan.order.join(">")) {
+      throw new ZoneOrderError(
+        `The pair reads ${applied.length} policies in an order that is not the planned one after the write. ` +
+          `Planned: ${plan.order.join(" > ")}. Read: ${applied.join(" > ")}.`,
+      );
+    }
+    const final = afterAll.find((p) => p._id === created._id);
+    return policyToRule(final ?? created, table);
+  }
+
+  async function deletePolicy(id) {
+    const r = await callV2("DELETE", `/firewall-policies/${id}`);
+    if (!r.ok) throw new Error(`delete firewall policy failed: ${r.error}`);
+  }
+
+  function pairForPolicy(body) {
+    return { src: body.source.zone_id, dst: body.destination.zone_id };
+  }
+
   return {
     origin,
     login,
+    mode,
+    listZones,
+    listPolicies,
+    createPolicyRule,
+    deletePolicy,
+    callV2,
 
     async listRules() {
+      if ((await mode()) === "zone") return listPolicyRules();
       const r = await call("GET", rest("/rest/firewallrule"));
       if (!r.ok) throw new Error(`list firewallrule failed: ${r.error}`);
       return r.data ?? [];
@@ -247,6 +396,7 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
 
     async probe() {
       try {
+        if ((await mode()) === "zone") return (await callV2("GET", "/firewall-policies")).ok;
         return (await call("GET", rest("/rest/firewallrule"))).ok;
       } catch {
         return false;

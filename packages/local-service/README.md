@@ -101,3 +101,32 @@ npm test
 - Rules outside the target ruleset are never touched.
 - Controller-owned rules (`attr_no_delete`) and protected names are never deleted.
 - A partial failure is reported as `partial`, never as success.
+
+## Zone-based firewall (added 2026-12-06)
+
+When the controller runs the zone-based firewall (UniFi Network 9.x and later),
+the legacy `rest/firewallrule` list is empty and every rule is a policy under
+`/v2/api/site/{site}/firewall-policies`. `RUNSTATE_FIREWALL_MODE` is `auto`
+(default: ask the controller once), `legacy` or `zone`.
+
+In zone mode the same routes keep their shape and callers see policies as
+legacy rules (`src/policies.mjs`): Internal to Internal is `LAN_IN`, Internal to
+Gateway is `LAN_LOCAL`, External to Internal is `WAN_IN`, Hotspot to Internal is
+`GUEST_IN`. What differs:
+
+- `GET /api/controller/mode` answers `zone-policies` or `legacy`.
+- `POST /api/controller/rules` creates the policy, then places it with
+  `PUT .../firewall-policies/batch-reorder`. `rule_index` means "insert here":
+  immediately before the policy that holds that index now. The pair's other
+  policies keep their relative order, checked against a fresh read.
+- `PUT /api/controller/rules/:id` (reindex) answers 501: a policy's index is
+  controller-assigned.
+- A snapshot also stores the raw policies, read by this host. Restore deletes
+  policies that were not in the snapshot, re-creates missing ones, then puts the
+  pair back in the snapshot's order. `POST .../restore` with `{"dryRun": true}`
+  reports what it would do and writes nothing; it is how a snapshot is proven
+  readable before it is needed. A snapshot taken before this change holds no
+  policies and is refused on a zone controller.
+
+Run the tests with `node --test test/*.test.mjs` (a bare `test/` fails on
+Windows).
