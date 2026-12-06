@@ -17,6 +17,7 @@ import { createServer } from "node:http";
 import { createStore } from "./fs-store.mjs";
 import { createUnifiClient } from "./unifi.mjs";
 import { restoreSnapshot } from "./restore.mjs";
+import { ZoneMoveError } from "./policies.mjs";
 
 function env(key, fallback) {
   const v = process.env[key];
@@ -264,7 +265,8 @@ export function createApp(config, deps = {}) {
         };
       }
       if (await isZone()) {
-        if (existing?.predefined === true) {
+        if (!existing) return { status: 404, body: { error: "no such rule", detail: id } };
+        if (existing.predefined === true) {
           return { status: 403, body: { error: "predefined policy", detail: "the controller owns this policy." } };
         }
         try {
@@ -287,13 +289,15 @@ export function createApp(config, deps = {}) {
     // no matter how the request is shaped or who sends it. That is the whole
     // reason a write primitive can live behind the gate at all.
     if (method === "PUT" && delMatch && (await isZone())) {
-      // A policy's index belongs to the controller; position is set by the
-      // insert-at placement on create and by restore, nowhere else.
+      // A policy's index belongs to the controller. Position is changed by
+      // naming a neighbour, on the move route below, not by writing a number.
       return {
         status: 501,
         body: {
-          error: "reindex not supported",
-          detail: "this controller runs the zone-based firewall, where a policy's index is controller-assigned.",
+          error: "reindex by index not supported",
+          detail:
+            "this controller runs the zone-based firewall, where a policy's index is controller-assigned. " +
+            'Use POST /api/controller/rules/:id/move with {"before":"<policyId>"} or {"toTop":true}.',
         },
       };
     }
@@ -349,6 +353,53 @@ export function createApp(config, deps = {}) {
       return { status: 200, body: { rule: res.data?.[0] ?? moved } };
     }
 
+    // Move one zone policy to just before another of its pair, or to the top.
+    //
+    // The body names a neighbour, never an index or a field: the write sent to
+    // the controller is a batch-reorder built from what the controller holds,
+    // carrying ids only. The zone pair is the moved policy's own. The planner
+    // refuses predefined and protected policies, cross-pair anchors, the band
+    // after the predefined policies and any move across a protected policy;
+    // afterwards the order is re-read and anything but the plan is a 502, so
+    // the caller restores its snapshot.
+    const moveMatch = path.match(/^\/api\/controller\/rules\/([A-Za-z0-9-]+)\/move$/);
+    if (method === "POST" && moveMatch) {
+      if (!(await isZone())) {
+        return {
+          status: 501,
+          body: {
+            error: "move is zone-mode only",
+            detail: "on a legacy controller use PUT /api/controller/rules/:id with {ruleIndex}.",
+          },
+        };
+      }
+      const body = await readBody(req);
+      const keys = Object.keys(body ?? {});
+      const target =
+        keys.length === 1 && keys[0] === "before" && typeof body.before === "string" && /^[A-Za-z0-9-]+$/.test(body.before)
+          ? { before: body.before }
+          : keys.length === 1 && keys[0] === "toTop" && body.toTop === true
+            ? { toTop: true }
+            : null;
+      if (!target) {
+        return {
+          status: 400,
+          body: { error: 'body must be exactly {"before":"<policyId>"} or {"toTop":true}' },
+        };
+      }
+      try {
+        const result = await client.movePolicy(moveMatch[1], target, {
+          isProtected: (name) => isProtectedName(name, config.protectedNames),
+        });
+        return { status: 200, body: result };
+      } catch (err) {
+        if (err instanceof ZoneMoveError) {
+          return { status: err.status, body: { error: err.error, detail: err.detail } };
+        }
+        return { status: 502, body: { error: String(err?.message ?? err) } };
+      }
+    }
+
     const restoreMatch = path.match(/^\/api\/snapshots\/([A-Za-z0-9-]+)\/restore$/);
     if (method === "POST" && restoreMatch) {
       const restoreBody = await readBody(req);
@@ -389,6 +440,7 @@ export function createApp(config, deps = {}) {
           "GET  /api/controller/probe",
           "POST /api/controller/rules",
           "PUT  /api/controller/rules/:id",
+          "POST /api/controller/rules/:id/move",
           "DELETE /api/controller/rules/:id",
         ],
       },

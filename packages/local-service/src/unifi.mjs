@@ -11,7 +11,9 @@
 import { request as httpsRequest } from "node:https";
 import {
   orderIds,
+  pairOrders,
   pairPolicies,
+  planMove,
   planPlacement,
   policyToRule,
   ruleToPolicy,
@@ -339,9 +341,82 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
     return policyToRule(final ?? created, table);
   }
 
+  /**
+   * Moves one policy to just before another of its pair (or to the top), with
+   * one batch-reorder, then proves it against a fresh read.
+   *
+   * The plan is built from what the controller holds now, by `planMove`, which
+   * refuses anything but a same-pair, user-owned, unprotected move. The write
+   * carries ids only: no field of any policy rides along. Afterwards the pair
+   * must read exactly as planned and every other pair exactly as it was, or this
+   * throws a ZoneOrderError and the caller restores.
+   */
+  async function movePolicy(id, target, opts = {}) {
+    const [zones, beforeAll] = await Promise.all([listZones(), listPolicies()]);
+    const plan = planMove(beforeAll, id, target, opts);
+    const fromIndex = Number(plan.moved.index);
+
+    const res = await callV2("PUT", "/firewall-policies/batch-reorder", {
+      source_zone_id: plan.src,
+      destination_zone_id: plan.dst,
+      before_predefined_ids: plan.before,
+      after_predefined_ids: plan.after,
+    });
+    if (!res.ok) throw new ZoneOrderError(`reorder failed: ${res.error}`);
+
+    const afterAll = await listPolicies();
+    const applied = orderIds(afterAll, plan.src, plan.dst);
+    if (applied.join(">") !== plan.order.join(">")) {
+      throw new ZoneOrderError(
+        `The pair does not read in the planned order after the move. ` +
+          `Planned: ${plan.order.join(" > ")}. Read: ${applied.join(" > ")}.`,
+      );
+    }
+    const pairKey = `${plan.src}>${plan.dst}`;
+    const was = pairOrders(beforeAll);
+    const now = pairOrders(afterAll);
+    for (const k of new Set([...was.keys(), ...now.keys()])) {
+      if (k !== pairKey && was.get(k) !== now.get(k)) {
+        throw new ZoneOrderError(`zone pair ${k} changed order during a move in ${pairKey}.`);
+      }
+    }
+    const final = afterAll.find((p) => p._id === id);
+    const table = zoneTable(zones);
+    return {
+      rule: policyToRule(final ?? plan.moved, table),
+      fromIndex,
+      toIndex: Number(final?.index),
+      order: applied,
+    };
+  }
+
+  /**
+   * Deletes one policy, then proves it: the policy is gone, its pair reads as
+   * it did minus that one id, and every other pair is exactly as it was. The
+   * caller has already refused predefined and protected policies.
+   */
   async function deletePolicy(id) {
+    const beforeAll = await listPolicies();
+    const target = beforeAll.find((p) => p._id === id);
+    if (!target) throw new ZoneOrderError(`no such policy: ${id}`);
     const r = await callV2("DELETE", `/firewall-policies/${id}`);
     if (!r.ok) throw new Error(`delete firewall policy failed: ${r.error}`);
+
+    const afterAll = await listPolicies();
+    if (afterAll.some((p) => p._id === id)) {
+      throw new ZoneOrderError(`policy ${id} still reads back after the delete.`);
+    }
+    const pairKey = `${target.source?.zone_id}>${target.destination?.zone_id}`;
+    const was = pairOrders(beforeAll);
+    const now = pairOrders(afterAll);
+    for (const k of new Set([...was.keys(), ...now.keys()])) {
+      const expected = k === pairKey
+        ? (was.get(k) ?? "").split(">").filter((x) => x !== "" && x !== id).join(">")
+        : was.get(k);
+      if ((now.get(k) ?? "") !== (expected ?? "")) {
+        throw new ZoneOrderError(`zone pair ${k} does not read as expected after deleting ${id}.`);
+      }
+    }
   }
 
   function pairForPolicy(body) {
@@ -355,6 +430,7 @@ export function createUnifiClient({ host, site = "default", user, pass, transpor
     listZones,
     listPolicies,
     createPolicyRule,
+    movePolicy,
     deletePolicy,
     callV2,
 

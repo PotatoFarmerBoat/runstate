@@ -274,6 +274,126 @@ export function planPlacement(existing, created, atIndex) {
   return { before, after, order: [...before, ...after] };
 }
 
+/** A move the planner refuses, carrying the HTTP status the service answers with. */
+export class ZoneMoveError extends Error {
+  constructor(status, error, detail) {
+    super(detail ? `${error}: ${detail}` : error);
+    this.status = status;
+    this.error = error;
+    this.detail = detail;
+  }
+}
+
+/**
+ * Plans "move policy `id` to just before policy `target.before`", or to the
+ * top of its pair with `target.toTop`. Pure: it reads `policies`, the
+ * controller's full raw list, and returns the two id lists a batch-reorder
+ * takes. It writes nothing.
+ *
+ * The zone pair comes from the moved policy as the controller holds it, never
+ * from the caller. Everything that is not the moved policy keeps its relative
+ * order, so a move can change exactly one policy's precedence and nothing
+ * else. Refused, with the status to answer:
+ *
+ * - a moved policy or anchor that is missing (404), predefined or protected
+ *   (403), or an anchor in another zone pair (409);
+ * - any policy in or into the band after the controller's predefined policies
+ *   (409), because that changes precedence against policies the controller
+ *   owns;
+ * - a move that crosses a protected policy (403): a deny that jumps above the
+ *   admin path cuts it as surely as deleting it would;
+ * - a move that changes nothing (409).
+ */
+export function planMove(policies, id, target, { isProtected = () => false } = {}) {
+  const moved = policies.find((p) => p._id === id);
+  if (!moved) throw new ZoneMoveError(404, "no such policy", id);
+  if (moved.predefined === true) {
+    throw new ZoneMoveError(403, "predefined policy", `"${moved.name}" is owned by the controller.`);
+  }
+  if (isProtected(moved.name)) {
+    throw new ZoneMoveError(403, "protected rule", `"${moved.name}" is on the protected admin path and is not movable.`);
+  }
+  if (Number(moved.index) >= SYSTEM_DEFINED_POLICY_INDEX) {
+    throw new ZoneMoveError(409, "after-predefined band", `"${moved.name}" runs after the predefined policies; moving it is not supported.`);
+  }
+  const src = moved.source?.zone_id;
+  const dst = moved.destination?.zone_id;
+  const pair = pairPolicies(policies, src, dst);
+  const others = pair.filter((p) => p._id !== id);
+
+  let pos;
+  if (target?.toTop === true && target.before === undefined) {
+    pos = 0;
+  } else if (typeof target?.before === "string" && target.toTop === undefined) {
+    if (target.before === id) throw new ZoneMoveError(400, "anchor is the moved policy", id);
+    const anchor = policies.find((p) => p._id === target.before);
+    if (!anchor) throw new ZoneMoveError(404, "no such anchor", target.before);
+    if (anchor.predefined === true) {
+      throw new ZoneMoveError(403, "predefined anchor", `"${anchor.name}" is owned by the controller.`);
+    }
+    if (isProtected(anchor.name)) {
+      throw new ZoneMoveError(403, "protected anchor", `"${anchor.name}" is on the protected admin path.`);
+    }
+    if (anchor.source?.zone_id !== src || anchor.destination?.zone_id !== dst) {
+      throw new ZoneMoveError(409, "cross-pair move", `"${anchor.name}" is in another zone pair than "${moved.name}".`);
+    }
+    if (Number(anchor.index) >= SYSTEM_DEFINED_POLICY_INDEX) {
+      throw new ZoneMoveError(409, "into the after-predefined band", `"${anchor.name}" runs after the predefined policies.`);
+    }
+    pos = others.findIndex((p) => p._id === anchor._id);
+  } else {
+    throw new ZoneMoveError(400, "bad target", 'give exactly one of {"before":"<policyId>"} or {"toTop":true}');
+  }
+
+  const ordered = [...others.slice(0, pos), moved, ...others.slice(pos)];
+  const previous = pair.map((p) => p._id);
+  const order = ordered.map((p) => p._id);
+  if (order.join(">") === previous.join(">")) {
+    throw new ZoneMoveError(409, "already in place", `"${moved.name}" is already there.`);
+  }
+
+  // Policies whose precedence against the moved one flips.
+  const aboveBefore = new Set(previous.slice(0, previous.indexOf(id)));
+  const aboveAfter = new Set(order.slice(0, pos));
+  const crossed = others.filter((p) => aboveBefore.has(p._id) !== aboveAfter.has(p._id));
+  const guarded = crossed.find((p) => isProtected(p.name));
+  if (guarded) {
+    throw new ZoneMoveError(403, "crosses a protected rule", `the move changes "${moved.name}"'s precedence against "${guarded.name}".`);
+  }
+
+  // The moved policy lands among before-band policies (or at the very top), so
+  // the order stays one contiguous before band followed by the after band.
+  const before = ordered.filter((p) => p._id === id || Number(p.index) < SYSTEM_DEFINED_POLICY_INDEX).map((p) => p._id);
+  const after = ordered.filter((p) => p._id !== id && Number(p.index) >= SYSTEM_DEFINED_POLICY_INDEX).map((p) => p._id);
+  return {
+    src,
+    dst,
+    moved,
+    previous,
+    order: [...before, ...after],
+    before,
+    after,
+    crossed: crossed.map((p) => p._id),
+  };
+}
+
+/**
+ * Every user policy's order within its own zone pair, keyed by pair. Used to
+ * prove a write touched only the pair it meant to.
+ */
+export function pairOrders(policies) {
+  const byPair = new Map();
+  for (const p of policies) {
+    if (p.predefined === true) continue;
+    const k = `${p.source?.zone_id}>${p.destination?.zone_id}`;
+    if (!byPair.has(k)) byPair.set(k, []);
+    byPair.get(k).push(p);
+  }
+  return new Map(
+    [...byPair].map(([k, list]) => [k, list.sort((a, b) => Number(a.index) - Number(b.index)).map((p) => p._id).join(">")]),
+  );
+}
+
 /** Ids of a pair in evaluation order. */
 export function orderIds(policies, srcZoneId, dstZoneId) {
   return pairPolicies(policies, srcZoneId, dstZoneId).map((p) => p._id);

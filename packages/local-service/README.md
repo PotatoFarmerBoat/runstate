@@ -119,8 +119,21 @@ Gateway is `LAN_LOCAL`, External to Internal is `WAN_IN`, Hotspot to Internal is
   `PUT .../firewall-policies/batch-reorder`. `rule_index` means "insert here":
   immediately before the policy that holds that index now. The pair's other
   policies keep their relative order, checked against a fresh read.
-- `PUT /api/controller/rules/:id` (reindex) answers 501: a policy's index is
-  controller-assigned.
+- `PUT /api/controller/rules/:id` (reindex by number) answers 501: a policy's
+  index is controller-assigned.
+- `POST /api/controller/rules/:id/move` (zone mode only, added 2026-12-06) moves
+  one policy to just before another, body exactly `{"before":"<policyId>"}`, or
+  to the top of its pair, `{"toTop":true}`. The zone pair is the moved policy's
+  own. It refuses a missing (404), predefined or protected (403), cross-pair
+  (409) target or anchor, anything in or into the band after the predefined
+  policies (409), a move across a protected policy (403) and a no-op (409). It
+  sends one `batch-reorder` carrying the pair's full user-policy id set and
+  nothing else, re-reads, and answers 502 unless the pair reads exactly as
+  planned and every other pair as it was. 200 answers
+  `{rule, fromIndex, toIndex, order}`.
+- `DELETE /api/controller/rules/:id` answers 404 for an unknown policy and 403
+  for a predefined or protected one. After the delete it re-reads: the policy
+  must be gone and every pair must read as before minus that id, or it is 502.
 - A snapshot also stores the raw policies, read by this host. Restore deletes
   policies that were not in the snapshot, re-creates missing ones, then puts the
   pair back in the snapshot's order. `POST .../restore` with `{"dryRun": true}`
